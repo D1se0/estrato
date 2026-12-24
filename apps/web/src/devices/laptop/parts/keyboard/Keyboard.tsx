@@ -14,6 +14,11 @@ import { mm } from "../../../../engine/units";
 import { LAPTOP } from "../../dimensions";
 import { laptopMaterials } from "../../materials";
 import { buildLayout, isoEnterCorners, type Key } from "./layout";
+import { Instanced } from "../../../../engine/Instanced";
+import { MM } from "../../../../engine/units";
+import { interiorMaterials } from "../../materials/interior";
+import { useStudio } from "../../../../store/studio";
+import { domeGeometry, MECH, scissorGeometry, stabilizers } from "./mechanism";
 import { buildLegendAtlas, legendFontReady, type AtlasRect } from "./legends";
 
 const fontReady = legendFontReady();
@@ -113,7 +118,9 @@ export function Keyboard() {
   const k = LAPTOP.keyboard;
   const m = laptopMaterials();
 
-  const { groups, material, stems, tray, rim } = useMemo(() => {
+  const im = interiorMaterials();
+  const interior = useStudio((s) => s.interior);
+  const { groups, material, mech, tray, rim } = useMemo(() => {
     const keys = buildLayout();
     const atlas = buildLegendAtlas(keys);
     const byShape = new Map<string, Group>();
@@ -131,29 +138,51 @@ export function Keyboard() {
 
     const wellW = k.size[0] + k.wellMargin * 2 - 0.6;
     const wellD = k.size[1] + k.wellMargin * 2 - 0.6;
-    const tray = sweptSlab({
-      width: mm(wellW),
-      depth: mm(wellD),
-      cornerRadius: mm(k.wellRadius - 0.3),
-      profile: [{ inset: 0, y: 0 }, { inset: 0, y: mm(k.floorY - k.plateBottom) }],
-    });
+    // Placa base de chapa y membrana (la membrana es el «suelo» retroiluminado visible entre teclas).
+    const slab = (y0: number, y1: number) =>
+      sweptSlab({
+        width: mm(wellW),
+        depth: mm(wellD),
+        cornerRadius: mm(k.wellRadius - 0.3),
+        profile: [{ inset: 0, y: mm(y0) }, { inset: 0, y: mm(y1) }],
+      });
+    const tray = { plate: slab(MECH.plate[0], MECH.plate[1]), membrane: slab(MECH.membrane[0], MECH.membrane[1]) };
     const rim = sweptSlab({
       width: mm(wellW),
       depth: mm(wellD),
       cornerRadius: mm(k.wellRadius - 0.3),
       hollow: mm(0.8),
-      profile: [{ inset: 0, y: 0 }, { inset: 0, y: mm(LAPTOP.base.deck.bottom - k.floorY) }],
+      profile: [{ inset: 0, y: 0 }, { inset: 0, y: mm(LAPTOP.base.deck.bottom - MECH.membrane[1]) }],
     });
-    // Mecanismo de tijera visto de lejos: un bloque oscuro bajo cada capuchón (detalle en la fase 3).
-    const stems = new BoxGeometry(mm(9), mm(k.capTop - k.capThickness - k.floorY), mm(6));
-    return { groups: [...byShape.values()], material: keycapMaterial(atlas.texture), stems: { geometry: stems, keys }, tray, rim };
+    // Mecanismo por tecla (en mm; se dibuja dentro de un grupo escalado).
+    const u = k.unit;
+    const mech = {
+      dome: domeGeometry(),
+      scissor: scissorGeometry(),
+      stab: stabilizers(keys),
+      domes: keys.map((key) => {
+        const s = Math.min(1, key.h / 7);
+        return { p: [key.x, 0, key.z] as [number, number, number], s: [s, 1, s] as [number, number, number] };
+      }),
+      scissors: keys.map((key) => {
+        const depth = key.shape ? 1 : Math.min(1, (key.h - 1.2) / MECH.scissorDepth);
+        const width = Math.min(1, key.w / (u - k.gap));
+        return { p: [key.x, 0, key.z] as [number, number, number], s: [width, 1, depth] as [number, number, number] };
+      }),
+    };
+    return { groups: [...byShape.values()], material: keycapMaterial(atlas.texture), mech, tray, rim };
   }, [k]);
 
   return (
     <group name="input.keyboard">
-      <mesh name="input.keyboard.tray" geometry={tray} material={m.keyboardFloor} position={[mm(k.center[0]), mm(k.plateBottom), mm(k.center[1])]} receiveShadow />
-      <mesh name="input.keyboard.rim" geometry={rim} material={m.darkPlastic} position={[mm(k.center[0]), mm(k.floorY), mm(k.center[1])]} />
-      <KeyInstances geometry={stems.geometry} keys={stems.keys} material={m.darkPlastic} y={mm(k.floorY)} centerY name="input.keyboard.stems" />
+      <mesh name="input.keyboard.plate" geometry={tray.plate} material={im.steelSheet} position={[mm(k.center[0]), 0, mm(k.center[1])]} receiveShadow />
+      <mesh name="input.keyboard.membrane" geometry={tray.membrane} material={m.keyboardFloor} position={[mm(k.center[0]), 0, mm(k.center[1])]} receiveShadow />
+      <mesh name="input.keyboard.rim" geometry={rim} material={m.darkPlastic} position={[mm(k.center[0]), mm(MECH.membrane[1]), mm(k.center[1])]} />
+      <group name="input.keyboard.mechanism" scale={MM} visible={interior}>
+        <Instanced name="input.keyboard.domes" geometry={mech.dome} material={im.rubberDome} items={mech.domes} />
+        <Instanced name="input.keyboard.scissors" geometry={mech.scissor} material={im.scissor} items={mech.scissors} />
+        {mech.stab && <mesh name="input.keyboard.stabilizers" geometry={mech.stab} material={im.steelSheet} />}
+      </group>
       {groups.map((g, i) => (
         <KeyInstances key={i} geometry={g.geometry} keys={g.keys} material={material} y={mm(k.capTop - k.capThickness)} name="input.keyboard.caps" />
       ))}

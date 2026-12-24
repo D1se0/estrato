@@ -7,6 +7,7 @@ import { LAPTOP } from "./dimensions";
 import { BottomCover } from "./parts/BottomCover";
 import { Keyboard } from "./parts/keyboard/Keyboard";
 import { Lid } from "./parts/Lid";
+import { Interior } from "./parts/interior/Interior";
 import { Ports } from "./parts/Ports";
 import { TopCase } from "./parts/TopCase";
 import { Trackpad } from "./parts/Trackpad";
@@ -52,6 +53,7 @@ export function Laptop() {
         <Keyboard />
         <Trackpad />
         <Ports />
+        <Interior />
       </group>
       <Lid ref={lid} />
     </group>

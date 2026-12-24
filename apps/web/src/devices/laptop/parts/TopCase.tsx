@@ -88,7 +88,11 @@ export function TopCase() {
       0,
       8,
     );
-    shape.holes.push(pathFromXZ(well), pathFromXZ(pad));
+    // Ranuras traseras por las que el brazo de cada bisagra sube hasta el eje (quedan bajo el canto de la tapa).
+    const slots = LAPTOP.hinges.at.map(([x]) =>
+      pathFromXZ(roundedOutline(rectCorners(mm(6.6), mm(1.8), mm(0.5), mm(x), mm(LAPTOP.hinge.z)), 0, 3)),
+    );
+    shape.holes.push(pathFromXZ(well), pathFromXZ(pad), ...slots);
     const deck = horizontalPlate(shape, mm(base.deck.bottom), mm(base.deck.thickness), mm(deckBevel), 3);
     return { walls, deck };
   }, []);

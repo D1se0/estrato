@@ -1,6 +1,6 @@
 # Estrato · Atlas 3D de hardware
 
-Explora, desmonta y entiende un portátil por dentro. Estado actual: **fase 1 (cimientos)**.
+Explora, desmonta y entiende un portátil por dentro. Estado actual: **fase 3 (interior)**.
 
 ## Arranque
 
@@ -20,7 +20,8 @@ Requiere Node.js 22 o superior.
 apps/web/src/
   app/        raíz de la aplicación y detección de WebGL 2
   scene/      Canvas, cámara, luz de estudio, ciclorama, polvo, posprocesado y window.__lab
-  devices/laptop/  dimensions.ts (única fuente de medidas), parts/, materials/
+  devices/laptop/  dimensions.ts (única fuente de medidas), registry.ts (piezas y volúmenes),
+                   cables.ts y display.ts (recorridos y capas), parts/ (board/, interior/, keyboard/), materials/
   engine/     código independiente del dispositivo (geometría por barrido, texturas, azar con semilla)
   ui/         componentes de interfaz y cristal
   store/      estado global (Zustand)
@@ -32,7 +33,9 @@ docs/captures/  capturas de cada ronda de revisión
 
 ## Capturas
 
-`node tests/visual/shoot.mjs <url> <carpeta> nombre:query:ancho:alto:azimut:polar:distancia:ambiente ...`
+`node tests/visual/shoot.mjs <url> <carpeta> nombre:query:ancho:alto:azimut:polar:distancia:ambiente:tapa:objetivo:ocultar ...`
+
+`ocultar` son prefijos de nombre separados por «+». Por ejemplo, `chassis.bottomcover` deja ver el interior desde abajo. Con `MESHES=1` también lista las mallas más pesadas.
 
 Usa el Chromium del sistema (`CHROMIUM_PATH` para otro). Sin GPU renderiza por software: sirve para revisar la imagen, no para medir fps.
 

@@ -1,6 +1,7 @@
 // Capturas deterministas de la escena. Uso:
-//   node tests/visual/shoot.mjs <url-base> <carpeta-salida> nombre:query:ancho:alto:azimut:polar:distancia:ambiente:tapa:objetivo ...
+//   node tests/visual/shoot.mjs <url-base> <carpeta-salida> nombre:query:ancho:alto:azimut:polar:distancia:ambiente:tapa:objetivo:ocultar ...
 //   objetivo = "x,y,z" en unidades de escena (opcional). tapa = grados (opcional).
+//   Undécimo campo opcional: prefijos de nombre a ocultar, separados por «+».
 // Usa el Chromium del sistema (o CHROMIUM_PATH). Sin GPU real renderiza por software: válido para
 // revisar imagen, no para medir fps.
 import { chromium } from "playwright-core";
@@ -11,7 +12,7 @@ const [base = "http://localhost:5173", out = "docs/captures/tmp", ...specs] = pr
 mkdirSync(out, { recursive: true });
 
 const shots = (specs.length ? specs : ["home"]).map((s) => {
-  const [name, query, w, h, az, po, di, amb, lid, tgt] = s.split(":");
+  const [name, query, w, h, az, po, di, amb, lid, tgt, hide] = s.split(":");
   return {
     name,
     query: query || "",
@@ -20,6 +21,8 @@ const shots = (specs.length ? specs : ["home"]).map((s) => {
     pose: az ? { azimuth: +az, polar: +po, distance: +di, ...(tgt ? { target: tgt.split(",").map(Number) } : {}) } : null,
     amb: amb || "clara",
     lid: lid === undefined || lid === "" ? null : +lid,
+    // Prefijos de nombre a ocultar, separados por «+» (p. ej. chassis.bottomcover+chassis.screws).
+    hide: hide ? hide.split("+") : [],
   };
 });
 
@@ -36,8 +39,9 @@ for (const s of shots) {
   page.on("pageerror", (e) => errors.push(`${s.name}: ${e.message}`));
   await page.goto(`${base}/?lab${s.query ? "&" + s.query : ""}`, { waitUntil: "load" });
   await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
-  await page.evaluate(({ pose, amb, lid }) => {
+  await page.evaluate(({ pose, amb, lid, hide }) => {
     window.__lab.freeze();
+    if (hide.length) window.__lab.hide(hide);
     window.__lab.setAmbient(amb);
     if (lid !== null) window.__lab.setLid(lid);
     if (pose) window.__lab.setCamera(pose);
@@ -50,6 +54,7 @@ for (const s of shots) {
   await page.waitForTimeout(1500);
   const stats = await page.evaluate(() => window.__lab.stats());
   console.log(file, JSON.stringify(stats));
+  if (process.env.MESHES) console.log(JSON.stringify(await page.evaluate(() => window.__lab.meshes())));
   await page.close();
 }
 await browser.close();

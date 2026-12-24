@@ -18,6 +18,9 @@ type Lab = {
   freeze: () => void;
   redraw: () => void;
   meshes: () => { name: string; triangles: number; instances: number }[];
+  /** Oculta los objetos cuyo nombre empieza por alguno de los prefijos (para inspeccionar el interior). */
+  hide: (prefixes: string[]) => number;
+  show: () => void;
   stats: () => { calls: number; triangles: number; geometries: number; textures: number; programs: number };
 };
 
@@ -76,6 +79,27 @@ export function installLab() {
         out.push({ name: m.name || m.parent?.name || "(sin nombre)", triangles: tris * inst, instances: inst });
       });
       return out.sort((a, b) => b.triangles - a.triangles).slice(0, 15);
+    },
+    hide(prefixes) {
+      // Retirar piezas de la carcasa deja el interior a la vista: se activa su dibujo.
+      useStudio.getState().setInterior(true);
+      let n = 0;
+      scene?.traverse((o) => {
+        if (o.name && prefixes.some((p) => o.name === p || o.name.startsWith(p + "."))) {
+          o.visible = false;
+          n++;
+        }
+      });
+      invalidate?.();
+      return n;
+    },
+    show() {
+      const gated = ["laptop.interior", "display.interior", "input.keyboard.mechanism"];
+      const interior = useStudio.getState().interior;
+      scene?.traverse((o) => {
+        if (o.name) o.visible = gated.includes(o.name) ? interior : true;
+      });
+      invalidate?.();
     },
     stats() {
       const i = renderer?.info;
