@@ -1,6 +1,6 @@
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import type { Group } from "three";
 import { useStudio } from "../../store/studio";
 import { LAPTOP } from "./dimensions";
@@ -14,6 +14,17 @@ import { Trackpad } from "./parts/Trackpad";
 
 const DEG = Math.PI / 180;
 
+/**
+ * Apertura de la tapa en radianes (positiva = abierta). La anima gsap; quien la aplica al objeto es
+ * el sistema de despiece en cada fotograma, multiplicada por lo que falte para cerrarse (0–0,12).
+ */
+export const lidState = { open: LAPTOP.hinge.rest * DEG };
+
+/** Aplica la apertura a la tapa: el despiece la cierra en su primera ventana. */
+export function applyLid(lid: Group | null, closeProgress: number) {
+  if (lid) lid.rotation.x = -lidState.open * (1 - closeProgress);
+}
+
 /** Gira la tapa hacia el ángulo objetivo: arranque lento y parada precisa, interrumpible. */
 function useLidMotion(lid: React.RefObject<Group | null>) {
   const invalidate = useThree((s) => s.invalidate);
@@ -24,17 +35,17 @@ function useLidMotion(lid: React.RefObject<Group | null>) {
     const g = lid.current;
     if (!g) return;
     const { openMin, openMax } = LAPTOP.hinge;
-    const target = -Math.min(openMax, Math.max(openMin, angle)) * DEG;
-    gsap.killTweensOf(g.rotation);
+    const target = Math.min(openMax, Math.max(openMin, angle)) * DEG;
+    gsap.killTweensOf(lidState);
     if (!animate || reduced) {
-      g.rotation.x = target;
+      lidState.open = target;
       invalidate();
       return;
     }
     // Duración proporcional al recorrido (0,6–1,2 s), desde el punto actual: se puede revertir a mitad.
-    const span = Math.abs(target - g.rotation.x) / (LAPTOP.hinge.rest * DEG);
-    gsap.to(g.rotation, {
-      x: target,
+    const span = Math.abs(target - lidState.open) / (LAPTOP.hinge.rest * DEG);
+    gsap.to(lidState, {
+      open: target,
       duration: 0.6 + 0.6 * Math.min(1, span),
       ease: "power3.inOut",
       onUpdate: invalidate,
@@ -42,8 +53,7 @@ function useLidMotion(lid: React.RefObject<Group | null>) {
   }, [angle, animate, reduced, lid, invalidate]);
 }
 
-export function Laptop() {
-  const lid = useRef<Group>(null);
+export function Laptop({ lid }: { lid: React.RefObject<Group | null> }) {
   useLidMotion(lid);
   return (
     <group name="device.laptop">

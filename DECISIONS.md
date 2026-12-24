@@ -97,3 +97,78 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
   El sustrato de los encapsulados es pizarra (#323944) para que no se confunda con la placa.
 - **Rendimiento: el interior solo se dibuja cuando algo lo deja a la vista.** Con el equipo montado está oculto por completo, así que la vista principal sigue en 81 llamadas y unos 237k triángulos, como en la fase 2. El interior se activa con `studio.interior` (de momento, al ocultar carcasa desde `__lab.hide`; en la fase 4, despiece y rayos X). Con la tapa inferior retirada se miden 199 llamadas y 299k triángulos, dentro del presupuesto de escritorio (≤ 250 y ≤ 1,2 M). Para llegar ahí se fusionaron las mallas que comparten material dentro de cada pieza y se quitó la proyección de sombras a las piezas pequeñas del interior. Antes eran 271 llamadas.
 - **Laboratorio:** `__lab.hide(prefijos)` y `__lab.show()`. El script de capturas acepta un undécimo campo con los prefijos que ocultar, separados por «+».
+
+
+## Fase 4 · Motor
+
+- **Un único valor gobierna la posición de cada pieza.** El despiece `t` (0–1) vive fuera de React (`engine/runtime.ts`) y lo amortigua `ExplodeSystem` en cada fotograma, sin setState. Cada pieza queda en su posición de montaje más el desplazamiento de su capa. El motor no conoce el portátil: recibe capas (`devices/laptop/explode.ts`) con desplazamiento en mm y ventana `[start, end]`. Los desplazamientos se convierten al espacio local de cada padre, de modo que funcionan igual dentro de grupos escalados a mm, de la tapa girada o del ventilador reflejado.
+  - La amortiguación es exponencial con velocidad máxima: se puede invertir a mitad desde el punto actual, sin saltos. La curva de cada ventana es una cúbica de entrada y salida, sin rebote.
+  - La fase 5 añadirá el progreso por capa de los pasos del taller sobre este mismo sistema.
+- **Capas y regla de orden.** Son los valores del brief, con dos matices:
+  - El «panel» (+235 mm) se reparte en capas reales para que se lean por separado:
+    | Capa | mm |
+    |---|---|
+    | Electrónica (placa fuente, COF, cámara y sus cables) | 272 |
+    | Bastidor | 264 |
+    | Reflector | 257 |
+    | Guía de luz y LED | 248 |
+    | Prisma | 240 |
+    | Difusor | 232 |
+    | LCD | 220 |
+  - Los capuchones (+110) se separan de tijeras y cúpulas (+100), y estas de la placa del teclado (+90).
+
+  Regla: si A está encima de B y se solapan en planta, A se desplaza al menos lo mismo y empieza antes o a la vez, con la misma duración. Así la distancia entre ambas nunca disminuye. `tests/unit/explode.test.ts` lo comprueba sobre el registro de volúmenes, con dos pruebas: no hay interpenetración en 400 instantes del recorrido, y ningún par apilado se acerca (lo que descarta túneles entre muestras).
+
+  Lo que destapó la prueba:
+  - La placa fuente y los cables de la tapa están doblados por detrás del bastidor: van en su propia capa, por encima.
+  - Los cables de ventilador pasan sobre las antenas: se quedan enchufados en la placa y el ventilador baja sin ellos.
+  - Los puertos están metidos en sus aberturas: salen primero 16 mm hacia fuera, por su propio contorno (t 0,12–0,30), y solo después sube la carcasa.
+- **La tapa se cierra entre 0 y 0,12.** gsap ya no escribe en la rotación: anima la apertura deseada y el sistema de despiece la aplica multiplicada por lo que falte para cerrar. Con el equipo despiezado, el botón de tapa queda desactivado con un aviso.
+- **Elevación del conjunto.** El equipo sube lo que baja la capa más baja (tornillos, −180 mm), para que nada atraviese el suelo. La sombra de contacto se recalcula mientras el despiece se mueve y se hornea al parar. Al abrirse se fragmenta sola: cada capa proyecta la suya y las altas se desvanecen con la distancia.
+- **Selección por jerarquía.** El catálogo (`catalog.ts`, 34 piezas) sigue el modelo `Part` del brief: padre, sistema, objetos de escena, conexiones, sustitución, vista preferida y clave de contenido.
+  - El primer clic elige el primer nivel bajo el equipo; cada clic más baja un nivel en la cadena de lo tocado (placa → procesador → núcleo).
+  - El doble clic aísla la pieza del primer clic. Esc sube un nivel: aislamiento, luego pieza padre, luego nada, luego modo sólido.
+  - Un arrastre de más de 5 px no cuenta como clic.
+  - Seleccionar una pieza interior con el equipo montado lo despieza.
+- **Medidas vivas.** Ancho, fondo y alto se miden sobre la escena (caja envolvente), no se escriben a mano. Se dibujan como cotas con testigos y remates, y el panel muestra la misma medida con el equipo quieto. Su texto se escribe en el DOM directamente, sin setState por fotograma.
+- **Contornos sin pasada de profundidad.** El contorno de postprocessing dibujaba la escena entera otra vez para distinguir los bordes ocultos. Aquí ocultos y visibles llevan el mismo color, así que esa pasada se anula y el contorno solo cuesta las mallas de la pieza.
+  - Al pasar el puntero: claro.
+  - Seleccionada: brasa, que es el uso reservado del acento.
+- **N8AO solo con lo opaco.** Con transparencias en escena, N8AO volvía a dibujar cada malla transparente. Con el vidrio esmerilado de la selección eso duplicaba las llamadas (317 frente a 186). Se fija `transparencyAware = false`. La vista principal es idéntica píxel a píxel en la escena (solo cambian la cabecera y la regla, que se rediseñaron).
+- **Modos de visión.** Las apariencias se cambian por malla sin tocar los materiales originales (`engine/looks.ts`). Un material invisible no genera llamada de dibujo.
+  - **Rayos X:** cáscara translúcida con bordes de Fresnel, para carcasas, cristal, capuchones, panel táctil y celdas. Las láminas paralelas a la cáscara (capas de pantalla, placa y membrana del teclado, nervios) no se dibujan: superpuestas solo añadían velo y llamadas. 172 llamadas montado.
+  - **Constelación:**
+    - Unos 60 000 puntos (32 000 en pantallas estrechas), muestreados de todas las superficies. El reparto sigue la raíz del área para que las piezas pequeñas se lean.
+    - Cada punto se une a sus dos vecinos más cercanos de la misma pieza.
+    - Los puntos se anclan al objeto animado más cercano mediante una textura de matrices: siguen al despiece sin reconstruirse.
+    - Transición por campo de ruido (cada punto aparece cuando el ruido lo permite y llega desde un poco más lejos). El sólido se oculta cuando la nube cubre el 45 %.
+    - El sistema de la pieza seleccionada se ilumina en brasa.
+    - En Ceniza profunda la mezcla es aditiva. 14 llamadas.
+  - **Corte:**
+    - Plano normal a X, arrastrable con un asa en la escena o con el control de la barra.
+    - Las caras cortadas se rellenan sin búfer de plantilla: el material de corte es de dos caras y pinta las caras traseras con el color del propio material, aclarado y rayado. Mirar dentro de un sólido cortado solo deja ver caras traseras.
+    - La cámara se pone de frente a la cara cortada.
+- **Vuelos de cámara.** Al seleccionar, despiezar o entrar en corte, la cámara sigue a su objetivo hasta que el despiece se para: la pieza puede estar moviéndose mientras vuela. La distancia se ajusta al tamaño medido.
+  - En escritorio el sujeto se desplaza a la izquierda del panel.
+  - En móvil se encuadra en la mitad alta, sobre la hoja inferior.
+  - Cualquier gesto del usuario cancela el vuelo.
+- **Interfaz.** Tres superficies de cristal como máximo: cabecera (tapa y ambiente juntos), barra de modos y panel. La regla y las etiquetas no usan desenfoque.
+  - La regla es un deslizador accesible con forma de corte geológico. Las bandas descansan abajo y se separan con la misma ventana que sus capas en 3D, y el nombre de la capa que se mueve aparece debajo.
+  - En móvil la regla se acorta y sube bajo la cabecera, y se oculta mientras está abierta la hoja inferior.
+  - Una región viva anuncia selección, modo y despiece (este al soltar).
+- **El JS inicial ya no depende del bloque 3D.** Desde la fase 1, `lab.ts` importaba `CameraRig` (drei), y el JS inicial cargaba el bloque de three de forma estática. Con la fase 4, además, el agrupador metió React en ese bloque. Ahora:
+  - Las poses de cámara viven en `scene/pose.ts`, sin dependencias.
+  - El grupo `three` no arrastra dependencias compartidas (`includeDependenciesRecursively: false`).
+
+  JS inicial: 81,5 kB gzip. Bloque 3D: 483 kB, cargado con la escena. La cifra de 69,6 kB de la fase 3 era engañosa, porque el bloque 3D se cargaba igualmente.
+- **Presupuesto medido (escritorio, 1440×900):**
+  | Estado | Llamadas | Triángulos |
+  |---|---|---|
+  | Montado | 78 | 237k |
+  | Despiece | 186 | 407k |
+  | Rayos X | 172 | 377k |
+  | Corte | 187–193 | 407k |
+  | Selección con contorno | 176 | 413k |
+  | Aislamiento | 34 | — |
+  | Constelación | 14 | — |
+- **Laboratorio:** se añaden `setExplode` (inmediato), `animateExplode`, `explode()`, `select`, `isolate`, `setMode`, `setCut`, `hover`, `state()` y `census()`. `setStep` llega en la fase 5.

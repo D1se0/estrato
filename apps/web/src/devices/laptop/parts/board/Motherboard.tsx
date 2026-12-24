@@ -108,7 +108,7 @@ export function Motherboard() {
       <mesh geometry={p.underfill} material={im.plasticBlack} />
       <mesh geometry={p.balls} material={im.shield} />
       <mesh geometry={p.substrate} material={im.substrate} />
-      <mesh geometry={p.dieG} material={dieMats} />
+      <mesh name={`${id}.die`} geometry={p.dieG} material={dieMats} />
       <mesh name={`${id}.paste`} geometry={p.paste} material={im.paste} />
     </group>
   );

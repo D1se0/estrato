@@ -117,6 +117,7 @@ export function buildRegistry(): RegistryPart[] {
   deckBoxes.push({ min: [tpX, dk.bottom, kbZ1], max: [inX, dk.bottom + dk.thickness, inZ] });
   deckBoxes.push({ min: [-tpX, dk.bottom, kbZ1], max: [tpX, dk.bottom + dk.thickness, tpZ0] });
   add("chassis.topcase.deck", "chasis", deckBoxes);
+  add("chassis.bottomcover", "chasis", [{ min: [-inX, 0, -inZ], max: [inX, L.bottomCover.thickness, inZ] }]);
 
   // Torretas de la carcasa superior (de la tapa inferior a la cubierta) y de la placa (de la placa a la cubierta).
   const bo = L.bottomCover.boss.outer;

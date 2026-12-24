@@ -11,7 +11,7 @@ export function AmbientToggle() {
       onClick={toggle}
       aria-label={`Cambiar a ambiente ${next}`}
       aria-pressed={ambient === "profunda"}
-      className="glass pointer-events-auto flex h-11 min-w-11 shrink-0 items-center justify-center gap-3 px-3.5 sm:px-4 text-[14px] font-[520] transition-[transform,opacity] duration-[var(--dur-ui)] active:scale-[0.98]"
+      className="seg seg--plain pointer-events-auto shrink-0"
     >
       <span aria-hidden="true" className="relative block h-4 w-4 overflow-hidden rounded-full border border-[color:var(--ink-soft)]">
         <span

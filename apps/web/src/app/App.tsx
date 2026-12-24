@@ -1,7 +1,13 @@
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AmbientToggle } from "../ui/AmbientToggle";
 import { Brand } from "../ui/Brand";
+import { Announcer } from "../ui/Announcer";
 import { LidToggle } from "../ui/LidToggle";
+import { ModeBar } from "../ui/ModeBar";
+import { PartPanel } from "../ui/PartPanel";
+import { StrataRuler } from "../ui/StrataRuler";
+import { useShortcuts } from "../ui/useShortcuts";
+import { useExplore } from "../store/explore";
 import { usePointerSheen } from "../ui/usePointerSheen";
 import { useStudio } from "../store/studio";
 import { hasWebGL2 } from "./webgl";
@@ -28,10 +34,27 @@ function Loading() {
   );
 }
 
+/** Pantallas bajas o estrechas: regla más corta. */
+function useCompact() {
+  const query = "(max-width: 639px), (max-height: 700px)";
+  const [compact, setCompact] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setCompact(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return compact;
+}
+
 export function App() {
   const ambient = useStudio((s) => s.ambient);
   const webgl = useMemo(hasWebGL2, []);
   usePointerSheen();
+  useShortcuts();
+  const ready = useStudio((s) => s.sceneReady);
+  const panel = useExplore((s) => s.selected !== null);
+  const compact = useCompact();
 
   useEffect(() => {
     document.documentElement.dataset.ambient = ambient;
@@ -49,13 +72,27 @@ export function App() {
           <NoWebGL />
         )}
       </div>
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-5 sm:p-6 md:p-8">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 p-5 sm:p-6 md:p-8">
         <Brand />
-        <div className="flex flex-col items-end gap-2 sm:flex-row">
+        <div className="glass pointer-events-auto flex items-center gap-1 p-1.5">
           <LidToggle />
           <AmbientToggle />
         </div>
       </header>
+      {webgl && ready ? (
+        <>
+          <div className={`ruler-dock ${panel ? "ruler-dock--panel" : ""}`}>
+            <StrataRuler compact={compact} />
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-4 sm:p-6">
+            <ModeBar />
+          </div>
+          <div className="panel-dock">
+            <PartPanel />
+          </div>
+          <Announcer />
+        </>
+      ) : null}
     </main>
   );
 }

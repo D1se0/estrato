@@ -2,6 +2,9 @@
 //   node tests/visual/shoot.mjs <url-base> <carpeta-salida> nombre:query:ancho:alto:azimut:polar:distancia:ambiente:tapa:objetivo:ocultar ...
 //   objetivo = "x,y,z" en unidades de escena (opcional). tapa = grados (opcional).
 //   Undécimo campo opcional: prefijos de nombre a ocultar, separados por «+».
+//   Duodécimo campo opcional: acciones del laboratorio separadas por «,», p. ej.
+//   explode=0.5,mode=rayosx,select=cpu,cut=0.4,isolate=1,hover=battery. Sin pose de cámara, la
+//   cámara queda donde la deje el vuelo automático de la selección o del despiece.
 // Usa el Chromium del sistema (o CHROMIUM_PATH). Sin GPU real renderiza por software: válido para
 // revisar imagen, no para medir fps.
 import { chromium } from "playwright-core";
@@ -12,7 +15,7 @@ const [base = "http://localhost:5173", out = "docs/captures/tmp", ...specs] = pr
 mkdirSync(out, { recursive: true });
 
 const shots = (specs.length ? specs : ["home"]).map((s) => {
-  const [name, query, w, h, az, po, di, amb, lid, tgt, hide] = s.split(":");
+  const [name, query, w, h, az, po, di, amb, lid, tgt, hide, act] = s.split(":");
   return {
     name,
     query: query || "",
@@ -23,6 +26,7 @@ const shots = (specs.length ? specs : ["home"]).map((s) => {
     lid: lid === undefined || lid === "" ? null : +lid,
     // Prefijos de nombre a ocultar, separados por «+» (p. ej. chassis.bottomcover+chassis.screws).
     hide: hide ? hide.split("+") : [],
+    act: act ? act.split(",").map((a) => a.split("=")) : [],
   };
 });
 
@@ -39,13 +43,24 @@ for (const s of shots) {
   page.on("pageerror", (e) => errors.push(`${s.name}: ${e.message}`));
   await page.goto(`${base}/?lab${s.query ? "&" + s.query : ""}`, { waitUntil: "load" });
   await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
-  await page.evaluate(({ pose, amb, lid, hide }) => {
-    window.__lab.freeze();
-    if (hide.length) window.__lab.hide(hide);
-    window.__lab.setAmbient(amb);
-    if (lid !== null) window.__lab.setLid(lid);
-    if (pose) window.__lab.setCamera(pose);
+  await page.evaluate(({ pose, amb, lid, hide, act }) => {
+    const L = window.__lab;
+    L.freeze();
+    if (hide.length) L.hide(hide);
+    L.setAmbient(amb);
+    if (lid !== null) L.setLid(lid);
+    for (const [k, v] of act) {
+      if (k === "explode") L.setExplode(+v);
+      else if (k === "mode") L.setMode(v);
+      else if (k === "select") L.select(v);
+      else if (k === "isolate") L.isolate(v === "1");
+      else if (k === "cut") L.setCut(+v);
+      else if (k === "hover") L.hover(v);
+    }
   }, s);
+  // Deja que la selección o el despiece terminen su vuelo antes de fijar la cámara.
+  if (s.act.length) await page.waitForTimeout(4000);
+  if (s.pose) await page.evaluate((pose) => window.__lab.setCamera(pose), s.pose);
   await page.waitForTimeout(3000);
   const file = join(out, `${s.name}.png`);
   await page.screenshot({ path: file });

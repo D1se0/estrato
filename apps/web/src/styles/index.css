@@ -63,3 +63,105 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* ——— Controles ——— */
+.seg {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.5rem; min-width: 2.5rem; padding: 0 0.85rem; border-radius: var(--radius-control);
+  font-size: 14px; font-weight: 520; white-space: nowrap; color: var(--ink);
+  transition: background-color var(--dur-ui) var(--ease-glass), color var(--dur-ui) var(--ease-glass), transform var(--dur-ui-fast) var(--ease-glass);
+}
+.seg:hover { background: rgb(from var(--ink) r g b / 0.07); }
+.seg:active { transform: scale(0.98); }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--bg-top); }
+.seg:disabled { opacity: 0.45; cursor: not-allowed; }
+.seg:disabled:hover { background: transparent; }
+.seg--wide { flex: 1; border: 1px solid rgb(from var(--ink) r g b / 0.18); }
+.kbd { font-size: 10px; line-height: 1; padding: 3px 4px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.55; }
+.icon-btn { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-control); flex-shrink: 0; }
+.icon-btn:hover { background: rgb(from var(--ink) r g b / 0.08); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.range { accent-color: var(--ink); height: 1.5rem; }
+
+/* ——— Etiquetas en escena (sin desenfoque: el límite de superficies de cristal es 3) ——— */
+.label-tag {
+  display: inline-flex; align-items: baseline; gap: 0.5rem; white-space: nowrap;
+  padding: 0.35rem 0.6rem; border-radius: 8px; font-size: 13px; font-weight: 560; color: var(--ink);
+  background: var(--glass-fill-strong); box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.5);
+}
+.label-tag__no { font-size: 10px; color: var(--ink-soft); }
+.dim-tag {
+  display: inline-block; white-space: nowrap; font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+  color: var(--ink); background: var(--glass-fill-strong);
+}
+
+/* ——— Regla de estratos ——— */
+.ruler-dock {
+  position: absolute; z-index: 30; right: 1.25rem; top: 50%; transform: translateY(-50%);
+  transition: right var(--dur-ui-slow) var(--ease-metal);
+}
+.ruler-dock--panel { right: calc(400px + 2.5rem); }
+@media (max-width: 899px) { .ruler-dock--panel { display: none; } }
+.strata { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; width: 84px; }
+.strata__title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+.strata__track { position: relative; width: 84px; cursor: ns-resize; touch-action: none; border-radius: 6px; }
+.strata__column { position: absolute; left: 10px; top: 0; bottom: 0; width: 26px; }
+.strata__band {
+  position: absolute; left: 0; right: 0; top: 0; border-radius: 1.5px;
+  transition: transform 700ms var(--ease-metal);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.strata__scale { position: absolute; left: 44px; top: 0; bottom: 0; width: 1px; background: rgb(from var(--ink) r g b / 0.28); }
+.strata__tick { position: absolute; left: 6px; transform: translateY(-50%); font-size: 9.5px; color: var(--ink-faint); }
+.strata__tick::before { content: ""; position: absolute; left: -6px; top: 50%; width: 4px; height: 1px; background: rgb(from var(--ink) r g b / 0.4); }
+.strata__thumb {
+  position: absolute; left: 2px; right: 0; top: 0; height: 0; pointer-events: none;
+  transition: transform 260ms var(--ease-glass);
+}
+.strata__thumb::before { content: ""; position: absolute; left: 0; right: 36px; top: -1px; height: 2px; background: var(--ink); border-radius: 1px; }
+.strata__thumb span {
+  position: absolute; right: 0; top: 0; transform: translateY(-50%);
+  font-size: 10.5px; padding: 2px 5px; border-radius: 5px; background: var(--ink); color: var(--bg-top);
+}
+.strata__track:focus-visible { outline-offset: 6px; }
+.strata__layer { max-width: 120px; min-height: 2.4em; text-align: center; font-size: 12px; line-height: 1.2; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .strata__band, .strata__thumb { transition-duration: 1ms; } }
+
+/* ——— Panel de pieza ——— */
+.panel-dock { position: absolute; z-index: 30; right: 1.25rem; top: 6.5rem; bottom: 6.5rem; width: 400px; pointer-events: none; display: flex; align-items: flex-start; }
+.panel {
+  width: 100%; max-height: 100%; overflow-y: auto; padding: 1.25rem 1.35rem 1.35rem;
+  animation: panel-in var(--dur-ui-slow) var(--ease-glass);
+}
+@keyframes panel-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .panel { animation: fade-in var(--dur-ui) linear; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 899px) {
+  /* Hoja inferior: ocupa como mucho la mitad baja, por encima de la barra de modos. */
+  .panel-dock { left: 0.75rem; right: 0.75rem; top: auto; bottom: calc(5rem + env(safe-area-inset-bottom)); width: auto; }
+  .panel { max-height: 44vh; }
+}
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 10.5px; color: var(--ink-soft); margin-bottom: 0.75rem; }
+.crumbs li:not(:last-child)::after { content: "/"; margin-left: 0.25rem; opacity: 0.5; }
+.crumbs button { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(from var(--ink) r g b / 0.3); }
+.crumbs button:hover { color: var(--ink); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgb(from var(--ink) r g b / 0.12); }
+.facts dt { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.facts dd { margin-top: 0.2rem; font-size: 13px; }
+.section-title { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.35rem; }
+.links button {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.5rem 0.5rem; margin: 0 -0.5rem; width: calc(100% + 1rem); border-radius: 8px; font-size: 14px; text-align: left;
+}
+.links button:hover { background: rgb(from var(--ink) r g b / 0.07); }
+.chip { font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid rgb(from var(--ink) r g b / 0.25); color: var(--ink-soft); }
+.chip--calor { border-color: var(--ember); color: var(--accent-ink); }
+/* Conmutadores de cabecera: el estado se lee en el icono y el texto, no en un relleno. */
+.seg--plain[aria-pressed="true"] { background: transparent; color: var(--ink); }
+.seg--plain[aria-pressed="true"]:hover { background: rgb(from var(--ink) r g b / 0.07); }
+/* En móvil la regla sube al hueco libre bajo la cabecera, fuera del sujeto. */
+@media (max-width: 639px) {
+  .ruler-dock { top: 5.5rem; transform: none; right: 0.5rem; }
+  .strata__layer { font-size: 11px; }
+}

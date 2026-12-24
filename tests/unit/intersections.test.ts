@@ -24,7 +24,7 @@ describe("interior sin intersecciones no declaradas", () => {
     const innerX = base.width / 2 - base.wall;
     const innerZ = base.depth / 2 - base.wall;
     for (const p of parts) {
-      if (p.frame !== "base" || p.id.startsWith("io.")) continue;
+      if (p.frame !== "base" || p.id.startsWith("io.") || p.id === "chassis.bottomcover") continue;
       for (const b of p.boxes) {
         expect(b.min[0], p.id).toBeGreaterThanOrEqual(-innerX);
         expect(b.max[0], p.id).toBeLessThanOrEqual(innerX);

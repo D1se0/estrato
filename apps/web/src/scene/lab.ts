@@ -1,14 +1,27 @@
 import type CameraControlsImpl from "camera-controls";
 import type { WebGLRenderer } from "three";
-import type { CameraPose } from "./CameraRig";
-import { applyPose } from "./CameraRig";
+import { applyPose, type CameraPose } from "./pose";
 import { useStudio, type Ambient } from "../store/studio";
+import { useExplore, VIEW_MODES, type ViewMode } from "../store/explore";
+import { explodeRuntime, followControl } from "../engine/runtime";
+import { PART_BY_ID } from "../devices/laptop/catalog";
 
 /**
  * Puerta de pruebas `window.__lab`. Solo en desarrollo y pruebas (import.meta.env.DEV o ?lab).
- * Las funciones de despiece, selección, modos y pasos se conectan en las fases 4 y 5.
+ * Los pasos del taller (`setStep`) llegan en la fase 5.
  */
 type Lab = {
+  /** Despiece inmediato (0–1), sin animación. */
+  setExplode: (n: number) => void;
+  /** Despiece animado, como lo pide la interfaz. */
+  animateExplode: (n: number) => void;
+  /** Valor de despiece dibujado ahora mismo. */
+  explode: () => number;
+  select: (id: string | null) => boolean;
+  isolate: (on: boolean) => void;
+  setMode: (m: ViewMode) => boolean;
+  setCut: (v: number) => void;
+  hover: (id: string | null) => void;
   ready: boolean;
   setCamera: (pose: CameraPose) => void;
   setAmbient: (a: Ambient) => void;
@@ -21,6 +34,10 @@ type Lab = {
   /** Oculta los objetos cuyo nombre empieza por alguno de los prefijos (para inspeccionar el interior). */
   hide: (prefixes: string[]) => number;
   show: () => void;
+  /** Estado de exploración (para pruebas de interacción). */
+  state: () => { selected: string | null; hovered: string | null; isolated: boolean; mode: ViewMode; explode: number; drawn: number };
+  /** Recuento de mallas que se dibujan, por tipo (diagnóstico de llamadas de dibujo). */
+  census: () => Record<string, number>;
   stats: () => { calls: number; triangles: number; geometries: number; textures: number; programs: number };
 };
 
@@ -45,7 +62,44 @@ export function installLab() {
   if (!labEnabled || typeof window === "undefined") return;
   const lab: Lab = {
     ready: false,
+    setExplode(n) {
+      useExplore.getState().setExplode(n, true);
+      explodeRuntime.t = explodeRuntime.target = Math.min(1, Math.max(0, n));
+      invalidate?.();
+    },
+    animateExplode(n) {
+      useExplore.getState().setExplode(n, false);
+      invalidate?.();
+    },
+    explode() {
+      return explodeRuntime.t;
+    },
+    select(id) {
+      if (id !== null && !PART_BY_ID.has(id)) return false;
+      useExplore.getState().select(id);
+      invalidate?.();
+      return true;
+    },
+    isolate(on) {
+      useExplore.getState().setIsolated(on);
+      invalidate?.();
+    },
+    setMode(m) {
+      if (!VIEW_MODES.includes(m)) return false;
+      useExplore.getState().setMode(m);
+      invalidate?.();
+      return true;
+    },
+    setCut(v) {
+      useExplore.getState().setCut(v);
+      invalidate?.();
+    },
+    hover(id) {
+      useExplore.getState().hover(id);
+      invalidate?.();
+    },
     setCamera(pose) {
+      followControl.cancel();
       if (camera) applyPose(camera, pose, false);
       invalidate?.();
     },
@@ -100,6 +154,24 @@ export function installLab() {
         if (o.name) o.visible = gated.includes(o.name) ? interior : true;
       });
       invalidate?.();
+    },
+    state() {
+      const s = useExplore.getState();
+      return { selected: s.selected, hovered: s.hovered, isolated: s.isolated, mode: s.mode, explode: s.explode, drawn: explodeRuntime.t };
+    },
+    census() {
+      const out: Record<string, number> = {};
+      scene?.traverseVisible((o) => {
+        const m = o as import("three").Mesh;
+        if (!m.isMesh) return;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const x of mats) {
+          if (!x.visible) continue;
+          const k = `${x.type}${x.transparent ? "/t" : ""}${x.side === 2 ? "/2s" : ""}${m.castShadow ? "/cs" : ""}`;
+          out[k] = (out[k] ?? 0) + 1;
+        }
+      });
+      return out;
     },
     stats() {
       const i = renderer?.info;

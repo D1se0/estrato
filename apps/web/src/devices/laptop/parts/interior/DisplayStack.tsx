@@ -136,7 +136,7 @@ export function DisplayStack() {
       </group>
       <mesh name="display.cof" geometry={g.cof} material={im.smd} />
       <mesh name="display.sourcepcb" geometry={g.source} material={im.smd} />
-      <mesh name="display.camera" geometry={g.cam} material={im.smd} />
+      <mesh name="display.cameramodule" geometry={g.cam} material={im.smd} />
       <mesh name="io.antennas" geometry={g.antennas} material={im.smd} />
     </group>
   );

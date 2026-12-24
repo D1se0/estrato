@@ -2,12 +2,13 @@ import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
 import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace } from "three";
-import { Laptop } from "../devices/laptop/Laptop";
 import { useStudio } from "../store/studio";
 import { AMBIENTS } from "./ambient";
 import { CameraRig } from "./CameraRig";
 import { Cyclorama } from "./Cyclorama";
 import { Dust } from "./Dust";
+import { backgroundClick, Explorer } from "./Explorer";
+import { useExplore } from "../store/explore";
 import { Effects, type ToneMap } from "./Effects";
 import { markLabReady, registerRenderer } from "./lab";
 import { Lighting } from "./Lighting";
@@ -61,18 +62,28 @@ function ReadySignal() {
   return null;
 }
 
+/**
+ * Sombra de contacto. Con el equipo quieto se hornea una vez; mientras el despiece se mueve se
+ * recalcula cada fotograma, y al abrirse se fragmenta sola: cada capa proyecta la suya y las altas
+ * se desvanecen con la distancia al suelo.
+ */
 function Shadows() {
   const ambient = useStudio((s) => s.ambient);
+  const moving = useExplore((s) => s.moving);
+  const explode = useExplore((s) => s.explode);
+  // En constelación la sombra del sólido sería mentira: queda un rastro tenue.
+  const faint = useExplore((s) => s.mode === "constelacion");
   return (
     <ContactShadows
+      key={moving ? "moving" : `still-${explode}`}
       position={[0, -0.28, 0]}
-      opacity={AMBIENTS[ambient].shadowOpacity}
+      opacity={AMBIENTS[ambient].shadowOpacity * (faint ? 0.3 : 1)}
       scale={6}
       blur={2.6}
       far={1.2}
       resolution={512}
       color="#17181A"
-      frames={1}
+      frames={moving ? Infinity : 1}
     />
   );
 }
@@ -94,12 +105,13 @@ export function Stage() {
         toneMapping: ACESFilmicToneMapping,
       }}
       aria-hidden="true"
+      onPointerMissed={backgroundClick}
     >
       <FrameBookkeeping />
       <Cyclorama />
       <Lighting />
       <Suspense fallback={null}>
-        <Laptop />
+        <Explorer />
         <Shadows />
         <ReadySignal />
       </Suspense>

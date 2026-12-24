@@ -16,6 +16,9 @@ export default defineConfig({
       output: {
         // El bloque 3D va aparte del JS inicial (presupuesto de 250 kB gzip sin contarlo).
         advancedChunks: {
+          // Sin arrastrar dependencias compartidas (React, zustand) al bloque 3D: el JS inicial no
+          // debe depender de él.
+          includeDependenciesRecursively: false,
           groups: [{ name: "three", test: /node_modules[\\/](three|@react-three|postprocessing|three-stdlib|camera-controls|maath|n8ao)/ }],
         },
       },
