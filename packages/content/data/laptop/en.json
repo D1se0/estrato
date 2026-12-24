@@ -1,0 +1,859 @@
+{
+  "locale": "en",
+  "parts": {
+    "laptop": {
+      "name": "14″ laptop",
+      "what": "A complete computer folded into two halves: the base with the electronics and the lid with the screen.",
+      "analogy": "Like a book: the cover protects the pages, and the spine, here the hinges, lets it open without falling apart.",
+      "levels": {
+        "basico": "It puts into one object what a desktop keeps as separate pieces: screen, keyboard, computer and battery.",
+        "intermedio": "The base holds the board, memory, storage, cooling and battery. The lid carries the panel, the camera and the antennas. Two hinges and a few cables join them.",
+        "tecnico": "A two-shell aluminium chassis: the top case is structural (palm rest, walls and bosses) and the bottom cover is a screwed service panel. The board is mounted upside down, hanging from the top case, with its components facing the bottom cover."
+      },
+      "specs": [
+        { "label": "Closed size", "value": "312 × 221 × 16.8 mm", "scope": "modelo" },
+        { "label": "Screen", "value": "14″ (35.6 cm) diagonal, 16:10", "scope": "modelo" },
+        { "label": "Battery", "value": "70 Wh", "scope": "modelo" },
+        { "label": "Lid opening", "value": "0–135°", "scope": "modelo" }
+      ],
+      "connections": {},
+      "failure": "What you notice depends on the part: fan noise, short battery life, unresponsive keys or a blotchy screen. Select a part to see its symptoms.",
+      "buying": "It is not replaced as a whole: its parts are repaired or upgraded. In this model the RAM, SSD, Wi-Fi card, battery and speakers can be swapped.",
+      "fact": "The clamshell design was popularised by the GRiD Compass in 1982, which even flew on NASA's Space Shuttle.",
+      "sources": [{ "title": "GRiD Compass (Wikipedia)", "url": "https://en.wikipedia.org/wiki/GRiD_Compass" }],
+      "synonyms": ["computer", "laptop", "notebook", "device", "pc"]
+    },
+    "display": {
+      "name": "Display assembly",
+      "what": "The whole lid: shell, glass, LCD panel with its backlight, camera and antennas.",
+      "analogy": "Like a window in its frame: the frame holds and protects it, and the glass lets you see what is behind.",
+      "levels": {
+        "basico": "It is where you see the picture. It also houses the camera, the microphones and the Wi-Fi antennas.",
+        "intermedio": "Inside is a stack of sheets: the panel that forms the image, the films that spread the light and a frame that holds them. A single flat cable carries the image from the board through the hinge.",
+        "tecnico": "A 14″ 16:10 IPS panel with edge LED backlight, connected over eDP. The camera shares the display cable up to the source board, and the antennas use separate coaxial cables."
+      },
+      "specs": [
+        { "label": "Active area", "value": "301.6 × 188.5 mm", "scope": "modelo" },
+        { "label": "Resolution", "value": "1920 × 1200 pixels", "scope": "modelo" },
+        { "label": "Lid thickness", "value": "5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "It receives the image from the graphics chip through the eDP cable, which crosses the hinge.",
+        "hinges": "The hinges hold it and join it to the base."
+      },
+      "failure": "Vertical lines, flicker when you move the lid (almost always the hinge cable), brighter patches at the edges, or a very dark picture that only shows under a torch (backlight).",
+      "buying": "It is replaced as an assembly or as a bare panel. Check the panel's exact part number, its connector (eDP pin count), refresh rate and whether it is touch: two 14″ panels are not interchangeable just because they share a diagonal.",
+      "fact": "A screen's inches measure the diagonal of the area that shows an image, not the lid or the glass.",
+      "sources": [{ "title": "Display size (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Display_size" }],
+      "synonyms": ["screen", "monitor", "lid", "display", "lcd"]
+    },
+    "display.cover": {
+      "name": "Lid shell",
+      "what": "The aluminium back shell of the screen.",
+      "analogy": "The hard cover of a book: stiff so what is inside does not bend.",
+      "levels": {
+        "basico": "It protects the screen from behind and is what you see when the laptop is closed.",
+        "intermedio": "It stiffens the panel, which is very fragile, and holds the hinges and antennas. It has a plastic window where the antennas sit, because metal blocks the signal.",
+        "tecnico": "Anodised aluminium part with internal ribs and anchor points for the hinges. The antenna area uses a dielectric material so it does not shield the radio signal."
+      },
+      "specs": [
+        { "label": "Material", "value": "Anodised aluminium", "scope": "modelo" },
+        { "label": "Size", "value": "312 × 221 mm", "scope": "modelo" },
+        { "label": "Corner radius", "value": "9 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "hinges": "The hinges are screwed to it from the inside."
+      },
+      "failure": "Dents or a lid that twists when you open it, which end up pressing on the panel and causing bright blotches.",
+      "buying": "Replace with care: the whole display has to come apart. Look the part up by the exact model number; colour and anchors change between versions.",
+      "fact": "Anodising is not paint: it is a layer of aluminium oxide grown on the metal itself by electrolysis.",
+      "sources": [{ "title": "Anodizing (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Anodizing" }],
+      "synonyms": ["back cover", "lid cover", "a cover", "shell"]
+    },
+    "display.glass": {
+      "name": "Front glass",
+      "what": "The glass that covers the screen, with the black border printed on it.",
+      "analogy": "A watch crystal: it protects what is below and you look through it.",
+      "levels": {
+        "basico": "It is the surface you touch when you clean the screen. It protects the panel from knocks and scratches.",
+        "intermedio": "It is glued to the frame. The black border is printed on the back to hide the electronics and leaves a window for the camera.",
+        "tecnico": "Chemically strengthened glass about 0.55 mm thick with a printed perimeter. An air gap or an optical adhesive separates it from the panel."
+      },
+      "specs": [
+        { "label": "Thickness", "value": "0.55 mm", "scope": "modelo" },
+        { "label": "Inset from the edge", "value": "3 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.lcd": "It covers the panel and shields it from direct pressure."
+      },
+      "failure": "Cracks or chipped corners after a knock. If the picture underneath looks fine, the panel is still healthy.",
+      "buying": "On most laptops it is not sold on its own: it is glued in and replaced with the whole display.",
+      "fact": "Chemically strengthened glass is made by dipping it in molten potassium salt: the larger potassium ions replace sodium ions and leave the surface in compression.",
+      "sources": [{ "title": "Chemically strengthened glass (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Chemically_strengthened_glass" }],
+      "synonyms": ["glass", "bezel", "cover glass", "frame"]
+    },
+    "display.lcd": {
+      "name": "LCD panel",
+      "what": "The liquid crystal layer that forms the image by filtering light.",
+      "analogy": "A blind with millions of slats that open or close one by one in front of a lamp.",
+      "levels": {
+        "basico": "It draws the shapes and letters on the screen. It does not make light itself: it lets more or less of the light from behind pass through.",
+        "intermedio": "Each pixel has three subpixels with red, green and blue filters. An electric field twists the liquid crystal and changes how much light crosses the two polarisers.",
+        "tecnico": "IPS panel: the liquid crystal rotates in the plane of the glass, which gives wide viewing angles. A thin-film transistor (TFT) matrix addresses each subpixel; the row and column drivers sit on the flexible film at the edge."
+      },
+      "specs": [
+        { "label": "Technology", "value": "IPS with TFT matrix", "scope": "modelo" },
+        { "label": "Resolution", "value": "1920 × 1200 (16:10)", "scope": "modelo" },
+        { "label": "Subpixels", "value": "3 per pixel (red, green, blue)", "scope": "comun" }
+      ],
+      "connections": {
+        "display.electronics": "The source board drivers tell each subpixel how far to open."
+      },
+      "failure": "Fixed vertical or horizontal lines, dead pixels, dark spider-web stains after pressure or a knock.",
+      "buying": "Replace with care. Exact match: diagonal, resolution, connector pin count, refresh rate and position of the mounting tabs.",
+      "fact": "Liquid crystals were discovered in 1888, when botanist Friedrich Reinitzer saw that cholesteryl benzoate had two melting points.",
+      "sources": [{ "title": "Liquid crystal (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Liquid_crystal" }],
+      "synonyms": ["panel", "lcd", "ips", "screen", "liquid crystal"]
+    },
+    "display.backlight": {
+      "name": "Backlight",
+      "what": "The films and LEDs that give even white light behind the panel.",
+      "analogy": "A desk lamp behind a sheet of tracing paper: light comes in from one side and the sheet spreads it evenly.",
+      "levels": {
+        "basico": "It is the screen's light. Without it you would see the picture very dark, almost black.",
+        "intermedio": "An LED strip lights the edge of a clear plastic plate, the light guide, which spreads it. On top, a prism film and a diffuser even it out; behind, a reflector sends back what escapes.",
+        "tecnico": "Edge-lit backlight: the light guide has a printed or etched pattern that extracts light through its face. The prism film concentrates the output towards the viewer and the reflector recycles lost light. Brightness is set by the LED driver on the source board."
+      },
+      "specs": [
+        { "label": "Type", "value": "Edge LED with light guide", "scope": "modelo" },
+        { "label": "Films", "value": "Diffuser, prism, light guide and reflector", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.electronics": "The source board powers and dims the LED strip."
+      },
+      "failure": "A picture that only shows under a torch, flickering brightness, or brighter halos near one edge.",
+      "buying": "Not sold separately: it is part of the panel. A faulty driver on the main board can look like a panel fault; test with an external monitor.",
+      "fact": "In LCD panels the light comes from behind the liquid crystal: hence the name backlight, and the reason an LCD black is never absolute black.",
+      "sources": [{ "title": "Backlight (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Backlight" }],
+      "synonyms": ["screen light", "led", "brightness", "light guide", "diffuser"]
+    },
+    "display.frame": {
+      "name": "Metal frame",
+      "what": "The steel tray that keeps the panel's sheets together and flat.",
+      "analogy": "A picture frame: the canvas is flexible and the frame keeps it taut and flat.",
+      "levels": {
+        "basico": "It holds all the layers of the screen so they do not move or bend.",
+        "intermedio": "The optical films just rest on each other; the frame encloses them and gives the anchor points to the lid.",
+        "tecnico": "Drawn stainless steel sheet with side tabs. It adds torsional stiffness to a stack less than 3 mm thick."
+      },
+      "specs": [
+        { "label": "Material", "value": "Stainless steel", "scope": "modelo" },
+        { "label": "Role", "value": "Stiffness and panel mounting", "scope": "comun" }
+      ],
+      "connections": {
+        "display.lcd": "It encloses the panel and its light films."
+      },
+      "failure": "It rarely fails. If it bends after a knock, the screen shows bright blotches where the films separate.",
+      "buying": "Not sold separately: it is part of the panel.",
+      "fact": "The most common stainless steel, grade 304, contains about 18 % chromium and 8 % nickel; hence its other name, 18/8.",
+      "sources": [{ "title": "SAE 304 stainless steel (Wikipedia)", "url": "https://en.wikipedia.org/wiki/SAE_304_stainless_steel" }],
+      "synonyms": ["frame", "panel chassis", "tray"]
+    },
+    "display.electronics": {
+      "name": "Source board and eDP",
+      "what": "The panel drivers and the connector the image arrives through.",
+      "analogy": "The control box of a traffic light: it gets the order and switches each light at its moment.",
+      "levels": {
+        "basico": "It receives the picture the computer sends and passes it to the panel.",
+        "intermedio": "A flat cable brings the signal from the main board. The source board shares it out to the chips on the panel's edge, which drive each row and column of pixels.",
+        "tecnico": "eDP receiver and timing controller (TCON) on the source board; the column drivers are mounted on flexible film (chip on film) folded behind the panel."
+      },
+      "specs": [
+        { "label": "Interface", "value": "eDP (embedded DisplayPort)", "scope": "comun" },
+        { "label": "Drivers", "value": "4 chips on flexible film", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.lcd": "Its drivers set the voltage of each subpixel.",
+        "board": "It receives the image from the graphics chip through the eDP cable."
+      },
+      "failure": "A picture with wrong colours, split into bands, or that cuts out and comes back when you move the lid (eDP cable).",
+      "buying": "The source board comes with the panel. The eDP cable is sold separately: check its length and the pin count at each end.",
+      "fact": "eDP is the internal version of DisplayPort, defined by VESA to link the board and the panel inside a device.",
+      "sources": [{ "title": "DisplayPort: Embedded DisplayPort (Wikipedia)", "url": "https://en.wikipedia.org/wiki/DisplayPort" }],
+      "synonyms": ["edp", "display cable", "tcon", "controller"]
+    },
+    "display.camera": {
+      "name": "Camera and microphones",
+      "what": "The camera module in the top bezel, with two microphones.",
+      "analogy": "An eye and two ears placed at the height of your face.",
+      "levels": {
+        "basico": "It films you in video calls. The microphones pick up your voice.",
+        "intermedio": "It is a small camera with its lens, an image sensor and an LED that lights when in use. The two separate microphones make it possible to filter noise.",
+        "tecnico": "Internal USB module with a CMOS sensor and fixed lens. The two digital microphones form a small array that can reduce noise depending on the sound's direction."
+      },
+      "specs": [
+        { "label": "Resolution", "value": "1080p (1920 × 1080)", "scope": "modelo" },
+        { "label": "Lens", "value": "2.6 mm diameter", "scope": "modelo" },
+        { "label": "Microphones", "value": "2", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "It sends video and audio to the board through a thin cable that crosses the hinge."
+      },
+      "failure": "The camera does not show up in the system, a black picture with the LED on, or microphones that only pick up noise.",
+      "buying": "Replace with care: the display has to be opened. Buy the exact module for the model; connector and shape vary.",
+      "fact": "A 1080p image has about 2.1 million pixels (1920 × 1080), far fewer than the camera of almost any current phone.",
+      "sources": [{ "title": "1080p (Wikipedia)", "url": "https://en.wikipedia.org/wiki/1080p" }],
+      "synonyms": ["webcam", "camera", "microphone", "mic"]
+    },
+    "antennas": {
+      "name": "Wi-Fi antennas",
+      "what": "Two antennas in the lid that send and receive the wireless signal.",
+      "analogy": "A cat's ears: the higher and clearer they are, the better they hear.",
+      "levels": {
+        "basico": "They pick up the Wi-Fi and Bluetooth signal. They sit in the lid because there is less metal around them there.",
+        "intermedio": "They are copper foils shaped for the Wi-Fi frequency. Two thin coaxial cables carry them to the card in the base.",
+        "tecnico": "Dual-band printed antennas, one main and one auxiliary for diversity and 2×2 MIMO. They sit behind a dielectric window in the shell, because the aluminium would act as a Faraday cage."
+      },
+      "specs": [
+        { "label": "Count", "value": "2 (main and auxiliary)", "scope": "modelo" },
+        { "label": "Bands", "value": "2.4, 5 and 6 GHz", "scope": "modelo" },
+        { "label": "Cable", "value": "Thin coaxial with snap-on connector", "scope": "comun" }
+      ],
+      "connections": {
+        "wifi": "The coaxial cables carry the signal to the Wi-Fi card."
+      },
+      "failure": "Poor coverage compared with other devices, or a signal that improves when you open the lid wider: usually a loose or pinched coax.",
+      "buying": "Replace with care. Before buying, check that the card's connectors are fully seated; that is the most common fault.",
+      "fact": "At 2.4 GHz the wavelength is about 12.5 cm (the speed of light divided by the frequency), so a quarter-wave antenna is about 3 cm long.",
+      "sources": [{ "title": "Wavelength (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wavelength" }, { "title": "Monopole antenna (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Monopole_antenna" }],
+      "synonyms": ["antenna", "wifi", "bluetooth", "signal", "reception"]
+    },
+    "topcase": {
+      "name": "Top case",
+      "what": "The aluminium part that forms the palm rest, the walls and the port openings.",
+      "analogy": "The skeleton: everything else hangs from it.",
+      "levels": {
+        "basico": "It is where you rest your hands. It also forms the sides with the port openings.",
+        "intermedio": "It is the structural part of the base: it has ribs that stiffen it and bosses where the board, battery and bottom cover are screwed.",
+        "tecnico": "Aluminium case with 1.2 mm walls, a 1.5 mm deck, ribs under the palm rest and threaded bosses. Port openings line up with the board's connectors to tenths of a millimetre."
+      },
+      "specs": [
+        { "label": "Material", "value": "Aluminium", "scope": "modelo" },
+        { "label": "Wall thickness", "value": "1.2 mm", "scope": "modelo" },
+        { "label": "Deck thickness", "value": "1.5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "bottomcover": "The bottom cover screws into its bosses.",
+        "keyboard": "The keyboard is fixed to its inner face."
+      },
+      "failure": "Stripped bosses (a screw that spins without tightening), cracks near the hinges or a palm rest that gives when pressed.",
+      "buying": "Not replaced alone: it is usually sold with the keyboard as one part. It is one of the most expensive parts of the base.",
+      "fact": "Aluminium has a density of about 2.7 g/cm³, roughly a third of steel's.",
+      "sources": [{ "title": "Aluminium (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Aluminium" }],
+      "synonyms": ["palm rest", "palmrest", "case", "chassis", "topcase", "c cover"]
+    },
+    "hinges": {
+      "name": "Hinges",
+      "what": "Two friction shafts that join the lid to the base and hold it at any angle.",
+      "analogy": "A desk lamp's joint: it stays where you leave it because it rubs just enough.",
+      "levels": {
+        "basico": "They let you open and close the screen and keep it at the angle you choose.",
+        "intermedio": "They have no springs: washers clamped on the shaft create constant friction. The display cable runs through one of them.",
+        "tecnico": "Constant-torque hinges with a shaft and a stack of friction washers. The torque is sized to hold the lid's weight without having to hold the base down when opening it one-handed."
+      },
+      "specs": [
+        { "label": "Count", "value": "2", "scope": "modelo" },
+        { "label": "Range", "value": "0–135°", "scope": "modelo" },
+        { "label": "Size", "value": "28 × 9 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "They are screwed to the base.",
+        "display": "They hold the lid."
+      },
+      "failure": "The lid falls on its own, creaks when opening or the shell splits near the hinge.",
+      "buying": "Replace with care: they usually come as a pair, left and right. A hinge that is too stiff ends up breaking the lid's anchors.",
+      "fact": "Friction hinges hold the lid by constant friction across the whole range, not by a spring pushing it.",
+      "sources": [{ "title": "Hinge (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Hinge" }],
+      "synonyms": ["hinge", "shaft", "pivot"]
+    },
+    "bottomcover": {
+      "name": "Bottom cover",
+      "what": "The aluminium sheet that closes the base from below.",
+      "analogy": "The cover of a fuse box: you take it off to reach what is inside.",
+      "levels": {
+        "basico": "It is the underside. Taking it off gives access to the battery, memory and drive.",
+        "intermedio": "It has vents where the fans draw air and where the speakers fire out, and rubber feet that leave a gap to the table.",
+        "tecnico": "1 mm aluminium sheet with edge clips and eight screws. The feet lift the device so the fans' air intake is not blocked on a table."
+      },
+      "specs": [
+        { "label": "Thickness", "value": "1 mm", "scope": "modelo" },
+        { "label": "Screws", "value": "8 Torx M2", "scope": "modelo" },
+        { "label": "Vents", "value": "2 fan and 2 speaker grilles", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "It screws and clips onto the top case."
+      },
+      "failure": "Broken clips that let the cover lift at a corner, or vents clogged with dust that make the device run hot.",
+      "buying": "Replaceable. Look up the part number for the exact model; vents and clips change between versions.",
+      "fact": "Aluminium conducts heat about a thousand times better than ABS plastic: roughly 200 against 0.2 W/(m·K).",
+      "sources": [{ "title": "List of thermal conductivities (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_thermal_conductivities" }],
+      "synonyms": ["bottom", "base plate", "d cover", "underside", "bottom panel"]
+    },
+    "screws": {
+      "name": "Screws",
+      "what": "Eight Torx M2 screws that close the bottom cover.",
+      "analogy": "The buttons on a coat: few, but without them everything opens.",
+      "levels": {
+        "basico": "They hold the bottom cover. You have to remove them to open the laptop.",
+        "intermedio": "They have a Torx head, star-shaped, which grips better than a cross head and wears less. They go into threaded bosses in the case.",
+        "tecnico": "M2 metric thread with a Torx T5 head. They are tightened with low torque: the aluminium bosses strip if forced."
+      },
+      "specs": [
+        { "label": "Count", "value": "8", "scope": "modelo" },
+        { "label": "Thread", "value": "M2 (2 mm)", "scope": "modelo" },
+        { "label": "Head", "value": "Torx T5", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "They thread into the top case's bosses."
+      },
+      "failure": "A screw that spins without tightening (stripped boss) or a rounded head the driver no longer grips.",
+      "buying": "Replaceable. Keep each one in its place: on many devices they are not all the same length, and a long one in the wrong hole can pierce something.",
+      "fact": "The Torx head was developed by Camcar Textron in 1967.",
+      "sources": [{ "title": "Torx (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Torx" }],
+      "synonyms": ["screw", "torx", "screws"]
+    },
+    "keyboard": {
+      "name": "Keyboard",
+      "what": "The scissor keyboard, with its plate, membrane and keys.",
+      "analogy": "A pocket piano: each key, as it goes down, closes a different contact.",
+      "levels": {
+        "basico": "It is for typing. Each key sends a letter or a command.",
+        "intermedio": "It has several layers: a steel plate, a membrane with printed traces, rubber domes, scissor mechanisms and the keycaps. A flat cable joins it to the board.",
+        "tecnico": "Row and column matrix on a three-layer membrane. The controller scans the matrix and detects which crossings close; diodes or anti-ghosting logic prevent false presses when several keys are held."
+      },
+      "specs": [
+        { "label": "Size", "value": "275 × 98 mm", "scope": "modelo" },
+        { "label": "Key pitch", "value": "18.3 mm", "scope": "modelo" },
+        { "label": "Travel", "value": "1.2 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "It sends key presses to the controller through a flat cable."
+      },
+      "failure": "Keys that fail along one row or column (membrane or cable fault), or that repeat on their own, often after a spill.",
+      "buying": "Replace with care: on many laptops it is riveted to the top case. Check the layout, whether it is backlit and the connector.",
+      "fact": "The QWERTY layout comes from Sholes and Glidden's typewriter of the 1870s.",
+      "sources": [{ "title": "QWERTY (Wikipedia)", "url": "https://en.wikipedia.org/wiki/QWERTY" }],
+      "synonyms": ["keyboard", "keys", "typing"]
+    },
+    "keycaps": {
+      "name": "Keycaps",
+      "what": "The plastic keys your fingers touch.",
+      "analogy": "The caps of a row of switches: what you see and touch, not what makes contact.",
+      "levels": {
+        "basico": "They are the keys with the letters printed on them.",
+        "intermedio": "They snap onto the scissor. The legends let the backlight shine through.",
+        "tecnico": "Injection-moulded plastic with the legend laser-etched through an opaque paint, so only the symbol transmits light."
+      },
+      "specs": [
+        { "label": "Pitch", "value": "18.3 mm between centres", "scope": "modelo" },
+        { "label": "Mounting", "value": "Snap-fit on the scissor", "scope": "comun" }
+      ],
+      "connections": {
+        "keyboard.mechanism": "They clip onto the scissor's hooks."
+      },
+      "failure": "A key that comes off or sits crooked: almost always a broken scissor hook.",
+      "buying": "Replaceable one by one, but the cap must be from the same keyboard model; scissors differ between manufacturers.",
+      "fact": "The standard key pitch on a desktop keyboard is 19.05 mm (3/4 inch); many laptops shrink it slightly.",
+      "sources": [{ "title": "Keyboard technology (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Keyboard_technology" }],
+      "synonyms": ["keys", "key", "keycap"]
+    },
+    "keyboard.mechanism": {
+      "name": "Scissors and domes",
+      "what": "The mechanism under each key: a scissor that guides it and a rubber dome that makes contact.",
+      "analogy": "A scissor lift with a rubber button underneath.",
+      "levels": {
+        "basico": "It makes the key go down straight and come back up.",
+        "intermedio": "The scissor keeps the key level even if you press it at a corner. The rubber dome collapses suddenly, gives the feel and presses the membrane.",
+        "tecnico": "Two plastic arms hinged in an X. The silicone dome has a force curve with a peak and a sharp drop the finger feels as a click; a nub in its centre closes the contact."
+      },
+      "specs": [
+        { "label": "Travel", "value": "1.2 mm", "scope": "modelo" },
+        { "label": "Type", "value": "Scissor with rubber dome", "scope": "comun" }
+      ],
+      "connections": {
+        "keyboard": "The dome presses the keyboard membrane."
+      },
+      "failure": "A key that feels mushy, does not return or needs a hard press: the dome is deformed or there is dirt.",
+      "buying": "Not sold separately on most models.",
+      "fact": "On a rubber dome keyboard the click feel comes from the dome itself collapsing, not from a spring.",
+      "sources": [{ "title": "Keyboard technology (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Keyboard_technology" }],
+      "synonyms": ["scissor", "mechanism", "dome", "switch"]
+    },
+    "trackpad": {
+      "name": "Trackpad",
+      "what": "The glass surface that senses your fingers to move the pointer.",
+      "analogy": "A board that notices where you touch it without you pressing.",
+      "levels": {
+        "basico": "It moves the pointer when you slide your finger and clicks when you press.",
+        "intermedio": "Under the glass is a grid of electrodes that senses your fingers' electric charge. The click is a small switch at the edge.",
+        "tecnico": "Mutual-capacitance sensor with its own controller that reports positions and gestures over I²C or USB. It tracks several fingers at once; the mechanical click is hinged on the back edge."
+      },
+      "specs": [
+        { "label": "Size", "value": "130 × 78 mm", "scope": "modelo" },
+        { "label": "Surface", "value": "Glass", "scope": "modelo" },
+        { "label": "Sensing", "value": "Capacitive, multi-finger", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "It sends positions and gestures through a flat cable."
+      },
+      "failure": "The pointer jumps, the click does not respond or stays pressed. If the trackpad lifts on its own, check the battery: it may be swollen.",
+      "buying": "Replace with care: almost the whole base has to come apart. Check the size and the connector.",
+      "fact": "Apple introduced the trackpad on its laptops with the PowerBook 500 series in 1994; until then trackballs were the norm.",
+      "sources": [{ "title": "Touchpad (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Touchpad" }],
+      "synonyms": ["touchpad", "trackpad", "mouse", "pointer", "pad"]
+    },
+    "board": {
+      "name": "Motherboard",
+      "what": "The circuit board that connects every component.",
+      "analogy": "A city's street map: it joins every building and brings power and water to each.",
+      "levels": {
+        "basico": "It is the main part: the processor, the graphics chip and almost everything else are attached to it.",
+        "intermedio": "It is a circuit of many copper layers separated by glass fibre. It carries the processor, the graphics chip with its memory, the power regulators and the connectors for everything else.",
+        "tecnico": "Multilayer PCB with power and ground planes, controlled-impedance traces for PCIe, memory and eDP, and blind vias. In this model the components face down and the board hangs from the top case."
+      },
+      "specs": [
+        { "label": "Shape", "value": "148 × 116 mm central area and two side arms", "scope": "modelo" },
+        { "label": "Thickness", "value": "1 mm", "scope": "modelo" },
+        { "label": "Screws", "value": "4", "scope": "modelo" }
+      ],
+      "connections": {
+        "battery": "The battery powers it through its own connector.",
+        "cooling": "The cold plates are screwed over its chips.",
+        "ram": "The RAM sockets are soldered to it.",
+        "ssd": "The SSD's M.2 socket is soldered to it."
+      },
+      "failure": "The device does not turn on although the battery and charger work, shuts down when moved, or a particular port fails.",
+      "buying": "Not replaceable in practice: the CPU and graphics are soldered, so changing it is almost changing the computer. It is repaired in micro-soldering workshops.",
+      "fact": "The typical green of circuit boards is not the circuit: it is the solder mask, a coating over the traces that prevents short circuits when soldering.",
+      "sources": [{ "title": "Solder mask (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Solder_mask" }],
+      "synonyms": ["board", "motherboard", "mainboard", "logic board", "pcb"]
+    },
+    "cpu": {
+      "name": "Processor",
+      "what": "The chip that runs the programs' instructions.",
+      "analogy": "The chef in a restaurant: takes the orders, follows the recipes and coordinates everything.",
+      "levels": {
+        "basico": "It is the computer's brain: it does the calculations for every program.",
+        "intermedio": "It has several cores working at once. The harder it works, the more heat it makes: that is why it carries a copper plate tied to the cooling system.",
+        "tecnico": "BGA package soldered to the board: the die sits on an organic substrate that fans its contacts out to a grid of solder balls. It integrates the memory controller, PCIe and basic graphics."
+      },
+      "specs": [
+        { "label": "Package", "value": "BGA, 50 × 25 mm", "scope": "modelo" },
+        { "label": "Mounting", "value": "Soldered to the board", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "It passes its heat to the cold plate through the thermal paste.",
+        "ram": "It reads and writes RAM through its memory controller."
+      },
+      "failure": "Very high temperatures and slowdowns (usually the cooling or dried paste, not the processor), or the device does not boot.",
+      "buying": "Not replaceable: it is soldered. When choosing a laptop, check the processor before buying, because you cannot change it later.",
+      "fact": "The first commercial microprocessor, the Intel 4004 of 1971, had about 2,300 transistors.",
+      "sources": [{ "title": "Intel 4004 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Intel_4004" }],
+      "synonyms": ["cpu", "processor", "chip", "intel", "amd", "micro"]
+    },
+    "cpu.die": {
+      "name": "Processor die",
+      "what": "The piece of silicon that holds the transistors. Simplified representation.",
+      "analogy": "A whole city seen from a plane: everything important fits in a tiny rectangle.",
+      "levels": {
+        "basico": "It is the part that actually does the maths, a small slice of silicon.",
+        "intermedio": "It holds billions of transistors. It is where most heat is made, and the thermal paste goes right on top.",
+        "tecnico": "Silicon die mounted flip-chip. The zones shown in the model are illustrative, not a real floor plan of cores, cache or graphics."
+      },
+      "specs": [
+        { "label": "Size", "value": "24 × 11 mm", "scope": "modelo" },
+        { "label": "Thickness", "value": "0.5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "cooling": "It is the heat source the cooling has to remove."
+      },
+      "failure": "Not visible on its own: it fails with the processor.",
+      "buying": "Not replaceable.",
+      "fact": "Chips are made by the hundred on silicon wafers 300 mm across and then cut apart.",
+      "sources": [{ "title": "Wafer (electronics) (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wafer_(electronics)" }],
+      "synonyms": ["die", "silicon", "core"]
+    },
+    "gpu": {
+      "name": "Graphics",
+      "what": "The processor dedicated to drawing images and parallel calculations.",
+      "analogy": "An assembly line with thousands of workers doing the same simple task at once.",
+      "levels": {
+        "basico": "It draws what you see on screen, especially in games, video and design.",
+        "intermedio": "It has its own fast memory (VRAM), the four chips around it. It works on thousands of pixels at once; that is why it is also used for computing and AI.",
+        "tecnico": "Dedicated GPU in a BGA package with four GDDR chips around it, linked to the processor over PCIe. It shares the cooling system with the CPU through its own heat pipe."
+      },
+      "specs": [
+        { "label": "Package", "value": "BGA, 37 × 37 mm", "scope": "modelo" },
+        { "label": "Video memory", "value": "4 GDDR chips", "scope": "modelo" },
+        { "label": "Link", "value": "PCIe to the CPU", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "Its heat pipe takes it to the right-hand fins.",
+        "board": "It talks to the CPU over PCIe through the board."
+      },
+      "failure": "Coloured stripes or squares on screen, freezes while gaming, or the graphics chip disappearing from the system.",
+      "buying": "Not replaceable: it is soldered. Choose the graphics when buying the laptop.",
+      "fact": "In 1999 NVIDIA launched the GeForce 256 as \"the world's first GPU\", the term that then caught on.",
+      "sources": [{ "title": "GeForce 256 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/GeForce_256" }],
+      "synonyms": ["gpu", "graphics", "graphics card", "video card", "nvidia", "vram"]
+    },
+    "gpu.die": {
+      "name": "Graphics die",
+      "what": "The graphics chip's silicon. Simplified representation.",
+      "analogy": "The workshop inside the factory: where the real work happens.",
+      "levels": {
+        "basico": "It is the part of the graphics chip that does the calculations.",
+        "intermedio": "Like the processor's, it is the hottest area and carries the thermal paste on top.",
+        "tecnico": "Die mounted flip-chip on the package substrate. The zones in the model are illustrative."
+      },
+      "specs": [
+        { "label": "Size", "value": "16 × 13 mm", "scope": "modelo" },
+        { "label": "Mounting", "value": "Flip-chip", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "It passes its heat to the cold plate."
+      },
+      "failure": "Not visible on its own: it fails with the graphics chip.",
+      "buying": "Not replaceable.",
+      "fact": "In flip-chip mounting the silicon sits face down, joined to the substrate by tiny solder bumps: that is why you see its back.",
+      "sources": [{ "title": "Flip chip (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Flip_chip" }],
+      "synonyms": ["gpu die", "graphics silicon"]
+    },
+    "rtc": {
+      "name": "Clock battery",
+      "what": "A coin cell that keeps the time and the settings.",
+      "analogy": "The battery in a wall clock: it moves nothing big, but without it the time is lost.",
+      "levels": {
+        "basico": "It keeps the date and time even if the laptop runs out of battery.",
+        "intermedio": "It powers a small clock and the firmware's settings memory. It lasts years because it draws very little.",
+        "tecnico": "3 V lithium cell (CR1220 format) that powers the real-time clock and the non-volatile settings memory when there is no other source."
+      },
+      "specs": [
+        { "label": "Format", "value": "CR1220, 12 mm diameter", "scope": "modelo" },
+        { "label": "Voltage", "value": "3 V", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "It powers the board's clock when the main battery is absent."
+      },
+      "failure": "The date and time reset when the main battery is removed, or the firmware warns that its settings were lost.",
+      "buying": "Replace with care: sometimes it is soldered or on a short lead. Buy the same format and check whether it has a connector.",
+      "fact": "The name CR1220 reads like this: C is the chemistry (lithium manganese dioxide), R means round, 12 is the diameter in mm and 20 the height in tenths of a mm.",
+      "sources": [{ "title": "Button cell (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Button_cell" }],
+      "synonyms": ["coin cell", "bios", "cmos", "clock", "rtc"]
+    },
+    "ports": {
+      "name": "Ports",
+      "what": "The connectors on the sides: HDMI, USB-C, USB-A and audio.",
+      "analogy": "The doors of a house: each has its own shape for a kind of visitor.",
+      "levels": {
+        "basico": "They are for plugging in the charger, monitors, USB sticks and headphones.",
+        "intermedio": "They are soldered to the board's arms and show through the case openings. USB-C also charges the device.",
+        "tecnico": "Left: HDMI and two USB-C with USB Power Delivery input. Right: USB-A, USB-C and a 3.5 mm combo jack. Each connector anchors to the board with through-hole tabs that absorb the strain of plugging in."
+      },
+      "specs": [
+        { "label": "Left", "value": "HDMI and 2 × USB-C", "scope": "modelo" },
+        { "label": "Right", "value": "USB-A, USB-C and 3.5 mm audio", "scope": "modelo" },
+        { "label": "Depth", "value": "10 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "They are soldered to the motherboard."
+      },
+      "failure": "A port that only works if you wiggle the cable, or that charges but carries no data: usually a cracked solder joint.",
+      "buying": "Not replaceable without micro-soldering on this model. Some laptops put the ports on a daughterboard that can be swapped.",
+      "fact": "The USB-C connector has 24 contacts and is reversible: it goes in either way up.",
+      "sources": [{ "title": "USB-C (Wikipedia)", "url": "https://en.wikipedia.org/wiki/USB-C" }],
+      "synonyms": ["usb", "usb-c", "hdmi", "jack", "headphones", "connector", "port"]
+    },
+    "ram": {
+      "name": "RAM",
+      "what": "Two memory modules that hold the data in use.",
+      "analogy": "Your desk: what you keep to hand while you work. When you finish, it is cleared.",
+      "levels": {
+        "basico": "It holds what you have open. The more there is, the more programs you can use at once without slowing down.",
+        "intermedio": "It is much faster than the drive, but it is wiped when you switch off. This model has two modules in latched sockets, so it can be upgraded.",
+        "tecnico": "Two 16 GB DDR5-5600 SO-DIMMs in dual channel. Each module carries its own power management chip and an EEPROM with its configuration (SPD) that the firmware reads at boot."
+      },
+      "specs": [
+        { "label": "Modules", "value": "2 × 16 GB SO-DIMM", "scope": "modelo" },
+        { "label": "Type", "value": "DDR5-5600", "scope": "modelo" },
+        { "label": "Contacts", "value": "262 per module (DDR5 SO-DIMM)", "scope": "comun" },
+        { "label": "Size", "value": "69.6 × 30 mm", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "Its sockets are soldered to the board, wired to the processor."
+      },
+      "failure": "Random error screens, the device beeps at power-on or shows no picture, or the system reports less memory than is fitted.",
+      "buying": "Replaceable and upgradeable. Check the type (DDR4 and DDR5 are not compatible), the SO-DIMM format, the speed and the maximum capacity per slot. Matched pairs are best.",
+      "fact": "DDR5-5600 means 5,600 million transfers per second on each data line.",
+      "sources": [{ "title": "DDR5 SDRAM (Wikipedia)", "url": "https://en.wikipedia.org/wiki/DDR5_SDRAM" }, { "title": "SO-DIMM (Wikipedia)", "url": "https://en.wikipedia.org/wiki/SO-DIMM" }],
+      "synonyms": ["memory", "ram", "ddr", "ddr5", "sodimm", "module"]
+    },
+    "ssd": {
+      "name": "SSD",
+      "what": "The storage that keeps the system, the programs and your files.",
+      "analogy": "The office filing cabinet: it keeps everything even when the lights go off.",
+      "levels": {
+        "basico": "It is where your photos, documents and programs are kept. It is not wiped when you switch off.",
+        "intermedio": "It stores data in flash memory chips, with no moving parts. It is a card screwed into an M.2 socket.",
+        "tecnico": "NVMe SSD in M.2 2280 format connected over PCIe. A controller spreads writes across the NAND chips to even out their wear and uses a cache to speed them up."
+      },
+      "specs": [
+        { "label": "Format", "value": "M.2 2280 (22 × 80 mm)", "scope": "comun" },
+        { "label": "Capacity", "value": "1 TB", "scope": "modelo" },
+        { "label": "Interface", "value": "NVMe over PCIe", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "It connects over PCIe to the board's M.2 socket."
+      },
+      "failure": "The device boots very slowly or cannot find the system, files that will not open, or the drive disappearing now and then.",
+      "buying": "Replaceable and upgradeable. Check the size (2280), the connector key (M), and whether the board takes NVMe or only SATA. Back up before swapping it.",
+      "fact": "The number 2280 is its size: 22 mm wide and 80 mm long.",
+      "sources": [{ "title": "M.2 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/M.2" }],
+      "synonyms": ["drive", "hard drive", "hard disk", "disk", "storage", "ssd", "nvme", "m.2", "hdd"]
+    },
+    "wifi": {
+      "name": "Wi-Fi card",
+      "what": "The card that connects the laptop to wireless networks and Bluetooth.",
+      "analogy": "A car radio: without an aerial it hears almost nothing.",
+      "levels": {
+        "basico": "It connects the laptop to Wi-Fi and to Bluetooth devices, such as headphones.",
+        "intermedio": "It is a small card with a metal lid that shields it from interference. Two thin cables join it to the antennas in the screen.",
+        "tecnico": "M.2 2230 card with E key, Wi-Fi 6E (IEEE 802.11ax) 2×2 and Bluetooth. The radio section sits under a shield so it neither picks up nor emits noise."
+      },
+      "specs": [
+        { "label": "Format", "value": "M.2 2230 (22 × 30 mm)", "scope": "comun" },
+        { "label": "Standard", "value": "Wi-Fi 6E (802.11ax) and Bluetooth", "scope": "modelo" },
+        { "label": "Antennas", "value": "2 coaxial", "scope": "modelo" }
+      ],
+      "connections": {
+        "antennas": "It sends and receives through the two coaxial cables.",
+        "board": "It connects to the board over PCIe and USB through the M.2 socket."
+      },
+      "failure": "The network drops or is slow only on this device, or Bluetooth vanishes. Before replacing it, check the antenna connectors.",
+      "buying": "Replaceable. Check the format (2230, E key) and that the firmware has no whitelist of allowed cards.",
+      "fact": "Wi-Fi 6 is the marketing name of the IEEE 802.11ax standard; Wi-Fi 6E adds the 6 GHz band.",
+      "sources": [{ "title": "Wi-Fi 6 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wi-Fi_6" }],
+      "synonyms": ["wifi", "wlan", "bluetooth", "network", "wireless", "network card"]
+    },
+    "cooling": {
+      "name": "Cooling",
+      "what": "The assembly that removes heat from the chips: cold plates, heat pipes, fans and fins.",
+      "analogy": "A car radiator: the liquid carries the engine's heat to fins that the air flows through.",
+      "levels": {
+        "basico": "It stops the laptop from getting too hot. That is why it makes noise when working hard.",
+        "intermedio": "Copper plates touch the chips with thermal paste in between. The heat pipes carry that heat to fins, and the fans blow air through them and out.",
+        "tecnico": "Two copper cold plates with thermal paste, three flattened heat pipes (two from the CPU, one from the GPU), two centrifugal fans and two fin stacks at the rear exhaust. The bracket screws are tightened in a cross pattern to spread the pressure."
+      },
+      "specs": [
+        { "label": "Heat pipes", "value": "3, 6 mm wide", "scope": "modelo" },
+        { "label": "Fans", "value": "2 centrifugal, 62 mm", "scope": "modelo" },
+        { "label": "Exhaust", "value": "Rear", "scope": "modelo" }
+      ],
+      "connections": {
+        "cpu": "Its cold plate draws heat from the processor.",
+        "gpu": "Another cold plate draws heat from the graphics chip."
+      },
+      "failure": "Fans always at full speed, a base that is too hot to touch or performance that drops soon after starting. Dust in the fins or dried paste are the most common causes.",
+      "buying": "Replace with care. When refitting, clean the old paste off with isopropyl alcohol, apply new paste and tighten in the order marked. Check the part number: CPU and GPU must line up with the cold plates.",
+      "fact": "Thermal paste does not conduct better than metal: it only fills the microscopic gaps that would otherwise hold air, which is an insulator.",
+      "sources": [{ "title": "Thermal paste (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Thermal_paste" }],
+      "synonyms": ["cooling", "heatsink", "thermal", "temperature", "heat", "cooler"]
+    },
+    "fans": {
+      "name": "Fans",
+      "what": "Two centrifugal fans that move air through the fins.",
+      "analogy": "A hair dryer: it draws in from one side and blows out the other.",
+      "levels": {
+        "basico": "They blow air to cool. They are what you hear when the laptop works hard.",
+        "intermedio": "They draw air through the bottom vent and push it sideways, through the fins, to the rear exhausts. Their speed changes with temperature.",
+        "tecnico": "62 mm centrifugal blowers with brushless motors and PWM control. Four wires: power, ground, PWM and a tachometer signal so the controller knows how fast they spin."
+      },
+      "specs": [
+        { "label": "Diameter", "value": "62 mm", "scope": "modelo" },
+        { "label": "Blades", "value": "47", "scope": "modelo" },
+        { "label": "Control", "value": "4-wire PWM", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "They get power and the speed command from the board."
+      },
+      "failure": "Rubbing or buzzing noise, a fan that does not spin or the device reporting a fan error at start-up.",
+      "buying": "Replace with care. Check left or right (they are not symmetrical), the connector and the thickness.",
+      "fact": "A centrifugal fan sends the air out at 90° to where it takes it in, which lets it be very flat.",
+      "sources": [{ "title": "Centrifugal fan (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Centrifugal_fan" }],
+      "synonyms": ["fan", "blower", "noise"]
+    },
+    "heatpipes": {
+      "name": "Heat pipes",
+      "what": "Sealed copper tubes that carry heat from the chips to the fins, with their cold plates.",
+      "analogy": "A pot with a lid: water evaporates at the bottom, condenses on the lid and falls back.",
+      "levels": {
+        "basico": "They carry the heat from the chips to where the air can take it away.",
+        "intermedio": "Inside is a little liquid at low pressure. It evaporates at the hot end, travels as vapour to the cold end, condenses and returns through an inner wick.",
+        "tecnico": "Flattened copper tubes with a sintered wick and a working fluid (usually water). Their effective conductivity far exceeds solid copper's, but they lose capacity if bent or crushed."
+      },
+      "specs": [
+        { "label": "Count", "value": "3", "scope": "modelo" },
+        { "label": "Width", "value": "6 mm, flattened", "scope": "modelo" },
+        { "label": "Cold plates", "value": "Copper, over CPU and GPU", "scope": "modelo" }
+      ],
+      "connections": {
+        "fins": "They pass the heat to the fins, where the air collects it."
+      },
+      "failure": "High temperatures even though the fans spin: a damaged or depressurised pipe stops moving heat.",
+      "buying": "Not sold separately: they come with the heatsink. Never bend them to make them fit.",
+      "fact": "A heat pipe's effective conductivity can reach 100,000 W/(m·K), about 250 times that of solid copper.",
+      "sources": [{ "title": "Heat pipe (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Heat_pipe" }],
+      "synonyms": ["heatpipe", "copper pipe", "copper", "cold plate"]
+    },
+    "fins": {
+      "name": "Fins",
+      "what": "Thin aluminium sheets where the heat passes into the air.",
+      "analogy": "The fins of a heating radiator: lots of surface in little space.",
+      "levels": {
+        "basico": "They are the sheets the hot air comes out through.",
+        "intermedio": "The more surface the air touches, the more heat it takes. That is why there are many, very thin and very close together. Dust builds up here.",
+        "tecnico": "Aluminium fin stacks 0.15 mm thick at a 1.1 mm pitch, soldered to the heat pipes. They sit right at the fans' outlet so the whole airflow passes through them."
+      },
+      "specs": [
+        { "label": "Fin thickness", "value": "0.15 mm", "scope": "modelo" },
+        { "label": "Pitch", "value": "1.1 mm", "scope": "modelo" },
+        { "label": "Material", "value": "Aluminium", "scope": "modelo" }
+      ],
+      "connections": {
+        "fans": "The fans push the air through them."
+      },
+      "failure": "A mat of dust across the fin inlet: the air comes out weak and the device heats up.",
+      "buying": "Not sold separately. Clean them with compressed air while holding the fan so it does not overspin.",
+      "fact": "Copper conducts heat better than aluminium (about 400 against 237 W/(m·K)), but aluminium weighs about a third as much.",
+      "sources": [{ "title": "Copper (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Copper" }, { "title": "Aluminium (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Aluminium" }],
+      "synonyms": ["fins", "radiator", "heatsink", "dust"]
+    },
+    "battery": {
+      "name": "Battery",
+      "what": "Four lithium polymer cells that power the device without a charger.",
+      "analogy": "The fuel tank: watt-hours are the litres.",
+      "levels": {
+        "basico": "It powers the laptop when it is unplugged. It wears out over the years.",
+        "intermedio": "It has four cells and a small board that watches charge and temperature. It is screwed in, so it can be replaced.",
+        "tecnico": "4S1P pack of lithium polymer cells with a battery management system (BMS) that balances the cells, measures charge and cuts out on overcurrent or temperature. It talks to the board's charger over SMBus."
+      },
+      "specs": [
+        { "label": "Energy", "value": "70 Wh", "scope": "modelo" },
+        { "label": "Nominal voltage", "value": "15.4 V (4 cells in series)", "scope": "modelo" },
+        { "label": "Capacity", "value": "4,545 mAh", "scope": "modelo" },
+        { "label": "Size", "value": "250 × 78 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "It delivers its energy to the board's regulators through its own connector."
+      },
+      "failure": "It lasts less and less, the percentage jumps suddenly, or the base bulges or the trackpad lifts: then it is swollen and must not be used.",
+      "buying": "Replaceable. Buy the exact part number from a reliable source. Never pierce, bend or heat a lithium battery; if it is swollen, do not touch it and take it to a repair service.",
+      "fact": "At 70 Wh it can go in the aircraft cabin: IATA's general limit for lithium batteries without airline approval is 100 Wh.",
+      "sources": [{ "title": "IATA: Lithium batteries", "url": "https://www.iata.org/en/programs/cargo/dgr/lithium-batteries/" }],
+      "synonyms": ["battery", "cell", "battery life", "charge", "lithium"]
+    },
+    "speakers": {
+      "name": "Speakers",
+      "what": "Two speakers in sealed boxes that fire through the bottom vents.",
+      "analogy": "A guitar: the string sounds thin on its own, the body gives it fullness.",
+      "levels": {
+        "basico": "They play sound. They fire downwards, through the bottom cover vents.",
+        "intermedio": "Each is a tiny speaker inside a sealed plastic box that reinforces the bass. They sit at the sides to separate left and right.",
+        "tecnico": "Microspeakers with neodymium magnets in sealed enclosures, driven by a class D amplifier on the board. The box volume limits the bass response."
+      },
+      "specs": [
+        { "label": "Count", "value": "2", "scope": "modelo" },
+        { "label": "Box size", "value": "16 × 72 mm", "scope": "modelo" },
+        { "label": "Output", "value": "Downwards, through the bottom cover", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "They receive the signal from the board's amplifier."
+      },
+      "failure": "Torn or buzzing sound at high volume, or one side silent (loose cable).",
+      "buying": "Replaceable, usually as a pair. Check the connector and the cable length.",
+      "fact": "Neodymium magnets are the strongest type of permanent magnet sold: they make very small speakers possible.",
+      "sources": [{ "title": "Neodymium magnet (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Neodymium_magnet" }],
+      "synonyms": ["speaker", "sound", "audio", "loudspeaker"]
+    }
+  },
+  "steps": [
+    { "title": "Power off, unplug the charger and close the lid", "assemble": "Open the lid, plug in the charger and power on", "action": "Shut the device down fully (not sleep), remove the charger and close the lid.", "assembleAction": "Open the lid, plug in the charger and power on: if it boots normally, everything is connected properly.", "tool": "None", "riskNote": "With the device on or asleep there is voltage on the board.", "why": "With no external power and no system running, nothing can start up or short out while you work.", "warning": "Every real model is different: always follow the manufacturer's service manual." },
+    { "title": "Turn the device upside down", "assemble": "Turn the device right side up again", "action": "Flip it onto a clean, soft surface so the lid does not get scratched.", "assembleAction": "Turn the device right side up again, taking care not to rest it on the open lid.", "tool": "Mat or cloth", "riskNote": "A hard or dusty surface marks the aluminium.", "why": "All the access screws are on the bottom cover." },
+    { "title": "Remove the screws", "assemble": "Screw the bottom cover on", "action": "Undo the eight screws and put them in the tray in the order they come out.", "assembleAction": "Drive the eight screws, each in its place, in a cross pattern and without overtightening: aluminium strips.", "tool": "Torx T5 screwdriver", "riskNote": "A bit that does not fit well rounds off the screw head.", "why": "Keeping them in order matters: on many devices they are not all the same length." },
+    { "title": "Release the clips and lift the bottom cover", "assemble": "Snap the bottom cover clips in", "action": "Open a corner with a plastic pick, run along the edge releasing the clips and lift the cover.", "assembleAction": "Rest the back edge of the cover in place and press all round until you hear each clip engage.", "tool": "Plastic pick", "riskNote": "A metal tool scratches the edge and can touch components inside.", "why": "The cover is the only barrier to the inside; the clips hold the edge even with the screws out." },
+    { "title": "Disconnect the battery", "assemble": "Connect the battery", "action": "Pull the battery connector straight out, without levering on the wires.", "assembleAction": "Connect the battery last, pushing the connector straight in all the way.", "tool": "Plastic spudger", "riskNote": "With the battery connected, a slip of a tool can short the board.", "why": "It comes before anything else: from here on, nothing you touch is live.", "warning": "Never pierce, bend or heat a lithium battery. If it is swollen, do not touch it: take it to a repair service." },
+    { "title": "Remove the RAM", "assemble": "Insert the RAM", "action": "Spread the two metal latches: the module springs up about 25°. Pull it out at that angle, holding it by the edges.", "assembleAction": "Insert each module at 25° to the bottom of the socket and press it down until the latches click in on their own.", "tool": "Fingers (discharged of static)", "riskNote": "Static electricity can damage the chips; do not touch the gold contacts.", "why": "The modules sit on top of the board: they have to come out before lifting it." },
+    { "title": "Remove the SSD", "assemble": "Install the SSD", "action": "Undo the screw at the end: the card lifts about 20°. Pull it out of the socket at that angle.", "assembleAction": "Insert the card into the socket at an angle, press it down and secure it with its screw.", "tool": "Phillips #0 screwdriver", "riskNote": "Bending the card can crack the solder joints of the memory chips.", "why": "It is screwed over the board; it is also worth putting it somewhere safe early because it holds the data." },
+    { "title": "Remove the Wi-Fi card and release its antennas", "assemble": "Install the Wi-Fi card and connect its antennas", "action": "Release the two coax cables by levering right under the connector, undo the screw and pull the card out at an angle.", "assembleAction": "Insert the card at an angle, screw it down and press the coax cables onto their connectors until you feel the click.", "tool": "Plastic spudger and Phillips #0", "riskNote": "The coax connectors are tiny: pulling on the cable rips it off.", "why": "The antenna cables run on to the hinge and the screen: they are released here and pulled out of their guides later." },
+    { "title": "Unplug the fans and remove the cooling", "assemble": "Fit the cooling and plug in the fans", "action": "Unplug the fans and loosen the cold plate screws in the numbered order, crosswise. Lift the assembly: the thermal paste stays on the chips.", "assembleAction": "Apply fresh thermal paste, fit the cooling and tighten the screws in the same cross order, a little at a time. Plug in the fans.", "tool": "Phillips #0 and isopropyl alcohol to clean the paste", "riskNote": "Loosening one whole side at once tilts the cold plate and can crack the chip.", "why": "The cross order spreads the pressure. The old paste is cleaned off and replaced on reassembly." },
+    { "title": "Remove the battery", "assemble": "Fit the battery", "action": "Undo its screws and lift it straight up, without bending it.", "assembleAction": "Set the battery in its bay without forcing it and secure it with its screws.", "tool": "Phillips #0", "riskNote": "A bent or pierced cell can catch fire.", "why": "It is already disconnected and nothing is on top of it: this is the moment to lift it out whole.", "warning": "Never pierce, bend or heat a lithium battery. If it is swollen, do not touch it: take it to a repair service." },
+    { "title": "Release the cables and lift out the motherboard", "assemble": "Fit the motherboard and connect its cables", "action": "Pull the antenna and fan cables out of their guides, disconnect display, keyboard, trackpad and speakers, ease the ports out of their openings and lift the board.", "assembleAction": "Lower the board, fitting the ports into their openings, screw it down and connect display, keyboard, trackpad and speakers; route the cables through their guides.", "tool": "Plastic spudger and Phillips #0", "riskNote": "The keyboard and trackpad ZIF connectors open by lifting the flap, not by pulling the cable.", "why": "The board is the last thing between the case and what is attached to it: keyboard, trackpad and speakers." },
+    { "title": "Remove speakers, keyboard and trackpad", "assemble": "Fit speakers, keyboard and trackpad", "action": "Unscrew the speakers, the trackpad and the keyboard tray and lift them out.", "assembleAction": "Place keyboard, trackpad and speakers in their positions and screw them down.", "tool": "Phillips #00", "riskNote": "On many devices the keyboard is riveted to the case and does not come apart.", "why": "They were under the board and their cables ran across it." },
+    { "title": "Separate the display and its layers", "assemble": "Assemble the display and join it to the case", "action": "Turn the case back over, release the hinges and separate the lid. Inside: glass, LCD panel, light films and frame.", "assembleAction": "Stack the display layers in order, join the lid to the hinges and turn the case back over.", "tool": "Phillips #00 and suction cup", "riskNote": "The panel is very thin glass: it cracks with the slightest twist.", "why": "The display hangs from the case's hinges; it is the last thing still attached." }
+  ],
+  "flows": {
+    "datos": { "label": "Data", "summary": "The SSD hands data to the RAM, and from there it goes to the CPU, the only part that processes it." },
+    "energia": { "label": "Power", "summary": "The charger comes in through USB-C, charges the battery, and the regulators turn its voltage into what the CPU and memory need." },
+    "calor": { "label": "Heat", "summary": "Heat leaves the die, crosses the thermal paste into the copper cold plate, travels along the heat pipes to the fins and the fan blows it out the back." }
+  },
+  "keystroke": {
+    "label": "What happens when I press a key?",
+    "stages": [
+      { "title": "The key goes down", "text": "The scissor mechanism keeps the keycap level as it drops 1.2 mm and the rubber dome gives way under the finger." },
+      { "title": "A contact closes in the membrane", "text": "The dome presses two sheets with printed traces together: a row and a column of the matrix touch." },
+      { "title": "The controller reads the matrix", "text": "The keyboard controller scans rows and columns a thousand times a second, finds the crossing and sends the key code through the flat cable to the motherboard." },
+      { "title": "The CPU processes it", "text": "An interrupt alerts the CPU. The operating system turns the code into a letter and hands it to the application, which stores it in RAM." },
+      { "title": "The GPU draws the frame", "text": "The CPU asks the GPU to draw, and it composes the window with the new letter in its video memory (VRAM)." },
+      { "title": "The image reaches the panel", "text": "The signal leaves through the eDP cable, crosses the hinge and reaches the panel's source board: the liquid crystals twist and the letter appears. All within a few tens of milliseconds." }
+    ]
+  },
+  "layers": {
+    "lid.cover": "Lid shell",
+    "display.electronics": "Source board and camera",
+    "display.frame": "Frame",
+    "display.reflector": "Reflector",
+    "display.lightguide": "Light guide and LEDs",
+    "display.prism": "Prism film",
+    "display.diffuser": "Diffuser",
+    "display.panel": "LCD panel",
+    "display.glass": "Bezel and glass",
+    "chassis.topcase": "Top case",
+    "input.keycaps": "Keycaps",
+    "input.mechanism": "Scissors and domes",
+    "input": "Keyboard and trackpad",
+    "io.ports.left": "Ports",
+    "io.ports.right": "Ports",
+    "board": "Motherboard",
+    "modules": "RAM, SSD and Wi-Fi",
+    "power": "Battery and speakers",
+    "cooling": "Cooling",
+    "chassis.bottomcover": "Bottom cover",
+    "chassis.screws": "Screws"
+  },
+  "challenges": {
+    "find": [
+      { "prompt": "Find the part that keeps your photos when you switch off.", "answer": "ssd", "why": "The SSD stores data in flash memory, which needs no power to keep it. RAM, by contrast, is wiped at power-off." },
+      { "prompt": "Find the part that is wiped every time you switch off the laptop.", "answer": "ram", "why": "RAM is volatile memory: it keeps data only while powered, in exchange for being far faster than the SSD." },
+      { "prompt": "Find the part that carries the processor's heat to the fins without moving.", "answer": "heatpipes", "why": "Heat pipes have no moving parts: the liquid inside evaporates at the chip and condenses at the fins." },
+      { "prompt": "Find the part you must disconnect before touching anything inside.", "answer": "battery", "why": "The battery still feeds voltage to the board with the device off; disconnecting it first prevents short circuits." },
+      { "prompt": "Find the part that keeps the time when there is no battery.", "answer": "rtc", "why": "The coin cell powers the real-time clock and the firmware settings." },
+      { "prompt": "Find the part that forms the image but gives off no light.", "answer": "display.lcd", "why": "The LCD panel only filters the light coming from the backlight; without it, the image is barely visible." },
+      { "prompt": "Find the part that needs cables up to the lid to get a good signal.", "answer": "wifi", "why": "The Wi-Fi card sits in the base, surrounded by metal; its antennas are in the lid, where the signal gets through better." },
+      { "prompt": "Find the part where the dust that makes the device run hot usually builds up.", "answer": "fins", "why": "The fans' air passes through the fins; lint gets caught at their inlet and chokes the airflow." }
+    ],
+    "order": {
+      "prompt": "Put these disassembly steps in order, from first to last.",
+      "why": "First the power goes, then whatever blocks access, then what sits on top of the board, and last the board and what hangs from the case."
+    }
+  }
+}

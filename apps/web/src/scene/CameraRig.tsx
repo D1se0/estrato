@@ -4,9 +4,11 @@ import { useEffect, useRef } from "react";
 import type CameraControlsImpl from "camera-controls";
 import { useStudio } from "../store/studio";
 import { registerCamera } from "./lab";
+import { cameraHandle, followControl } from "../engine/runtime";
+import { Vector3 } from "three";
 
 export { applyPose, fitDistance, HOME_POSE, type CameraPose } from "./pose";
-import { applyPose, fitDistance, HOME_POSE } from "./pose";
+import { applyPose, fitDistance, HOME_POSE, MAX_DISTANCE } from "./pose";
 
 const DEG = Math.PI / 180;
 
@@ -21,8 +23,25 @@ export function CameraRig() {
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
-    applyPose(c, { ...HOME_POSE, distance: fitDistance(HOME_POSE.distance, fov, aspect) }, false);
+    // En vertical, más margen: el portátil gira a tres cuartos y su esquina izquierda se acerca al borde.
+    applyPose(c, { ...HOME_POSE, distance: fitDistance(HOME_POSE.distance, fov, aspect, aspect < 0.8 ? 1.22 : 1.08) }, false);
     registerCamera(c);
+    const v = new Vector3();
+    const r = (x: number, k = 100) => Math.round(x * k) / k;
+    cameraHandle.read = () => {
+      c.getTarget(v);
+      return { azimuth: r(c.azimuthAngle / DEG, 10), polar: r(c.polarAngle / DEG, 10), distance: r(c.distance), target: [r(v.x), r(v.y), r(v.z)] };
+    };
+    cameraHandle.write = (pose) => {
+      followControl.cancel();
+      applyPose(c, pose, false);
+      invalidate();
+    };
+    cameraHandle.onRest = (cb) => {
+      c.addEventListener("rest", cb);
+      return () => c.removeEventListener("rest", cb);
+    };
+    cameraHandle.ready = true;
     invalidate();
     // Solo al montar: un cambio de tamaño posterior no debe arrebatar la cámara al usuario.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -33,7 +52,7 @@ export function CameraRig() {
       ref={ref}
       makeDefault
       minDistance={2.2}
-      maxDistance={22}
+      maxDistance={MAX_DISTANCE}
       minPolarAngle={8 * DEG}
       maxPolarAngle={165 * DEG}
       smoothTime={reduced ? 0 : 0.32}

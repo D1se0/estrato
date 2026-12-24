@@ -4,8 +4,6 @@ import type { Vec3 } from "./explode";
 export type FlowPath = { frame: "base" | "tapa"; pts: Vec3[] };
 export type FlowDef = {
   id: string;
-  label: string;
-  summary: string;
   /** "ink": tono de tinta del ambiente; "ember": reservado al calor. */
   tone: "ink" | "ember";
   /** mm por segundo. */

@@ -1,4 +1,11 @@
 import { create } from "zustand";
+import type { Difficulty } from "../devices/laptop/catalog";
+import type { System } from "../devices/laptop/registry";
+
+/** Filtros del catálogo de piezas (sección 7.7). Vacío = sin filtro. */
+export type PartFilter = { systems: System[]; difficulty: Difficulty | null; upgradeable: boolean };
+export const NO_FILTER: PartFilter = { systems: [], difficulty: null, upgradeable: false };
+export const filterActive = (f: PartFilter) => f.systems.length > 0 || f.difficulty !== null || f.upgradeable;
 
 /** Flujos activables (sección 7.6); la tecla narrada va aparte, con su etapa. */
 export type FlowId = "datos" | "energia" | "calor";
@@ -37,6 +44,8 @@ type ExploreState = {
   flows: FlowId[];
   /** Etapa de «¿Qué pasa cuando pulso una tecla?» (0–5), o null si no está activa. */
   keyStage: number | null;
+  filter: PartFilter;
+  setFilter: (f: Partial<PartFilter>) => void;
   setExplode: (v: number, instant?: boolean) => void;
   toggleFlow: (id: FlowId) => void;
   setKeyStage: (n: number | null) => void;
@@ -78,6 +87,8 @@ export const useExplore = create<ExploreState>((set) => ({
   focus: [],
   flows: [],
   keyStage: null,
+  filter: NO_FILTER,
+  setFilter: (f) => set((s) => ({ filter: { ...s.filter, ...f } })),
   // Los flujos se ven con el equipo montado y en rayos X; despiezar o cambiar de modo los apaga.
   setExplode: (v, instant = false) => set((s) => ({ explode: clamp01(v), explodeInstant: instant, ...(v > 0 && (s.flows.length || s.keyStage !== null) ? NO_FLOWS : {}) })),
   toggleFlow: (id) =>

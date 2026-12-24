@@ -13,6 +13,8 @@ const DEG = Math.PI / 180;
 
 /** Radio de la esfera que envuelve el portátil abierto a 110°, en unidades de escena. */
 const SUBJECT_RADIUS = 2.3;
+/** Tope de la órbita. En vertical (390 × 844) el equipo entero necesita unos 28 de distancia. */
+export const MAX_DISTANCE = 30;
 
 /** Distancia mínima para que el objeto quepa también a lo ancho (pantallas verticales). */
 export function fitDistance(base: number, fovDeg: number, aspect: number, margin = 1.08) {

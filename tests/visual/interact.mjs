@@ -58,6 +58,64 @@ await page.keyboard.press("Escape"); await wait(1500); expect("Esc sale del tall
 // Flujos.
 await page.keyboard.press("f"); await wait(1500); { const f = await st(); expect("tecla F enciende datos en rayos X", { mode: f.mode, datos: f.flows.includes("datos") }, { mode: "rayosx", datos: true }); }
 await page.keyboard.press("e"); await wait(1500); { const f = await st(); expect("despiezar apaga los flujos", { explode: f.explode, n: f.flows.length }, { explode: 1, n: 0 }); }
+await page.keyboard.press("Escape"); await wait(1500);
+await page.keyboard.press("e"); await wait(1500);
+// Buscador: «/» abre, sinónimo, Intro vuela a la pieza.
+await page.keyboard.press("/"); await wait(800);
+await page.keyboard.type("disco duro", { delay: 40 }); await wait(1500);
+const opts = await page.getByRole("option").allTextContents();
+expect("buscador: «disco duro» propone el SSD primero", { first: (opts[0] ?? "").startsWith("Unidad SSD") }, { first: true });
+await page.keyboard.press("Enter"); await wait(); expect("buscador: Intro selecciona el SSD", await st(), { selected: "ssd" });
+// URL compartible: la selección queda en la dirección.
+await wait(1200);
+expect("URL guarda la pieza", { ok: (await page.evaluate(() => location.search)).includes("pieza=ssd") }, { ok: true });
+// Nivel de lectura: grupo de radio.
+await page.getByRole("radio", { name: "Técnico" }).first().click(); await wait(800); expect("nivel técnico", await st(), { level: "tecnico" });
+await page.keyboard.press("ArrowLeft"); await wait(800); expect("flecha cambia de nivel", await st(), { level: "intermedio" });
+// Idioma.
+await page.getByRole("button", { name: /^EN,/ }).click(); await wait(2500);
+expect("cambio a inglés", { lang: await page.evaluate(() => document.documentElement.lang), h: await page.locator("#part-title").textContent() }, { lang: "en", h: "SSD" });
+await page.getByRole("button", { name: /^ES,/ }).click(); await wait(2000);
+expect("vuelta al español", { lang: await page.evaluate(() => document.documentElement.lang) }, { lang: "es" });
+await page.keyboard.press("Escape"); await wait(1500);
+// Filtros: carril de sistemas y cajón con árbol de piezas.
+await page.getByRole("button", { name: "Memoria", exact: true }).click(); await wait(1500); expect("filtro por sistema", await st(), { filter: "memoria" });
+await page.getByRole("button", { name: "Piezas y filtros" }).click(); await wait(1500);
+const tree = await page.locator(".tree__item").count();
+expect("el cajón muestra solo la RAM", { tree }, { tree: 1 });
+await page.getByRole("button", { name: "Quitar filtros" }).click(); await wait(1200); expect("quitar filtros", await st(), { filter: "" });
+await page.locator(".tree__item").first().focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await wait();
+{ const s2 = await st(); expect("árbol: flechas e Intro eligen pieza", { ok: s2.selected !== null }, { ok: true }); }
+await page.getByRole("button", { name: "Cerrar piezas y filtros" }).click(); await wait(800);
+await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await wait(1500);
+// Retos.
+await page.getByRole("button", { name: /^Aprender/ }).click(); await wait(800);
+await page.getByRole("button", { name: "Encuentra la pieza que…" }).click(); await wait(1500);
+expect("reto abierto", await st(), { challenge: "find:pending" });
+await page.keyboard.press("/"); await page.keyboard.type("disco", { delay: 40 }); await page.keyboard.press("Enter"); await wait();
+expect("reto: la respuesta correcta se reconoce", await st(), { challenge: "find:ok" });
+await page.getByRole("button", { name: /^Aprender/ }).click(); await wait(800);
+await page.getByRole("button", { name: "Ordena el desmontaje" }).click(); await wait(1500);
+// Ordena con los botones: inserción, cada paso sube hasta su sitio.
+for (let guard = 0; guard < 60; guard++) {
+  const nums = await page.locator(".order__item").evaluateAll((els) => els.map((e) => e.querySelector("[id^=order-]").id.split("-")[1] | 0));
+  const i = nums.findIndex((n, k) => k > 0 && n < nums[k - 1]);
+  if (i < 0) break;
+  await page.locator(`#order-${nums[i]}-up`).click(); await wait(300);
+}
+await page.getByRole("button", { name: "Comprobar" }).click(); await wait(800);
+expect("reto de orden resuelto", { ok: (await page.locator(".verdict").textContent())?.startsWith("Orden correcto") }, { ok: true });
+await page.keyboard.press("Escape"); await wait(800); expect("Esc cierra el reto", await st(), { challenge: null });
+// Ayuda.
+await page.keyboard.press("?"); await wait(800);
+expect("? abre la ayuda", { open: await page.evaluate(() => !!document.querySelector("dialog[open]")) }, { open: true });
+await page.keyboard.press("Escape"); await wait(800);
+expect("Esc cierra la ayuda", { open: await page.evaluate(() => !!document.querySelector("dialog[open]")) }, { open: false });
+// Enlace compartido: al cargar, la URL manda.
+await page.goto(`${base}/?lab&pieza=ram&modo=rayosx&lang=en`, { waitUntil: "load" });
+await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
+await wait(4000);
+expect("URL compartida: pieza, modo e idioma", await st(), { selected: "ram", mode: "rayosx", locale: "en" });
 if (errors.length) fails.push("consola: " + errors.join(" | "));
 await browser.close();
 console.log(fails.length ? `FALLAN ${fails.length}: ${fails.join("; ")}` : "Todo correcto, sin errores de consola");

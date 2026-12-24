@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { FLOWS, KEYSTROKE } from "../devices/laptop/flows";
+import { FLOWS } from "../devices/laptop/flows";
+import { useContent } from "../i18n/locale";
+import { useUI } from "../i18n/ui";
 import { useExplore, type FlowId } from "../store/explore";
 
 const SWATCH: Record<FlowId, string> = { datos: "flow-swatch--datos", energia: "flow-swatch--energia", calor: "flow-swatch--calor" };
 
 /** Menú de flujos: capas activables y la tecla narrada. Fondo opaco: se lee sobre el modelo. */
 export function FlowsMenu() {
+  const t = useUI();
+  const content = useContent();
   const flows = useExplore((s) => s.flows);
   const keyStage = useExplore((s) => s.keyStage);
   const toggleFlow = useExplore((s) => s.toggleFlow);
@@ -41,13 +45,13 @@ export function FlowsMenu() {
           <circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none" />
           <circle cx="9" cy="10.5" r="1.6" fill="currentColor" stroke="none" />
         </svg>
-        <span className="hidden md:inline">Flujos</span>
-        <span className="sr-only md:hidden">Flujos</span>
+        <span className="hidden md:inline">{t.flows.menu}</span>
+        <span className="sr-only md:hidden">{t.flows.menu}</span>
         <kbd className="mono kbd hidden lg:inline">F</kbd>
       </button>
       {open ? (
-        <div className="popover" role="group" aria-label="Flujos">
-          <p className="section-title">Capas en marcha</p>
+        <div className="popover" role="group" aria-label={t.flows.menu}>
+          <p className="section-title">{t.flows.running}</p>
           <ul className="flow-list">
             {FLOWS.map((f) => {
               const on = flows.includes(f.id as FlowId);
@@ -56,8 +60,8 @@ export function FlowsMenu() {
                   <button type="button" role="switch" aria-checked={on} className="flow-item" onClick={() => toggleFlow(f.id as FlowId)}>
                     <span className={`flow-swatch ${SWATCH[f.id as FlowId]}`} aria-hidden="true" />
                     <span className="flex-1 text-left">
-                      <span className="block text-[14px] font-[560]">{f.label}</span>
-                      <span className="block text-[12px] leading-snug text-[color:var(--ink-soft)]">{f.summary}</span>
+                      <span className="block text-[14px] font-[560]">{content?.flows[f.id as FlowId].label}</span>
+                      <span className="block text-[12px] leading-snug text-[color:var(--ink-soft)]">{content?.flows[f.id as FlowId].summary}</span>
                     </span>
                     <span className="switch" aria-hidden="true" />
                   </button>
@@ -74,7 +78,7 @@ export function FlowsMenu() {
               setOpen(false);
             }}
           >
-            {KEYSTROKE.label}
+            {content?.keystroke.label}
           </button>
         </div>
       ) : null}

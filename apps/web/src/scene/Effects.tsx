@@ -4,9 +4,9 @@ import { BlendFunction, ToneMappingMode } from "postprocessing";
 import { useCallback, useMemo } from "react";
 import type { OutlineEffect } from "postprocessing";
 import type { Mesh } from "three";
-import { useExplore } from "../store/explore";
+import { filterActive, useExplore } from "../store/explore";
 import { useStudio } from "../store/studio";
-import { meshesOf } from "./parts";
+import { filterMeshes, meshesOf } from "./parts";
 
 const NONE: string[] = [];
 
@@ -78,7 +78,16 @@ export function Effects({ toneMap = "aces", ao = true }: { toneMap?: ToneMap; ao
   const partMeshes = usePartMeshes(selected && selected !== "laptop" ? selected : null);
   const focus = useExplore((s) => (s.workshop ? s.focus : NONE));
   const focusMeshes = useObjectMeshes(focus);
-  const selectedMeshes = focusMeshes.length ? focusMeshes : partMeshes;
+  // Filtro activo y nada seleccionado: las piezas que lo cumplen llevan el contorno de selección.
+  const filter = useExplore((s) => s.filter);
+  const filtering = useExplore((s) => filterActive(s.filter) && !s.selected && !s.workshop && s.keyStage === null && s.flows.length === 0);
+  const scene = useThree((s) => s.scene);
+  const interior = useStudio((s) => s.interior);
+  const filterHits = useMemo(() => {
+    const root = scene.getObjectByName("explore.root");
+    return filtering && root ? [...filterMeshes(root, filter)] : [];
+  }, [filtering, filter, scene, interior]);
+  const selectedMeshes = focusMeshes.length ? focusMeshes : filterHits.length ? filterHits : partMeshes;
   const outlines = mode !== "constelacion" && !noOutline;
   const cheap = useCheapOutline();
   const hoverColor = ambient === "clara" ? 0xffffff : 0xe7e8e8;

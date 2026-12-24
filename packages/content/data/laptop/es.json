@@ -1,0 +1,859 @@
+{
+  "locale": "es",
+  "parts": {
+    "laptop": {
+      "name": "Portátil de 14″",
+      "what": "Un ordenador completo plegado en dos mitades: la base con la electrónica y la tapa con la pantalla.",
+      "analogy": "Como un libro: la cubierta protege las páginas, y el lomo, aquí las bisagras, deja abrirlo sin que se separe.",
+      "levels": {
+        "basico": "Reúne en un solo objeto lo que en un sobremesa son piezas sueltas: pantalla, teclado, ordenador y batería.",
+        "intermedio": "La base aloja placa, memoria, almacenamiento, refrigeración y batería. La tapa lleva el panel, la cámara y las antenas. Dos bisagras y unos pocos cables las unen.",
+        "tecnico": "Diseño de chasis de dos carcasas de aluminio: la superior es estructural (reposamuñecas, paredes y torretas) y la inferior es una tapa de servicio atornillada. La placa se monta boca abajo, colgada de la carcasa superior, con los componentes hacia la tapa inferior."
+      },
+      "specs": [
+        { "label": "Medidas cerrado", "value": "312 × 221 × 16,8 mm", "scope": "modelo" },
+        { "label": "Pantalla", "value": "14″ (35,6 cm) de diagonal, 16:10", "scope": "modelo" },
+        { "label": "Batería", "value": "70 Wh", "scope": "modelo" },
+        { "label": "Apertura de la tapa", "value": "0–135°", "scope": "modelo" }
+      ],
+      "connections": {},
+      "failure": "Lo que notes dependerá de la pieza: ruido de ventilador, batería que dura poco, teclas que no responden o una pantalla con manchas. Selecciona la pieza para ver sus síntomas.",
+      "buying": "Como conjunto no se sustituye: se reparan o amplían sus piezas. En este modelo se pueden cambiar la RAM, el SSD, la tarjeta Wi-Fi, la batería y los altavoces.",
+      "fact": "El formato de tapa con bisagra lo popularizó el GRiD Compass en 1982, que llegó a viajar en el transbordador espacial de la NASA.",
+      "sources": [{ "title": "GRiD Compass (Wikipedia)", "url": "https://en.wikipedia.org/wiki/GRiD_Compass" }],
+      "synonyms": ["ordenador", "portatil", "laptop", "equipo", "notebook"]
+    },
+    "display": {
+      "name": "Conjunto de pantalla",
+      "what": "La tapa completa: carcasa, cristal, panel LCD con su retroiluminación, cámara y antenas.",
+      "analogy": "Como una ventana con su marco: el marco la sostiene y protege, y el cristal deja ver lo que hay detrás.",
+      "levels": {
+        "basico": "Es donde ves la imagen. También guarda la cámara, los micrófonos y las antenas del Wi-Fi.",
+        "intermedio": "Dentro hay una pila de láminas: el panel que forma la imagen, las láminas que reparten la luz y un bastidor que las sostiene. Un solo cable plano lleva la imagen desde la placa a través de la bisagra.",
+        "tecnico": "Panel IPS de 14″ y 16:10 con retroiluminación LED lateral, conectado por eDP. La cámara comparte el cable de la pantalla hasta la placa fuente, y las antenas usan coaxiales independientes."
+      },
+      "specs": [
+        { "label": "Área activa", "value": "301,6 × 188,5 mm", "scope": "modelo" },
+        { "label": "Resolución", "value": "1920 × 1200 píxeles", "scope": "modelo" },
+        { "label": "Grosor de la tapa", "value": "5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Recibe la imagen de la gráfica por el cable eDP, que cruza la bisagra.",
+        "hinges": "Las bisagras la sostienen y la unen a la base."
+      },
+      "failure": "Líneas verticales, parpadeo al mover la tapa (casi siempre el cable de la bisagra), zonas más claras en los bordes o una imagen muy oscura que solo se ve con una linterna (retroiluminación).",
+      "buying": "Se cambia como conjunto o solo el panel. Comprueba el número de pieza exacto del panel, su conector (número de pines del eDP), la frecuencia y si es táctil: dos paneles de 14″ no son intercambiables por tener la misma diagonal.",
+      "fact": "Las pulgadas de una pantalla miden la diagonal del área que muestra imagen, no la de la tapa ni la del cristal.",
+      "sources": [{ "title": "Display size (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Display_size" }],
+      "synonyms": ["pantalla", "monitor", "tapa", "display", "lcd"]
+    },
+    "display.cover": {
+      "name": "Tapa exterior",
+      "what": "La carcasa trasera de aluminio de la pantalla.",
+      "analogy": "La tapa dura de un libro: rígida para que lo de dentro no se doble.",
+      "levels": {
+        "basico": "Protege la pantalla por detrás y es lo que ves con el portátil cerrado.",
+        "intermedio": "Da rigidez al panel, que es muy frágil, y sujeta las bisagras y las antenas. Tiene una ventana de plástico donde van las antenas, porque el metal bloquea la señal.",
+        "tecnico": "Pieza de aluminio anodizado con nervios interiores y puntos de anclaje para las bisagras. La zona de antenas usa un material dieléctrico para no apantallar la radiofrecuencia."
+      },
+      "specs": [
+        { "label": "Material", "value": "Aluminio anodizado", "scope": "modelo" },
+        { "label": "Medidas", "value": "312 × 221 mm", "scope": "modelo" },
+        { "label": "Radio de esquina", "value": "9 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "hinges": "Las bisagras van atornilladas a ella por dentro."
+      },
+      "failure": "Abolladuras o una tapa que se tuerce al abrirla, que acaban presionando el panel y causan manchas claras.",
+      "buying": "Se cambia con cuidado: hay que desmontar la pantalla entera. Busca la pieza por el número de modelo exacto; el color y los anclajes cambian entre versiones.",
+      "fact": "El anodizado no es pintura: es una capa de óxido de aluminio que se hace crecer sobre el propio metal por electrólisis.",
+      "sources": [{ "title": "Anodizing (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Anodizing" }],
+      "synonyms": ["carcasa pantalla", "tapa trasera", "lid", "parte de atras"]
+    },
+    "display.glass": {
+      "name": "Cristal frontal",
+      "what": "El vidrio que cubre la pantalla, con el marco negro impreso.",
+      "analogy": "El cristal de un reloj: protege lo de debajo y se ve a través de él.",
+      "levels": {
+        "basico": "Es la superficie que tocas al limpiar la pantalla. Protege el panel de golpes y arañazos.",
+        "intermedio": "Va pegado al marco. El borde negro está impreso por detrás para tapar la electrónica y deja una ventana para la cámara.",
+        "tecnico": "Vidrio reforzado químicamente de unos 0,55 mm con serigrafía perimetral. Un hueco de aire o un adhesivo óptico lo separa del panel."
+      },
+      "specs": [
+        { "label": "Grosor", "value": "0,55 mm", "scope": "modelo" },
+        { "label": "Margen hasta el canto", "value": "3 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.lcd": "Cubre el panel y lo protege de presiones directas."
+      },
+      "failure": "Grietas o esquinas astilladas tras un golpe. Si debajo la imagen se ve bien, el panel sigue sano.",
+      "buying": "En la mayoría de portátiles no se vende suelto: va pegado y se cambia con la pantalla entera.",
+      "fact": "El vidrio reforzado químicamente se fabrica sumergiéndolo en sal de potasio fundida: los iones de potasio, más grandes, sustituyen a los de sodio y dejan la superficie en compresión.",
+      "sources": [{ "title": "Chemically strengthened glass (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Chemically_strengthened_glass" }],
+      "synonyms": ["vidrio", "cristal", "marco", "bisel"]
+    },
+    "display.lcd": {
+      "name": "Panel LCD",
+      "what": "La capa de cristal líquido que forma la imagen filtrando luz.",
+      "analogy": "Una persiana con millones de lamas que se abren o cierran por separado delante de una lámpara.",
+      "levels": {
+        "basico": "Forma los dibujos y letras de la pantalla. No da luz por sí mismo: deja pasar más o menos la que viene de detrás.",
+        "intermedio": "Cada píxel tiene tres subpíxeles con filtros rojo, verde y azul. Un campo eléctrico gira el cristal líquido y cambia cuánta luz atraviesa los dos polarizadores.",
+        "tecnico": "Panel IPS: el cristal líquido gira en el plano del vidrio, lo que da ángulos de visión amplios. Una matriz de transistores de película fina (TFT) direcciona cada subpíxel; los controladores de fila y columna están en la película flexible del borde."
+      },
+      "specs": [
+        { "label": "Tecnología", "value": "IPS con matriz TFT", "scope": "modelo" },
+        { "label": "Resolución", "value": "1920 × 1200 (16:10)", "scope": "modelo" },
+        { "label": "Subpíxeles", "value": "3 por píxel (rojo, verde, azul)", "scope": "comun" }
+      ],
+      "connections": {
+        "display.electronics": "Los controladores de la placa fuente le dicen a cada subpíxel cuánto abrirse."
+      },
+      "failure": "Líneas fijas verticales u horizontales, píxeles muertos, manchas oscuras con forma de telaraña tras una presión o un golpe.",
+      "buying": "Se cambia con cuidado. Coincidencia exacta: diagonal, resolución, número de pines del conector, frecuencia de refresco y posición de las pestañas de fijación.",
+      "fact": "El cristal líquido se descubrió en 1888: el botánico Friedrich Reinitzer vio que el benzoato de colesterilo tenía dos puntos de fusión.",
+      "sources": [{ "title": "Liquid crystal (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Liquid_crystal" }],
+      "synonyms": ["panel", "lcd", "ips", "pantalla", "cristal liquido"]
+    },
+    "display.backlight": {
+      "name": "Retroiluminación",
+      "what": "Las láminas y LED que dan luz blanca y uniforme detrás del panel.",
+      "analogy": "Un flexo detrás de una hoja de papel vegetal: la luz entra por un lado y la hoja la reparte por igual.",
+      "levels": {
+        "basico": "Es la luz de la pantalla. Sin ella verías la imagen muy oscura, casi negra.",
+        "intermedio": "Una tira de LED ilumina el canto de una placa de plástico transparente, la guía de luz, que la reparte. Encima, una lámina prismática y una difusora la igualan; detrás, un reflector devuelve la que escapa.",
+        "tecnico": "Retroiluminación lateral (edge-lit): la guía de luz tiene un patrón impreso o grabado que extrae la luz por su cara. La lámina prismática concentra la salida hacia el espectador y el reflector recicla la luz perdida. El brillo se regula con el driver de LED de la placa fuente."
+      },
+      "specs": [
+        { "label": "Tipo", "value": "LED lateral con guía de luz", "scope": "modelo" },
+        { "label": "Láminas", "value": "Difusor, prisma, guía de luz y reflector", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.electronics": "La placa fuente alimenta y regula la tira de LED."
+      },
+      "failure": "Imagen visible solo con una linterna, brillo que parpadea, o halos más claros cerca de un borde.",
+      "buying": "No se vende suelta: forma parte del panel. Si falla el driver de la placa base puede parecer una avería del panel; compruébalo con un monitor externo.",
+      "fact": "En los paneles LCD la luz viene de detrás del cristal líquido: por eso se llama retroiluminación, y por eso un negro LCD nunca es negro absoluto.",
+      "sources": [{ "title": "Backlight (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Backlight" }],
+      "synonyms": ["luz de pantalla", "led", "brillo", "guia de luz", "difusor"]
+    },
+    "display.frame": {
+      "name": "Bastidor metálico",
+      "what": "La bandeja de acero que mantiene juntas y planas las láminas del panel.",
+      "analogy": "El marco de un cuadro: el lienzo es flexible y el marco lo mantiene tenso y plano.",
+      "levels": {
+        "basico": "Sujeta todas las capas de la pantalla para que no se muevan ni se doblen.",
+        "intermedio": "Las láminas ópticas solo se apoyan unas sobre otras; el bastidor las encierra y da los puntos de anclaje a la tapa.",
+        "tecnico": "Chapa de acero inoxidable embutida con pestañas laterales. Aporta rigidez torsional a un conjunto de menos de 3 mm de grosor."
+      },
+      "specs": [
+        { "label": "Material", "value": "Acero inoxidable", "scope": "modelo" },
+        { "label": "Función", "value": "Rigidez y anclaje del panel", "scope": "comun" }
+      ],
+      "connections": {
+        "display.lcd": "Encierra el panel y sus láminas de luz."
+      },
+      "failure": "Rara vez falla. Si se dobla tras un golpe, la pantalla muestra manchas claras donde las láminas se separan.",
+      "buying": "No se vende suelto: forma parte del panel.",
+      "fact": "El acero inoxidable más común, el 304, lleva alrededor de un 18 % de cromo y un 8 % de níquel; por eso también se le llama 18/8.",
+      "sources": [{ "title": "SAE 304 stainless steel (Wikipedia)", "url": "https://en.wikipedia.org/wiki/SAE_304_stainless_steel" }],
+      "synonyms": ["marco", "chasis del panel", "bandeja"]
+    },
+    "display.electronics": {
+      "name": "Placa fuente y eDP",
+      "what": "Los controladores del panel y el conector por donde llega la imagen.",
+      "analogy": "El cuadro de mandos de un semáforo: recibe la orden y enciende cada luz en su momento.",
+      "levels": {
+        "basico": "Recibe la imagen que manda el ordenador y se la pasa al panel.",
+        "intermedio": "Un cable plano trae la señal desde la placa base. La placa fuente la reparte a los chips del borde del panel, que activan cada fila y columna de píxeles.",
+        "tecnico": "Receptor eDP y controlador de temporización (TCON) en la placa fuente; los drivers de columna van montados sobre película flexible (chip on film) doblada detrás del panel."
+      },
+      "specs": [
+        { "label": "Interfaz", "value": "eDP (DisplayPort embebido)", "scope": "comun" },
+        { "label": "Drivers", "value": "4 chips sobre película flexible", "scope": "modelo" }
+      ],
+      "connections": {
+        "display.lcd": "Sus drivers ponen la tensión de cada subpíxel.",
+        "board": "Recibe la imagen de la gráfica por el cable eDP."
+      },
+      "failure": "Imagen con colores cambiados, partida en franjas, o que se va y vuelve al mover la tapa (cable eDP).",
+      "buying": "La placa fuente va con el panel. El cable eDP sí se vende suelto: comprueba la longitud y el número de pines de cada extremo.",
+      "fact": "eDP es la versión interna de DisplayPort que define VESA para unir la placa con el panel dentro de un equipo.",
+      "sources": [{ "title": "DisplayPort: Embedded DisplayPort (Wikipedia)", "url": "https://en.wikipedia.org/wiki/DisplayPort" }],
+      "synonyms": ["edp", "cable de pantalla", "tcon", "controlador"]
+    },
+    "display.camera": {
+      "name": "Cámara y micrófonos",
+      "what": "El módulo de cámara del marco superior, con dos micrófonos.",
+      "analogy": "Un ojo y dos oídos colocados a la altura de tu cara.",
+      "levels": {
+        "basico": "Te graba en las videollamadas. Los micrófonos recogen tu voz.",
+        "intermedio": "Es una cámara pequeña con su lente, un sensor de imagen y un LED que se enciende al usarla. Los dos micrófonos separados permiten filtrar el ruido.",
+        "tecnico": "Módulo USB interno con sensor CMOS y lente fija. Los dos micrófonos digitales forman una pequeña matriz que permite reducir el ruido según la dirección del sonido."
+      },
+      "specs": [
+        { "label": "Resolución", "value": "1080p (1920 × 1080)", "scope": "modelo" },
+        { "label": "Lente", "value": "2,6 mm de diámetro", "scope": "modelo" },
+        { "label": "Micrófonos", "value": "2", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Envía vídeo y audio a la placa por un cable fino que cruza la bisagra."
+      },
+      "failure": "La cámara no aparece en el sistema, imagen negra con el LED encendido, o micrófonos que solo captan ruido.",
+      "buying": "Se cambia con cuidado: hay que abrir la pantalla. Compra el módulo exacto del modelo; el conector y la forma cambian.",
+      "fact": "Una imagen de 1080p tiene unos 2,1 millones de píxeles (1920 × 1080), muchos menos que la cámara de casi cualquier móvil actual.",
+      "sources": [{ "title": "1080p (Wikipedia)", "url": "https://en.wikipedia.org/wiki/1080p" }],
+      "synonyms": ["webcam", "camara", "microfono", "micro"]
+    },
+    "antennas": {
+      "name": "Antenas Wi-Fi",
+      "what": "Dos antenas en la tapa que envían y reciben la señal inalámbrica.",
+      "analogy": "Las orejas de un gato: cuanto más altas y despejadas, mejor oyen.",
+      "levels": {
+        "basico": "Captan la señal del Wi-Fi y el Bluetooth. Van en la tapa porque ahí hay menos metal alrededor.",
+        "intermedio": "Son láminas de cobre con una forma calculada para la frecuencia del Wi-Fi. Dos cables coaxiales finos las llevan hasta la tarjeta, en la base.",
+        "tecnico": "Antenas impresas de doble banda, una principal y una auxiliar para diversidad y MIMO 2×2. Están detrás de una ventana dieléctrica de la carcasa, porque el aluminio haría de jaula de Faraday."
+      },
+      "specs": [
+        { "label": "Cantidad", "value": "2 (principal y auxiliar)", "scope": "modelo" },
+        { "label": "Bandas", "value": "2,4, 5 y 6 GHz", "scope": "modelo" },
+        { "label": "Cable", "value": "Coaxial fino con conector a presión", "scope": "comun" }
+      ],
+      "connections": {
+        "wifi": "Los cables coaxiales llevan la señal a la tarjeta Wi-Fi."
+      },
+      "failure": "Poca cobertura comparada con otros equipos, o señal que mejora al abrir más la tapa: suele ser un coaxial suelto o pellizcado.",
+      "buying": "Se cambian con cuidado. Antes de comprar, comprueba que los conectores de la tarjeta estén bien encajados; es la avería más común.",
+      "fact": "A 2,4 GHz la longitud de onda es de unos 12,5 cm (la velocidad de la luz entre la frecuencia), así que una antena de un cuarto de onda mide unos 3 cm.",
+      "sources": [{ "title": "Wavelength (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wavelength" }, { "title": "Monopole antenna (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Monopole_antenna" }],
+      "synonyms": ["antena", "wifi", "bluetooth", "señal", "cobertura"]
+    },
+    "topcase": {
+      "name": "Carcasa superior",
+      "what": "La pieza de aluminio que forma el reposamuñecas, las paredes y los huecos de los puertos.",
+      "analogy": "El esqueleto: todo lo demás se cuelga de ella.",
+      "levels": {
+        "basico": "Es la parte donde apoyas las manos. También forma los laterales con los huecos de los puertos.",
+        "intermedio": "Es la pieza estructural de la base: lleva nervios que la rigidizan y torretas donde se atornillan la placa, la batería y la tapa inferior.",
+        "tecnico": "Carcasa de aluminio con paredes de 1,2 mm, cubierta de 1,5 mm, nervios bajo el reposamuñecas y torretas roscadas. Las aberturas de puertos están alineadas con los conectores de la placa con tolerancias de décimas de milímetro."
+      },
+      "specs": [
+        { "label": "Material", "value": "Aluminio", "scope": "modelo" },
+        { "label": "Grosor de pared", "value": "1,2 mm", "scope": "modelo" },
+        { "label": "Grosor de la cubierta", "value": "1,5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "bottomcover": "La tapa inferior se atornilla a sus torretas.",
+        "keyboard": "El teclado va fijado a su cara interior."
+      },
+      "failure": "Torretas pasadas de rosca (un tornillo que gira sin apretar), grietas cerca de las bisagras o un reposamuñecas que cede al apretar.",
+      "buying": "No se cambia sola: suele venderse con el teclado como una pieza. Es de las más caras de la base.",
+      "fact": "El aluminio tiene una densidad de unos 2,7 g/cm³, aproximadamente un tercio que el acero.",
+      "sources": [{ "title": "Aluminium (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Aluminium" }],
+      "synonyms": ["reposamuñecas", "carcasa", "palmrest", "chasis", "topcase"]
+    },
+    "hinges": {
+      "name": "Bisagras",
+      "what": "Dos ejes de fricción que unen la tapa a la base y la sostienen en cualquier ángulo.",
+      "analogy": "La bisagra de un flexo: se queda donde la dejas porque roza lo justo.",
+      "levels": {
+        "basico": "Permiten abrir y cerrar la pantalla y que se quede en el ángulo que elijas.",
+        "intermedio": "No llevan muelles: unas arandelas apretadas sobre el eje generan un rozamiento constante. Por dentro de una de ellas pasa el cable de la pantalla.",
+        "tecnico": "Bisagras de par constante con eje y paquete de arandelas de fricción. El par se calcula para sostener el peso de la tapa sin que haga falta sujetar la base al abrirla con una mano."
+      },
+      "specs": [
+        { "label": "Cantidad", "value": "2", "scope": "modelo" },
+        { "label": "Recorrido", "value": "0–135°", "scope": "modelo" },
+        { "label": "Tamaño", "value": "28 × 9 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "Van atornilladas a la base.",
+        "display": "Sostienen la tapa."
+      },
+      "failure": "La tapa se cae sola, cruje al abrirla o la carcasa se separa cerca de la bisagra.",
+      "buying": "Se cambian con cuidado: suelen ir en pareja, izquierda y derecha. Una bisagra demasiado dura acaba rompiendo los anclajes de la tapa.",
+      "fact": "Las bisagras de fricción sostienen la tapa por rozamiento constante en todo el recorrido, no por un muelle que empuje.",
+      "sources": [{ "title": "Hinge (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Hinge" }],
+      "synonyms": ["bisagra", "eje", "hinge"]
+    },
+    "bottomcover": {
+      "name": "Tapa inferior",
+      "what": "La chapa de aluminio que cierra la base por debajo.",
+      "analogy": "La tapa del registro de la luz: se quita para llegar a lo de dentro.",
+      "levels": {
+        "basico": "Es la parte de abajo. Al quitarla se llega a la batería, la memoria y el disco.",
+        "intermedio": "Tiene rejillas por donde los ventiladores toman aire y por donde salen los altavoces, y patas de goma que dejan un hueco con la mesa.",
+        "tecnico": "Chapa de aluminio de 1 mm con clips en el borde y ocho tornillos. Las patas elevan el equipo para que la entrada de aire de los ventiladores no quede tapada sobre una mesa."
+      },
+      "specs": [
+        { "label": "Grosor", "value": "1 mm", "scope": "modelo" },
+        { "label": "Tornillos", "value": "8 Torx M2", "scope": "modelo" },
+        { "label": "Rejillas", "value": "2 de ventilador y 2 de altavoz", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "Se atornilla y encaja con clips en la carcasa superior."
+      },
+      "failure": "Clips rotos que hacen que la tapa se abra por una esquina, o rejillas tapadas de polvo que hacen que el equipo se caliente.",
+      "buying": "Sustituible. Busca el número de pieza del modelo exacto; las rejillas y los clips cambian entre versiones.",
+      "fact": "El aluminio conduce el calor unas mil veces mejor que el plástico ABS: unos 200 frente a 0,2 W/(m·K).",
+      "sources": [{ "title": "List of thermal conductivities (Wikipedia)", "url": "https://en.wikipedia.org/wiki/List_of_thermal_conductivities" }],
+      "synonyms": ["tapa de abajo", "base", "chapa", "bottom cover", "tapa trasera"]
+    },
+    "screws": {
+      "name": "Tornillos",
+      "what": "Ocho tornillos Torx M2 que cierran la tapa inferior.",
+      "analogy": "Los botones de un abrigo: pocos, pero sin ellos todo se abre.",
+      "levels": {
+        "basico": "Sujetan la tapa de abajo. Hay que quitarlos para abrir el portátil.",
+        "intermedio": "Tienen cabeza Torx, en forma de estrella, que agarra mejor que una de cruz y se estropea menos. Entran en torretas roscadas de la carcasa.",
+        "tecnico": "Rosca métrica M2 con cabeza Torx T5. Se aprietan con un par bajo: el aluminio de las torretas se pasa de rosca si se fuerza."
+      },
+      "specs": [
+        { "label": "Cantidad", "value": "8", "scope": "modelo" },
+        { "label": "Rosca", "value": "M2 (2 mm)", "scope": "modelo" },
+        { "label": "Cabeza", "value": "Torx T5", "scope": "modelo" }
+      ],
+      "connections": {
+        "topcase": "Se roscan en las torretas de la carcasa superior."
+      },
+      "failure": "Un tornillo que gira sin apretar (torreta pasada) o una cabeza redondeada que el destornillador ya no agarra.",
+      "buying": "Sustituibles. Guarda cada uno en su sitio: en muchos equipos no todos miden lo mismo, y uno largo en el hueco equivocado puede perforar algo.",
+      "fact": "La cabeza Torx la desarrolló la empresa Camcar Textron en 1967.",
+      "sources": [{ "title": "Torx (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Torx" }],
+      "synonyms": ["tornillo", "torx", "screws"]
+    },
+    "keyboard": {
+      "name": "Teclado",
+      "what": "El teclado de tijera, con su placa, membrana y teclas.",
+      "analogy": "Un piano de bolsillo: cada tecla, al bajar, cierra un contacto distinto.",
+      "levels": {
+        "basico": "Sirve para escribir. Cada tecla manda una letra o una orden.",
+        "intermedio": "Tiene varias capas: una placa de acero, una membrana con pistas impresas, cúpulas de goma, mecanismos de tijera y los capuchones. Un cable plano lo une a la placa.",
+        "tecnico": "Matriz de filas y columnas en una membrana de tres láminas. El controlador barre la matriz y detecta qué cruces se cierran; los diodos o la lógica de antifantasma evitan pulsaciones falsas al pulsar varias teclas a la vez."
+      },
+      "specs": [
+        { "label": "Tamaño", "value": "275 × 98 mm", "scope": "modelo" },
+        { "label": "Separación entre teclas", "value": "18,3 mm", "scope": "modelo" },
+        { "label": "Recorrido", "value": "1,2 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Manda las pulsaciones al controlador por un cable plano."
+      },
+      "failure": "Teclas que no responden en una misma fila o columna (fallo de la membrana o del cable), o que se repiten solas, a menudo tras un líquido derramado.",
+      "buying": "Se cambia con cuidado: en muchos portátiles va remachado a la carcasa superior. Comprueba la distribución (española con Ñ), si es retroiluminado y el conector.",
+      "fact": "La distribución QWERTY viene de la máquina de escribir de Sholes y Glidden, de la década de 1870.",
+      "sources": [{ "title": "QWERTY (Wikipedia)", "url": "https://en.wikipedia.org/wiki/QWERTY" }],
+      "synonyms": ["teclado", "teclas", "keyboard"]
+    },
+    "keycaps": {
+      "name": "Capuchones",
+      "what": "Las teclas de plástico que tocas con los dedos.",
+      "analogy": "Las tapas de unos interruptores: lo que ves y tocas, no lo que hace contacto.",
+      "levels": {
+        "basico": "Son las teclas con las letras impresas.",
+        "intermedio": "Encajan a presión sobre la tijera. Las letras dejan pasar la luz de la retroiluminación.",
+        "tecnico": "Plástico inyectado con la leyenda grabada a láser sobre una pintura opaca, de modo que solo el símbolo transmite luz."
+      },
+      "specs": [
+        { "label": "Separación", "value": "18,3 mm entre centros", "scope": "modelo" },
+        { "label": "Fijación", "value": "A presión sobre la tijera", "scope": "comun" }
+      ],
+      "connections": {
+        "keyboard.mechanism": "Encajan en los ganchos de la tijera."
+      },
+      "failure": "Una tecla que se suelta o queda inclinada: casi siempre un gancho de la tijera roto.",
+      "buying": "Sustituibles una a una, pero el capuchón debe ser del mismo modelo de teclado; las tijeras cambian entre fabricantes.",
+      "fact": "La separación estándar entre teclas de un teclado de sobremesa es de 19,05 mm (3/4 de pulgada); muchos portátiles la reducen ligeramente.",
+      "sources": [{ "title": "Keyboard technology (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Keyboard_technology" }],
+      "synonyms": ["teclas", "tecla", "keycap"]
+    },
+    "keyboard.mechanism": {
+      "name": "Tijeras y cúpulas",
+      "what": "El mecanismo bajo cada tecla: una tijera que la guía y una cúpula de goma que hace el contacto.",
+      "analogy": "Un ascensor de tijera con un botón de goma debajo.",
+      "levels": {
+        "basico": "Hace que la tecla baje recta y vuelva a subir.",
+        "intermedio": "La tijera mantiene la tecla horizontal aunque la pulses por una esquina. La cúpula de goma cede de golpe, da el tacto y aprieta la membrana.",
+        "tecnico": "Dos brazos de plástico articulados en X. La cúpula de silicona tiene una curva de fuerza con un pico y una caída brusca que el dedo percibe como clic; en el centro lleva un saliente que cierra el contacto."
+      },
+      "specs": [
+        { "label": "Recorrido", "value": "1,2 mm", "scope": "modelo" },
+        { "label": "Tipo", "value": "Tijera con cúpula de goma", "scope": "comun" }
+      ],
+      "connections": {
+        "keyboard": "La cúpula aprieta la membrana del teclado."
+      },
+      "failure": "Una tecla blanda, que no vuelve o que hay que pulsar con fuerza: la cúpula se ha deformado o hay suciedad.",
+      "buying": "No se venden sueltas en la mayoría de modelos.",
+      "fact": "En un teclado de cúpula de goma, el tacto de clic lo da la propia cúpula al ceder de golpe, no un muelle.",
+      "sources": [{ "title": "Keyboard technology (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Keyboard_technology" }],
+      "synonyms": ["tijera", "mecanismo", "cupula", "scissor"]
+    },
+    "trackpad": {
+      "name": "Panel táctil",
+      "what": "La superficie de cristal que detecta tus dedos para mover el puntero.",
+      "analogy": "Una pizarra que nota dónde la tocas sin necesidad de apretar.",
+      "levels": {
+        "basico": "Mueve el puntero al deslizar el dedo y hace clic al apretar.",
+        "intermedio": "Debajo del cristal hay una rejilla de electrodos que nota la carga eléctrica de los dedos. El clic es un pequeño interruptor en el borde.",
+        "tecnico": "Sensor capacitivo de capacitancia mutua, con controlador propio que entrega posiciones y gestos por I²C o USB. Admite varios dedos a la vez; el clic mecánico va bisagrado en el borde trasero."
+      },
+      "specs": [
+        { "label": "Tamaño", "value": "130 × 78 mm", "scope": "modelo" },
+        { "label": "Superficie", "value": "Cristal", "scope": "modelo" },
+        { "label": "Detección", "value": "Capacitiva, varios dedos", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "Envía posiciones y gestos por un cable plano."
+      },
+      "failure": "El puntero salta, el clic no responde o queda hundido. Si el panel táctil se levanta solo, revisa la batería: puede estar hinchada.",
+      "buying": "Se cambia con cuidado: hay que desmontar casi toda la base. Comprueba el tamaño y el conector.",
+      "fact": "Apple estrenó el panel táctil en sus portátiles con la serie PowerBook 500, en 1994; hasta entonces lo habitual eran bolas de seguimiento.",
+      "sources": [{ "title": "Touchpad (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Touchpad" }],
+      "synonyms": ["touchpad", "trackpad", "raton", "ratón", "puntero"]
+    },
+    "board": {
+      "name": "Placa base",
+      "what": "La placa de circuito que conecta todos los componentes.",
+      "analogy": "El callejero de una ciudad: une todos los edificios y lleva la luz y el agua a cada uno.",
+      "levels": {
+        "basico": "Es la pieza principal: el procesador, la gráfica y casi todo lo demás van pegados a ella.",
+        "intermedio": "Es un circuito de muchas capas de cobre separadas por fibra de vidrio. Lleva el procesador, la gráfica con su memoria, los reguladores de energía y los conectores de todo lo demás.",
+        "tecnico": "PCB multicapa con planos de alimentación y masa, pistas de impedancia controlada para PCIe, memoria y eDP, y vías ciegas. En este modelo los componentes miran hacia abajo y la placa cuelga de la carcasa superior."
+      },
+      "specs": [
+        { "label": "Forma", "value": "Zona central de 148 × 116 mm y dos brazos laterales", "scope": "modelo" },
+        { "label": "Grosor", "value": "1 mm", "scope": "modelo" },
+        { "label": "Tornillos", "value": "4", "scope": "modelo" }
+      ],
+      "connections": {
+        "battery": "La batería la alimenta por un conector propio.",
+        "cooling": "Las placas frías se atornillan sobre sus chips.",
+        "ram": "Los zócalos de RAM van soldados a ella.",
+        "ssd": "El zócalo M.2 del SSD va soldado a ella."
+      },
+      "failure": "El equipo no enciende aunque la batería y el cargador funcionan, se apaga al moverlo, o falla un puerto concreto.",
+      "buying": "No sustituible en la práctica: la CPU y la gráfica van soldadas, así que cambiarla es casi cambiar el ordenador. Se repara en talleres con microsoldadura.",
+      "fact": "El verde típico de las placas no es del circuito: es la máscara de soldadura, un barniz que cubre las pistas para evitar cortocircuitos al soldar.",
+      "sources": [{ "title": "Solder mask (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Solder_mask" }],
+      "synonyms": ["placa", "motherboard", "placa madre", "logic board", "pcb"]
+    },
+    "cpu": {
+      "name": "Procesador",
+      "what": "El chip que ejecuta las instrucciones de los programas.",
+      "analogy": "El cocinero de un restaurante: recibe los pedidos, sigue las recetas y lo coordina todo.",
+      "levels": {
+        "basico": "Es el cerebro del ordenador: hace los cálculos de todos los programas.",
+        "intermedio": "Tiene varios núcleos que trabajan a la vez. Cuanto más trabaja, más calor produce: por eso lleva encima una placa de cobre unida al sistema de refrigeración.",
+        "tecnico": "Encapsulado BGA soldado a la placa: el die va sobre un sustrato orgánico que reparte sus contactos hacia una rejilla de bolas de soldadura. Integra controlador de memoria, PCIe y gráfica básica."
+      },
+      "specs": [
+        { "label": "Encapsulado", "value": "BGA, 50 × 25 mm", "scope": "modelo" },
+        { "label": "Montaje", "value": "Soldado a la placa", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "Cede su calor a la placa fría a través de la pasta térmica.",
+        "ram": "Lee y escribe en la RAM por su controlador de memoria."
+      },
+      "failure": "Temperaturas muy altas y bajadas de rendimiento (suele ser la refrigeración o la pasta seca, no el procesador), o el equipo no arranca.",
+      "buying": "No sustituible: va soldado. Si eliges portátil, mira el procesador antes de comprar, porque no podrás cambiarlo después.",
+      "fact": "El primer microprocesador comercial, el Intel 4004 de 1971, tenía unos 2300 transistores.",
+      "sources": [{ "title": "Intel 4004 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Intel_4004" }],
+      "synonyms": ["cpu", "procesador", "micro", "chip", "intel", "amd"]
+    },
+    "cpu.die": {
+      "name": "Núcleo del procesador",
+      "what": "La pieza de silicio donde están los transistores. Representación simplificada.",
+      "analogy": "La ciudad entera vista desde un avión: todo lo importante cabe en un rectángulo diminuto.",
+      "levels": {
+        "basico": "Es la parte que de verdad hace los cálculos, un trocito de silicio.",
+        "intermedio": "Contiene miles de millones de transistores. Es la zona que más calor genera, y la pasta térmica va justo encima.",
+        "tecnico": "Die de silicio montado en flip-chip. Las zonas que se ven en el modelo son ilustrativas, no un plano real de núcleos, caché o gráfica."
+      },
+      "specs": [
+        { "label": "Tamaño", "value": "24 × 11 mm", "scope": "modelo" },
+        { "label": "Grosor", "value": "0,5 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "cooling": "Es la fuente de calor que la refrigeración tiene que sacar."
+      },
+      "failure": "No se ve por separado: falla con el procesador.",
+      "buying": "No sustituible.",
+      "fact": "Los chips se fabrican por cientos sobre obleas de silicio de 300 mm de diámetro y después se cortan.",
+      "sources": [{ "title": "Wafer (electronics) (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wafer_(electronics)" }],
+      "synonyms": ["die", "silicio", "nucleo"]
+    },
+    "gpu": {
+      "name": "Gráfica",
+      "what": "El procesador dedicado a dibujar imágenes y a cálculos en paralelo.",
+      "analogy": "Una cadena de montaje con miles de operarios que hacen a la vez la misma tarea sencilla.",
+      "levels": {
+        "basico": "Dibuja lo que ves en pantalla, sobre todo en juegos, vídeo y diseño.",
+        "intermedio": "Tiene su propia memoria rápida (VRAM), los cuatro chips que la rodean. Trabaja a la vez con miles de píxeles; por eso también se usa para cálculo e inteligencia artificial.",
+        "tecnico": "GPU dedicada en encapsulado BGA con cuatro chips GDDR a su alrededor, conectada al procesador por PCIe. Comparte con la CPU el sistema de refrigeración mediante su propio tubo de calor."
+      },
+      "specs": [
+        { "label": "Encapsulado", "value": "BGA, 37 × 37 mm", "scope": "modelo" },
+        { "label": "Memoria de vídeo", "value": "4 chips GDDR", "scope": "modelo" },
+        { "label": "Conexión", "value": "PCIe hacia la CPU", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "Su tubo de calor la lleva hasta las aletas derechas.",
+        "board": "Habla con la CPU por PCIe a través de la placa."
+      },
+      "failure": "Rayas o cuadros de colores en pantalla, cuelgues al jugar o la gráfica que desaparece del sistema.",
+      "buying": "No sustituible: va soldada. Elige la gráfica al comprar el portátil.",
+      "fact": "NVIDIA presentó en 1999 la GeForce 256 como «la primera GPU del mundo», el término con el que se popularizaron.",
+      "sources": [{ "title": "GeForce 256 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/GeForce_256" }],
+      "synonyms": ["gpu", "grafica", "tarjeta grafica", "nvidia", "vram"]
+    },
+    "gpu.die": {
+      "name": "Núcleo gráfico",
+      "what": "El silicio de la gráfica. Representación simplificada.",
+      "analogy": "El taller dentro de la fábrica: donde de verdad se trabaja.",
+      "levels": {
+        "basico": "Es la parte de la gráfica que hace los cálculos.",
+        "intermedio": "Como el del procesador, es la zona más caliente y lleva la pasta térmica encima.",
+        "tecnico": "Die montado en flip-chip sobre el sustrato del encapsulado. Las zonas del modelo son ilustrativas."
+      },
+      "specs": [
+        { "label": "Tamaño", "value": "16 × 13 mm", "scope": "modelo" },
+        { "label": "Montaje", "value": "Flip-chip", "scope": "comun" }
+      ],
+      "connections": {
+        "cooling": "Cede su calor a la placa fría."
+      },
+      "failure": "No se ve por separado: falla con la gráfica.",
+      "buying": "No sustituible.",
+      "fact": "En el montaje flip-chip el silicio va boca abajo, unido al sustrato por bolitas de soldadura: por eso se ve su cara trasera.",
+      "sources": [{ "title": "Flip chip (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Flip_chip" }],
+      "synonyms": ["die gpu", "silicio grafica"]
+    },
+    "rtc": {
+      "name": "Pila del reloj",
+      "what": "Una pila de botón que mantiene la hora y la configuración.",
+      "analogy": "La pila de un reloj de pared: no mueve nada grande, pero sin ella se pierde la hora.",
+      "levels": {
+        "basico": "Guarda la fecha y la hora aunque el portátil se quede sin batería.",
+        "intermedio": "Alimenta un pequeño reloj y la memoria de configuración del firmware. Dura años porque consume muy poco.",
+        "tecnico": "Celda de litio de 3 V (formato CR1220) que alimenta el reloj de tiempo real y la memoria no volátil de configuración cuando no hay otra fuente."
+      },
+      "specs": [
+        { "label": "Formato", "value": "CR1220, 12 mm de diámetro", "scope": "modelo" },
+        { "label": "Tensión", "value": "3 V", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "Alimenta el reloj de la placa cuando no hay batería principal."
+      },
+      "failure": "La fecha y la hora se reinician al quitar la batería principal, o el firmware avisa de que ha perdido su configuración.",
+      "buying": "Se cambia con cuidado: a veces va soldada o con un cable corto. Compra el mismo formato y comprueba si lleva conector.",
+      "fact": "El nombre CR1220 se lee así: C es la química (litio con dióxido de manganeso), R que es redonda, 12 su diámetro en mm y 20 su grosor en décimas de mm.",
+      "sources": [{ "title": "Button cell (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Button_cell" }],
+      "synonyms": ["pila", "bios", "cmos", "reloj", "rtc"]
+    },
+    "ports": {
+      "name": "Puertos",
+      "what": "Los conectores de los laterales: HDMI, USB-C, USB-A y audio.",
+      "analogy": "Las puertas de una casa: cada una tiene su forma para un tipo de visita.",
+      "levels": {
+        "basico": "Sirven para enchufar el cargador, monitores, memorias USB y auriculares.",
+        "intermedio": "Van soldados a los brazos de la placa y asoman por las aberturas de la carcasa. El USB-C también carga el equipo.",
+        "tecnico": "Izquierda: HDMI y dos USB-C con entrada de alimentación USB Power Delivery. Derecha: USB-A, USB-C y conector combinado de 3,5 mm. Cada conector se ancla a la placa con pestañas pasantes que absorben el esfuerzo al enchufar."
+      },
+      "specs": [
+        { "label": "Izquierda", "value": "HDMI y 2 × USB-C", "scope": "modelo" },
+        { "label": "Derecha", "value": "USB-A, USB-C y audio de 3,5 mm", "scope": "modelo" },
+        { "label": "Profundidad", "value": "10 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Van soldados a la placa base."
+      },
+      "failure": "Un puerto que solo funciona si mueves el cable, o que carga pero no transmite datos: suele ser una soldadura agrietada.",
+      "buying": "No sustituibles sin microsoldadura en este modelo. Algunos portátiles llevan los puertos en una placa hija que sí se cambia.",
+      "fact": "El conector USB-C tiene 24 contactos y es reversible: entra en los dos sentidos.",
+      "sources": [{ "title": "USB-C (Wikipedia)", "url": "https://en.wikipedia.org/wiki/USB-C" }],
+      "synonyms": ["usb", "usb-c", "hdmi", "jack", "auriculares", "conector", "puerto"]
+    },
+    "ram": {
+      "name": "Memoria RAM",
+      "what": "Dos módulos de memoria donde se guardan los datos que se están usando.",
+      "analogy": "La mesa de trabajo: lo que tienes a mano mientras trabajas. Al terminar se recoge.",
+      "levels": {
+        "basico": "Guarda lo que tienes abierto. Cuanta más hay, más programas puedes usar a la vez sin que vaya lento.",
+        "intermedio": "Es mucho más rápida que el disco, pero se borra al apagar. Este modelo tiene dos módulos en zócalos con pestañas, así que se puede ampliar.",
+        "tecnico": "Dos SO-DIMM DDR5-5600 de 16 GB en doble canal. Cada módulo lleva su chip de gestión de energía y un EEPROM con su configuración (SPD) que el firmware lee al arrancar."
+      },
+      "specs": [
+        { "label": "Módulos", "value": "2 × 16 GB SO-DIMM", "scope": "modelo" },
+        { "label": "Tipo", "value": "DDR5-5600", "scope": "modelo" },
+        { "label": "Contactos", "value": "262 por módulo (SO-DIMM DDR5)", "scope": "comun" },
+        { "label": "Tamaño", "value": "69,6 × 30 mm", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "Sus zócalos van soldados a la placa, conectados al procesador."
+      },
+      "failure": "Pantallazos de error aleatorios, el equipo pita al arrancar o no da imagen, o el sistema detecta menos memoria de la que hay.",
+      "buying": "Sustituible y ampliable. Mira el tipo (DDR4 y DDR5 no son compatibles), el formato SO-DIMM, la velocidad y la capacidad máxima por zócalo. Mejor en parejas iguales.",
+      "fact": "DDR5-5600 significa 5600 millones de transferencias por segundo en cada línea de datos.",
+      "sources": [{ "title": "DDR5 SDRAM (Wikipedia)", "url": "https://en.wikipedia.org/wiki/DDR5_SDRAM" }, { "title": "SO-DIMM (Wikipedia)", "url": "https://en.wikipedia.org/wiki/SO-DIMM" }],
+      "synonyms": ["memoria", "ram", "ddr", "ddr5", "sodimm", "modulo"]
+    },
+    "ssd": {
+      "name": "Unidad SSD",
+      "what": "El almacenamiento donde se guardan el sistema, los programas y tus archivos.",
+      "analogy": "El archivador del despacho: lo guarda todo aunque apagues la luz.",
+      "levels": {
+        "basico": "Es donde se guardan tus fotos, documentos y programas. No se borra al apagar.",
+        "intermedio": "Guarda los datos en chips de memoria flash, sin piezas que se muevan. Es una tarjeta que se atornilla a un zócalo M.2.",
+        "tecnico": "SSD NVMe en formato M.2 2280 conectado por PCIe. Un controlador reparte las escrituras entre los chips NAND para igualar su desgaste y usa una caché para acelerarlas."
+      },
+      "specs": [
+        { "label": "Formato", "value": "M.2 2280 (22 × 80 mm)", "scope": "comun" },
+        { "label": "Capacidad", "value": "1 TB", "scope": "modelo" },
+        { "label": "Interfaz", "value": "NVMe sobre PCIe", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Se conecta por PCIe al zócalo M.2 de la placa."
+      },
+      "failure": "El equipo arranca muy lento o no encuentra el sistema, archivos que no se abren o el disco que desaparece de vez en cuando.",
+      "buying": "Sustituible y ampliable. Comprueba el tamaño (2280), la llave del conector (M), y si la placa admite NVMe o solo SATA. Haz copia de seguridad antes de cambiarlo.",
+      "fact": "El número 2280 son sus medidas: 22 mm de ancho y 80 mm de largo.",
+      "sources": [{ "title": "M.2 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/M.2" }],
+      "synonyms": ["disco", "disco duro", "almacenamiento", "ssd", "nvme", "m.2", "hdd"]
+    },
+    "wifi": {
+      "name": "Tarjeta Wi-Fi",
+      "what": "La tarjeta que conecta el portátil a redes inalámbricas y Bluetooth.",
+      "analogy": "La radio de un coche: sin antena apenas oye nada.",
+      "levels": {
+        "basico": "Conecta el portátil al Wi-Fi y a aparatos Bluetooth, como auriculares.",
+        "intermedio": "Es una tarjeta pequeña con una tapa metálica que la protege de interferencias. Dos cables finos la unen a las antenas de la pantalla.",
+        "tecnico": "Tarjeta M.2 2230 con llave E, Wi-Fi 6E (IEEE 802.11ax) 2×2 y Bluetooth. La parte de radio va bajo un blindaje para no recibir ni emitir ruido."
+      },
+      "specs": [
+        { "label": "Formato", "value": "M.2 2230 (22 × 30 mm)", "scope": "comun" },
+        { "label": "Estándar", "value": "Wi-Fi 6E (802.11ax) y Bluetooth", "scope": "modelo" },
+        { "label": "Antenas", "value": "2 coaxiales", "scope": "modelo" }
+      ],
+      "connections": {
+        "antennas": "Envía y recibe por los dos cables coaxiales.",
+        "board": "Se conecta a la placa por PCIe y USB a través del zócalo M.2."
+      },
+      "failure": "La red se corta o va lenta solo en este equipo, o el Bluetooth desaparece. Antes de cambiarla, revisa los conectores de las antenas.",
+      "buying": "Sustituible. Comprueba el formato (2230, llave E) y que el firmware no tenga lista blanca de tarjetas permitidas.",
+      "fact": "Wi-Fi 6 es el nombre comercial del estándar IEEE 802.11ax; Wi-Fi 6E le añade la banda de 6 GHz.",
+      "sources": [{ "title": "Wi-Fi 6 (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Wi-Fi_6" }],
+      "synonyms": ["wifi", "wlan", "bluetooth", "red", "inalambrico", "tarjeta de red"]
+    },
+    "cooling": {
+      "name": "Refrigeración",
+      "what": "El conjunto que saca el calor de los chips: placas frías, tubos de calor, ventiladores y aletas.",
+      "analogy": "El radiador de un coche: el líquido lleva el calor del motor a unas aletas por donde pasa el aire.",
+      "levels": {
+        "basico": "Evita que el portátil se caliente demasiado. Por eso hace ruido cuando trabaja mucho.",
+        "intermedio": "Unas placas de cobre tocan los chips con pasta térmica en medio. Los tubos de calor llevan ese calor a unas aletas, y los ventiladores soplan aire a través de ellas hacia fuera.",
+        "tecnico": "Dos placas frías de cobre con pasta térmica, tres tubos de calor aplanados (dos de la CPU, uno de la GPU), dos ventiladores centrífugos y dos bloques de aletas en la salida trasera. Los tornillos del soporte se aprietan en cruz para repartir la presión."
+      },
+      "specs": [
+        { "label": "Tubos de calor", "value": "3, de 6 mm de ancho", "scope": "modelo" },
+        { "label": "Ventiladores", "value": "2 centrífugos de 62 mm", "scope": "modelo" },
+        { "label": "Salida de aire", "value": "Trasera", "scope": "modelo" }
+      ],
+      "connections": {
+        "cpu": "Su placa fría saca el calor del procesador.",
+        "gpu": "Otra placa fría saca el calor de la gráfica."
+      },
+      "failure": "Ventiladores siempre al máximo, el equipo que quema por debajo o que baja de rendimiento al poco de usarlo. Polvo en las aletas o pasta seca son lo más común.",
+      "buying": "Se cambia con cuidado. Al reinstalarla limpia la pasta vieja con alcohol isopropílico, pon pasta nueva y aprieta en el orden indicado. Comprueba el número de pieza: CPU y GPU deben coincidir con las placas frías.",
+      "fact": "La pasta térmica no conduce mejor que el metal: solo rellena los huecos microscópicos donde, si no, habría aire, que es un aislante.",
+      "sources": [{ "title": "Thermal paste (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Thermal_paste" }],
+      "synonyms": ["ventilacion", "disipador", "refrigeracion", "temperatura", "calor"]
+    },
+    "fans": {
+      "name": "Ventiladores",
+      "what": "Dos ventiladores centrífugos que mueven el aire a través de las aletas.",
+      "analogy": "Un secador de pelo: aspira por un lado y sopla por otro.",
+      "levels": {
+        "basico": "Soplan aire para enfriar. Son lo que oyes cuando el portátil trabaja mucho.",
+        "intermedio": "Aspiran aire por la rejilla de abajo y lo empujan de lado, a través de las aletas, hacia las salidas traseras. Su velocidad cambia según la temperatura.",
+        "tecnico": "Soplantes centrífugos de 62 mm con motor sin escobillas y control por PWM. Cuatro hilos: alimentación, masa, PWM y señal de tacómetro para que el controlador sepa a qué velocidad giran."
+      },
+      "specs": [
+        { "label": "Diámetro", "value": "62 mm", "scope": "modelo" },
+        { "label": "Álabes", "value": "47", "scope": "modelo" },
+        { "label": "Control", "value": "PWM de 4 hilos", "scope": "comun" }
+      ],
+      "connections": {
+        "board": "Reciben energía y la orden de velocidad de la placa."
+      },
+      "failure": "Ruido de roce o zumbido, un ventilador que no gira o el equipo que avisa de error de ventilador al arrancar.",
+      "buying": "Se cambian con cuidado. Comprueba izquierda o derecha (no son simétricos), el conector y el grosor.",
+      "fact": "Un ventilador centrífugo saca el aire a 90° respecto a por donde lo toma, lo que permite que sea muy plano.",
+      "sources": [{ "title": "Centrifugal fan (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Centrifugal_fan" }],
+      "synonyms": ["ventilador", "fan", "ruido"]
+    },
+    "heatpipes": {
+      "name": "Tubos de calor",
+      "what": "Tubos de cobre sellados que llevan el calor de los chips a las aletas, con sus placas frías.",
+      "analogy": "Una olla con tapa: el agua se evapora abajo, se condensa en la tapa y vuelve a caer.",
+      "levels": {
+        "basico": "Llevan el calor desde los chips hasta donde el aire puede llevárselo.",
+        "intermedio": "Dentro hay un poco de líquido a baja presión. Se evapora en la zona caliente, viaja como vapor a la fría, se condensa y vuelve por una malla interior.",
+        "tecnico": "Tubos de cobre aplanados con mecha sinterizada y fluido de trabajo (normalmente agua). Su conductividad efectiva supera con mucho la del cobre macizo, pero pierden capacidad si se doblan o se aplastan."
+      },
+      "specs": [
+        { "label": "Cantidad", "value": "3", "scope": "modelo" },
+        { "label": "Ancho", "value": "6 mm, aplanados", "scope": "modelo" },
+        { "label": "Placas frías", "value": "Cobre, sobre CPU y GPU", "scope": "modelo" }
+      ],
+      "connections": {
+        "fins": "Pasan el calor a las aletas, donde el aire lo recoge."
+      },
+      "failure": "Temperaturas altas aunque los ventiladores giren: un tubo dañado o con poca presión deja de transportar calor.",
+      "buying": "No se venden sueltos: van con el disipador. Nunca los dobles para ajustarlos.",
+      "fact": "La conductividad efectiva de un tubo de calor puede llegar a 100 000 W/(m·K), unas 250 veces la del cobre macizo.",
+      "sources": [{ "title": "Heat pipe (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Heat_pipe" }],
+      "synonyms": ["heatpipe", "tubo de cobre", "cobre", "placa fria"]
+    },
+    "fins": {
+      "name": "Aletas",
+      "what": "Láminas finas de aluminio donde el calor pasa al aire.",
+      "analogy": "Las aletas de un radiador de calefacción: mucha superficie en poco espacio.",
+      "levels": {
+        "basico": "Son las láminas por donde sale el aire caliente.",
+        "intermedio": "Cuanta más superficie toca el aire, más calor se llevan. Por eso son muchas, muy finas y muy juntas. Aquí se acumula el polvo.",
+        "tecnico": "Bloques de aletas de aluminio de 0,15 mm con paso de 1,1 mm, soldados a los tubos de calor. Están justo en la salida de los ventiladores para que todo el caudal los atraviese."
+      },
+      "specs": [
+        { "label": "Grosor de aleta", "value": "0,15 mm", "scope": "modelo" },
+        { "label": "Paso", "value": "1,1 mm", "scope": "modelo" },
+        { "label": "Material", "value": "Aluminio", "scope": "modelo" }
+      ],
+      "connections": {
+        "fans": "Los ventiladores empujan el aire a través de ellas."
+      },
+      "failure": "Una capa de polvo en la entrada de las aletas: el aire sale flojo y el equipo se calienta.",
+      "buying": "No se venden sueltas. Límpialas con aire a presión sujetando el ventilador para que no gire de más.",
+      "fact": "El cobre conduce mejor el calor que el aluminio (unos 400 frente a 237 W/(m·K)), pero el aluminio pesa unas tres veces menos.",
+      "sources": [{ "title": "Copper (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Copper" }, { "title": "Aluminium (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Aluminium" }],
+      "synonyms": ["aletas", "radiador", "disipador", "polvo"]
+    },
+    "battery": {
+      "name": "Batería",
+      "what": "Cuatro celdas de polímero de litio que alimentan el equipo sin cargador.",
+      "analogy": "El depósito de gasolina: los vatios hora son los litros.",
+      "levels": {
+        "basico": "Da energía al portátil cuando no está enchufado. Se gasta con los años.",
+        "intermedio": "Tiene cuatro celdas y una pequeña placa que vigila la carga y la temperatura. Va atornillada, así que se puede cambiar.",
+        "tecnico": "Paquete 4S1P de celdas de polímero de litio con sistema de gestión (BMS) que equilibra las celdas, mide la carga y corta ante sobrecorriente o temperatura. Se comunica con el cargador de la placa por SMBus."
+      },
+      "specs": [
+        { "label": "Energía", "value": "70 Wh", "scope": "modelo" },
+        { "label": "Tensión nominal", "value": "15,4 V (4 celdas en serie)", "scope": "modelo" },
+        { "label": "Capacidad", "value": "4545 mAh", "scope": "modelo" },
+        { "label": "Tamaño", "value": "250 × 78 mm", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Entrega su energía a los reguladores de la placa por un conector propio."
+      },
+      "failure": "Dura cada vez menos, el porcentaje salta de golpe, o la base se abomba o el panel táctil se levanta: entonces está hinchada y no se debe usar.",
+      "buying": "Sustituible. Compra la del número de pieza exacto, de origen fiable. Nunca perfores, dobles ni calientes una batería de litio; si está hinchada, no la toques y llévala a un servicio técnico.",
+      "fact": "Con 70 Wh puede subir a la cabina del avión: el límite general de la IATA para baterías de litio sin aprobación de la aerolínea es de 100 Wh.",
+      "sources": [{ "title": "IATA: Lithium batteries", "url": "https://www.iata.org/en/programs/cargo/dgr/lithium-batteries/" }],
+      "synonyms": ["bateria", "pila", "autonomia", "carga", "litio"]
+    },
+    "speakers": {
+      "name": "Altavoces",
+      "what": "Dos altavoces en cajas cerradas que suenan por las rejillas inferiores.",
+      "analogy": "Una guitarra: la cuerda suena poco sola, la caja le da cuerpo.",
+      "levels": {
+        "basico": "Reproducen el sonido. Suenan hacia abajo, por las rejillas de la tapa inferior.",
+        "intermedio": "Cada uno es un altavoz diminuto dentro de una caja de plástico cerrada que refuerza los graves. Están a los lados para separar izquierda y derecha.",
+        "tecnico": "Microaltavoces con imán de neodimio en caja sellada, alimentados por un amplificador de clase D en la placa. El volumen de la caja limita la respuesta en graves."
+      },
+      "specs": [
+        { "label": "Cantidad", "value": "2", "scope": "modelo" },
+        { "label": "Tamaño de la caja", "value": "16 × 72 mm", "scope": "modelo" },
+        { "label": "Salida", "value": "Hacia abajo, por la tapa inferior", "scope": "modelo" }
+      ],
+      "connections": {
+        "board": "Reciben la señal del amplificador de la placa."
+      },
+      "failure": "Sonido rasgado o con zumbido a volumen alto, o un lado que no suena (cable suelto).",
+      "buying": "Sustituibles, normalmente en pareja. Comprueba el conector y la longitud del cable.",
+      "fact": "Los imanes de neodimio son el tipo de imán permanente más potente que se vende: permiten altavoces muy pequeños.",
+      "sources": [{ "title": "Neodymium magnet (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Neodymium_magnet" }],
+      "synonyms": ["altavoz", "sonido", "audio", "speaker"]
+    }
+  },
+  "steps": [
+    { "title": "Apagar, desconectar el cargador y cerrar la tapa", "assemble": "Abrir la tapa, conectar el cargador y encender", "action": "Apaga el equipo del todo (no en suspensión), retira el cargador y cierra la tapa.", "assembleAction": "Abre la tapa, conecta el cargador y enciende: si arranca normal, todo ha quedado bien conectado.", "tool": "Ninguna", "riskNote": "Con el equipo encendido o en suspensión hay tensión en la placa.", "why": "Sin alimentación externa ni sistema en marcha, nada puede arrancar ni cortocircuitarse mientras trabajas.", "warning": "Cada modelo real es distinto: sigue siempre el manual de servicio del fabricante." },
+    { "title": "Girar el equipo boca abajo", "assemble": "Volver a poner el equipo boca arriba", "action": "Dale la vuelta sobre una superficie limpia y blanda para no rayar la tapa.", "assembleAction": "Vuelve a poner el equipo boca arriba con cuidado de no apoyar la tapa abierta.", "tool": "Alfombrilla o paño", "riskNote": "Una superficie dura o con polvo marca el aluminio.", "why": "Todos los tornillos de acceso están en la tapa inferior." },
+    { "title": "Sacar los tornillos", "assemble": "Atornillar la tapa inferior", "action": "Afloja los ocho tornillos y déjalos en la bandeja en el mismo orden en que salen.", "assembleAction": "Atornilla los ocho tornillos cada uno en su sitio, en cruz y sin apretar de más: el aluminio se pasa de rosca.", "tool": "Destornillador Torx T5", "riskNote": "Una punta que no encaja bien redondea la cabeza del tornillo.", "why": "Guardarlos en orden importa: en muchos equipos no todos miden lo mismo." },
+    { "title": "Soltar los clips y levantar la tapa inferior", "assemble": "Encajar los clips de la tapa inferior", "action": "Abre una esquina con una púa de plástico, recorre el borde soltando los clips y levanta la tapa.", "assembleAction": "Apoya el borde trasero de la tapa y presiona alrededor hasta oír cada clip encajar.", "tool": "Púa de plástico", "riskNote": "Una herramienta metálica raya el borde y puede tocar componentes por dentro.", "why": "La tapa es la única barrera hasta el interior; los clips sujetan el borde aunque ya no haya tornillos." },
+    { "title": "Desconectar la batería", "assemble": "Conectar la batería", "action": "Tira del conector de la batería en línea recta, sin hacer palanca sobre los cables.", "assembleAction": "Conecta la batería en último lugar, empujando el conector recto hasta el fondo.", "tool": "Espátula de plástico (spudger)", "riskNote": "Con la batería conectada, un roce con una herramienta puede cortocircuitar la placa.", "why": "Va antes que nada: a partir de aquí cualquier pieza que toques ya no tiene tensión.", "warning": "Nunca perfores, dobles ni calientes una batería de litio. Si está hinchada, no la toques: llévala a un servicio técnico." },
+    { "title": "Extraer la RAM", "assemble": "Insertar la RAM", "action": "Separa las dos pestañas metálicas: el módulo salta unos 25°. Sácalo en ese ángulo, cogiéndolo por los bordes.", "assembleAction": "Inserta cada módulo a 25° hasta el fondo del zócalo y bájalo hasta que las pestañas encajen solas.", "tool": "Dedos (descargado de electricidad estática)", "riskNote": "La electricidad estática puede dañar los chips; no toques los contactos dorados.", "why": "Los módulos están encima de la placa: hay que quitarlos antes de levantarla." },
+    { "title": "Extraer el SSD", "assemble": "Instalar el SSD", "action": "Quita el tornillo del extremo: la tarjeta se levanta unos 20°. Tira de ella en ese ángulo para sacarla del zócalo.", "assembleAction": "Mete la tarjeta en ángulo en el zócalo, bájala y sujétala con su tornillo.", "tool": "Destornillador Phillips #0", "riskNote": "Doblar la tarjeta puede romper soldaduras de los chips de memoria.", "why": "Está atornillada sobre la placa; además, conviene ponerla a salvo pronto porque guarda los datos." },
+    { "title": "Retirar la tarjeta Wi-Fi y soltar sus antenas", "assemble": "Instalar la tarjeta Wi-Fi y conectar sus antenas", "action": "Suelta los dos coaxiales haciendo palanca justo debajo del conector, quita el tornillo y saca la tarjeta en ángulo.", "assembleAction": "Instala la tarjeta en ángulo, atorníllala y presiona los coaxiales sobre sus conectores hasta notar el clic.", "tool": "Espátula de plástico y Phillips #0", "riskNote": "Los conectores coaxiales son diminutos: tirar del cable lo arranca.", "why": "Los cables de antena siguen hacia la bisagra y la pantalla: se sueltan aquí y se sacan de sus guías después." },
+    { "title": "Desconectar ventiladores y retirar la refrigeración", "assemble": "Colocar la refrigeración y conectar los ventiladores", "action": "Desconecta los ventiladores y afloja los tornillos de las placas frías en el orden numerado, en cruz. Levanta el conjunto: queda la pasta térmica sobre los chips.", "assembleAction": "Pon pasta térmica nueva, coloca la refrigeración y aprieta los tornillos en el mismo orden en cruz, poco a poco. Conecta los ventiladores.", "tool": "Phillips #0 y alcohol isopropílico para limpiar la pasta", "riskNote": "Aflojar un lado entero de golpe inclina la placa fría y puede agrietar el chip.", "why": "El orden cruzado reparte la presión. La pasta vieja se limpia y se sustituye al montar." },
+    { "title": "Retirar la batería", "assemble": "Colocar la batería", "action": "Quita sus tornillos y levántala recta, sin doblarla.", "assembleAction": "Coloca la batería en su hueco, sin forzarla, y fíjala con sus tornillos.", "tool": "Phillips #0", "riskNote": "Una celda doblada o perforada puede incendiarse.", "why": "Ya está desconectada y no hay nada encima: es el momento de sacarla entera.", "warning": "Nunca perfores, dobles ni calientes una batería de litio. Si está hinchada, no la toques: llévala a un servicio técnico." },
+    { "title": "Soltar cables y extraer la placa base", "assemble": "Colocar la placa base y conectar sus cables", "action": "Saca de sus guías los cables de antena y de ventilador, desconecta pantalla, teclado, panel táctil y altavoces, despega los puertos de sus aberturas y levanta la placa.", "assembleAction": "Baja la placa encajando los puertos en sus aberturas, atorníllala y conecta pantalla, teclado, panel táctil y altavoces; pasa los cables por sus guías.", "tool": "Espátula de plástico y Phillips #0", "riskNote": "Los conectores ZIF del teclado y el panel táctil se abren levantando la pestaña, no tirando del cable.", "why": "La placa es lo último que separa la carcasa de lo que va pegado a ella: teclado, panel táctil y altavoces." },
+    { "title": "Retirar altavoces, teclado y panel táctil", "assemble": "Colocar altavoces, teclado y panel táctil", "action": "Desatornilla los altavoces, el panel táctil y la bandeja del teclado y sácalos hacia arriba.", "assembleAction": "Coloca teclado, panel táctil y altavoces en sus posiciones y atorníllalos.", "tool": "Phillips #00", "riskNote": "En muchos equipos el teclado va remachado a la carcasa y no se separa.", "why": "Estaban debajo de la placa y sus cables pasaban por ella." },
+    { "title": "Separar la pantalla y sus capas", "assemble": "Montar la pantalla y unirla a la carcasa", "action": "Vuelve a girar la carcasa, suelta las bisagras y separa la tapa. Dentro: cristal, panel LCD, láminas de luz y bastidor.", "assembleAction": "Monta las capas de la pantalla en orden, une la tapa a las bisagras y vuelve a dar la vuelta a la carcasa.", "tool": "Phillips #00 y ventosa", "riskNote": "El panel es vidrio muy fino: se raja con una torsión mínima.", "why": "La pantalla cuelga de las bisagras de la carcasa; es lo último que queda unido." }
+  ],
+  "flows": {
+    "datos": { "label": "Datos", "summary": "El SSD entrega los datos a la RAM, y de ahí pasan a la CPU, que es la única que los procesa." },
+    "energia": { "label": "Energía", "summary": "El cargador entra por el USB-C, carga la batería y los reguladores convierten su tensión en la que piden CPU y memoria." },
+    "calor": { "label": "Calor", "summary": "El calor sale del die, cruza la pasta térmica hasta la placa fría de cobre, viaja por los tubos de calor hasta las aletas y el ventilador lo expulsa por detrás." }
+  },
+  "keystroke": {
+    "label": "¿Qué pasa cuando pulso una tecla?",
+    "stages": [
+      { "title": "La tecla baja", "text": "El mecanismo de tijera mantiene el capuchón horizontal mientras baja 1,2 mm y la cúpula de goma cede bajo el dedo." },
+      { "title": "Se cierra un contacto en la membrana", "text": "La cúpula aprieta dos láminas con pistas impresas: se toca el cruce de una fila y una columna de la matriz." },
+      { "title": "El controlador lee la matriz", "text": "El controlador de teclado barre filas y columnas mil veces por segundo, detecta el cruce y envía el código de la tecla por el cable plano a la placa base." },
+      { "title": "La CPU lo procesa", "text": "Una interrupción avisa a la CPU. El sistema operativo traduce el código a una letra y se la pasa a la aplicación, que la guarda en la RAM." },
+      { "title": "La GPU dibuja el fotograma", "text": "La CPU encarga el dibujo a la GPU, que compone la ventana con la letra nueva en su memoria de vídeo (VRAM)." },
+      { "title": "La imagen llega al panel", "text": "La señal sale por el cable eDP, cruza la bisagra y llega a la placa fuente del panel: los cristales líquidos giran y la letra aparece. Todo en unas decenas de milisegundos." }
+    ]
+  },
+  "layers": {
+    "lid.cover": "Tapa exterior",
+    "display.electronics": "Placa fuente y cámara",
+    "display.frame": "Bastidor",
+    "display.reflector": "Reflector",
+    "display.lightguide": "Guía de luz y LED",
+    "display.prism": "Lámina prismática",
+    "display.diffuser": "Difusor",
+    "display.panel": "Panel LCD",
+    "display.glass": "Marco y cristal",
+    "chassis.topcase": "Carcasa superior",
+    "input.keycaps": "Capuchones",
+    "input.mechanism": "Tijeras y cúpulas",
+    "input": "Teclado y panel táctil",
+    "io.ports.left": "Puertos",
+    "io.ports.right": "Puertos",
+    "board": "Placa base",
+    "modules": "RAM, SSD y Wi-Fi",
+    "power": "Batería y altavoces",
+    "cooling": "Refrigeración",
+    "chassis.bottomcover": "Tapa inferior",
+    "chassis.screws": "Tornillos"
+  },
+  "challenges": {
+    "find": [
+      { "prompt": "Encuentra la pieza que guarda tus fotos aunque apagues el equipo.", "answer": "ssd", "why": "El SSD guarda los datos en memoria flash, que no necesita energía para conservarlos. La RAM, en cambio, se borra al apagar." },
+      { "prompt": "Encuentra la pieza que se borra cada vez que apagas el portátil.", "answer": "ram", "why": "La RAM es memoria volátil: mantiene los datos solo mientras recibe energía, a cambio de ser mucho más rápida que el SSD." },
+      { "prompt": "Encuentra la pieza que lleva el calor del procesador hasta las aletas sin moverse.", "answer": "heatpipes", "why": "Los tubos de calor no tienen piezas móviles: el líquido interior se evapora en el chip y se condensa en las aletas." },
+      { "prompt": "Encuentra la pieza que hay que desconectar antes de tocar nada dentro.", "answer": "battery", "why": "La batería sigue dando tensión a la placa con el equipo apagado; desconectarla primero evita cortocircuitos." },
+      { "prompt": "Encuentra la pieza que mantiene la hora cuando no hay batería.", "answer": "rtc", "why": "La pila de botón alimenta el reloj de tiempo real y la configuración del firmware." },
+      { "prompt": "Encuentra la pieza que forma la imagen pero no emite luz.", "answer": "display.lcd", "why": "El panel LCD solo filtra la luz que llega de la retroiluminación; sin ella, la imagen apenas se ve." },
+      { "prompt": "Encuentra la pieza que necesita cables hasta la tapa para tener buena señal.", "answer": "wifi", "why": "La tarjeta Wi-Fi está en la base, rodeada de metal; sus antenas van en la tapa, donde la señal pasa mejor." },
+      { "prompt": "Encuentra la pieza donde suele acumularse el polvo que hace que el equipo se caliente.", "answer": "fins", "why": "El aire de los ventiladores atraviesa las aletas; la pelusa se queda en su entrada y frena el caudal." }
+    ],
+    "order": {
+      "prompt": "Ordena estos pasos del desmontaje, del primero al último.",
+      "why": "Primero se quita la alimentación, luego lo que tapa el acceso, después lo que está encima de la placa y por último la placa y lo que cuelga de la carcasa."
+    }
+  }
+}

@@ -40,17 +40,12 @@ function obbOverlap(A: OBB, B: OBB, eps = 1e-6) {
 }
 
 describe("taller", () => {
-  it("hay 13 pasos, numerados en orden, con herramienta, riesgo y motivo", () => {
+  it("hay 13 pasos, numerados en orden, con riesgo, duración y vista", () => {
     expect(STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     for (const s of STEPS) {
-      expect(s.tool.length, `paso ${s.n}`).toBeGreaterThan(2);
-      expect(s.why.length, `paso ${s.n}`).toBeGreaterThan(20);
-      expect(s.assemble.length, `paso ${s.n}`).toBeGreaterThan(5);
+      expect(["bajo", "medio", "alto"]).toContain(s.risk);
+      expect(s.duration, `paso ${s.n}`).toBeGreaterThan(0);
     }
-  });
-
-  it("los avisos de batería aparecen al tocarla", () => {
-    for (const n of [5, 10]) expect(STEPS[n - 1]!.warning).toMatch(/hinchada/);
   });
 
   it("cada movimiento cae dentro de su paso", () => {

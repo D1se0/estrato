@@ -6,7 +6,6 @@
 export type Vec3 = [number, number, number];
 export type ExplodeLayer = {
   id: string;
-  label: string;
   offset: Vec3;
   start: number;
   end: number;

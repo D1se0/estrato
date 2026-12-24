@@ -17,11 +17,12 @@ import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
 import { applyLooks, ghostMaterial, HIDDEN, originalMaterial, sectionLook, setGhost, type GhostOptions } from "../engine/looks";
 import { sectionPlane, SectionHandle } from "../engine/Section";
 import { MM } from "../engine/units";
-import { useExplore } from "../store/explore";
+import { filterActive, useExplore } from "../store/explore";
+import { useLearn } from "../store/learn";
 import { useStudio } from "../store/studio";
 import { Annotations } from "./Annotations";
-import { applyPose } from "./pose";
-import { boxOf, deepestPartOf, isDrawn, meshesOf, nextInChain, objectsOf } from "./parts";
+import { applyPose, MAX_DISTANCE } from "./pose";
+import { boxOf, deepestPartOf, filterMeshes, isDrawn, meshesOf, nextInChain, objectsOf } from "./parts";
 
 const DEG = Math.PI / 180;
 
@@ -86,6 +87,8 @@ export function Explorer() {
   const stepInstant = useExplore((s) => s.stepInstant);
   const flows = useExplore((s) => s.flows);
   const keyStage = useExplore((s) => s.keyStage);
+  const filter = useExplore((s) => s.filter);
+  const filtered = filterActive(filter) && !workshop && keyStage === null && flows.length === 0;
   const ambient = useStudio((s) => s.ambient);
   const reduced = useStudio((s) => s.reducedMotion);
   const setInterior = useStudio((s) => s.setInterior);
@@ -97,7 +100,7 @@ export function Explorer() {
   // En el taller, desde que se levanta la tapa inferior (paso 4); al deshacerlo, hasta que termina de bajar.
   const moving = useExplore((s) => s.moving);
   const workshopOpen = workshop && (step > 3 || (moving && step >= 3));
-  const needInterior = exploded || workshopOpen || mode !== "solido" || Boolean(selectedPart?.interior);
+  const needInterior = exploded || workshopOpen || mode !== "solido" || Boolean(selectedPart?.interior) || filtered;
   useEffect(() => setInterior(needInterior), [needInterior, setInterior]);
 
   // Seleccionar una pieza interior con el equipo montado lo abre para poder verla.
@@ -145,8 +148,14 @@ export function Explorer() {
     const r = root.current;
     if (!r) return;
     const sel = selected ? new Set<Mesh>(meshesOf(r, selected)) : null;
+    // Filtro: quedan nítidas las piezas que lo cumplen; el resto, en rayos X.
+    const hit = filtered && !sel ? filterMeshes(r, filter) : null;
     applyLooks(r, (mesh, original) => {
       if (covered) return HIDDEN;
+      if (hit) {
+        if (mode === "rayosx" && underAny(mesh, veil)) return HIDDEN;
+        return hit.has(mesh) ? (mode === "corte" ? sectionLook(original, [sectionPlane]) : null) : mats.xray;
+      }
       const mine = !sel || sel.has(mesh);
       if (!mine && isolated) return HIDDEN;
       if (mode === "rayosx" && underAny(mesh, veil)) return HIDDEN;
@@ -156,7 +165,7 @@ export function Explorer() {
       return null;
     });
     invalidate();
-  }, [mode, selected, isolated, covered, mats, shell, veil, invalidate, needInterior]);
+  }, [mode, selected, isolated, covered, mats, shell, veil, invalidate, needInterior, filtered, filter]);
 
   // ——— Selección con el puntero ———
   const lastClick = useRef<{ prev: string | null; time: number }>({ prev: null, time: 0 });
@@ -252,6 +261,16 @@ export function Explorer() {
     if (selectedPart) startFollow("part", selectedPart.camera, isolated ? 0.85 : 1);
     else startFollow("overview");
   }, [selectedPart, isolated, startFollow]);
+  // Al abrir o cerrar un reto aparece o se va su panel: se reencuadra el equipo en el hueco libre.
+  const challengeOn = useLearn((s) => s.challenge !== null);
+  const firstChallenge = useRef(true);
+  useEffect(() => {
+    if (firstChallenge.current) {
+      firstChallenge.current = false;
+      return;
+    }
+    if (!useExplore.getState().selected) startFollow("overview");
+  }, [challengeOn, startFollow]);
   const firstExplode = useRef(true);
   useEffect(() => {
     if (firstExplode.current) {
@@ -328,10 +347,16 @@ export function Explorer() {
     if (mode === "corte" && !useExplore.getState().selected) startFollow("section", { azimuth: 82, polar: 76 });
   }, [mode, startFollow]);
 
-  // El panel lateral ocupa la derecha: el sujeto se desplaza a la izquierda.
-  const panelOpen = Boolean(selected) && size.width >= 900;
-  // En pantallas estrechas el panel es una hoja inferior: el sujeto se encuadra en la mitad alta.
-  const sheetOpen = Boolean(selected) && size.width < 900;
+  // El panel lateral ocupa la derecha y la columna de sistemas la izquierda: el sujeto se centra en
+  // el hueco entre ambos. En pantallas estrechas el panel es una hoja inferior: el sujeto se
+  // encuadra en la mitad alta.
+  const challenge = useLearn((s) => s.challenge !== null);
+  const docked = Boolean(selected) || challenge;
+  const panelOpen = docked && size.width >= 900;
+  const sheetOpen = docked && size.width < 900;
+  const railOn = size.width >= 900 && !workshop && keyStage === null;
+  const insetRight = panelOpen ? 440 : 0;
+  const insetLeft = railOn ? 220 : 0;
   const box = useMemo(() => new Box3(), []);
   const sphere = useMemo(() => new Sphere(), []);
   const center = useMemo(() => new Vector3(), []);
@@ -358,15 +383,15 @@ export function Explorer() {
     }
     const fov = ("fov" in camera ? (camera as { fov: number }).fov : 24) * DEG;
     const aspect = size.width / Math.max(1, size.height);
-    const usable = panelOpen ? Math.max(0.4, (size.width - 420) / size.width) : 1;
+    const usable = Math.max(0.4, (size.width - insetRight - insetLeft) / size.width);
     const hHalf = Math.atan(Math.tan(fov / 2) * aspect * usable);
     const radius = Math.max(sphere.radius, 0.12);
     const vHalf = Math.atan(Math.tan(fov / 2) * (sheetOpen ? 0.5 : 1));
-    const distance = Math.min(22, (radius / Math.sin(Math.min(vHalf, hHalf))) * (f.kind === "part" ? 1.25 : 1.06) * f.tight);
+    const distance = Math.min(MAX_DISTANCE, (radius / Math.sin(Math.min(vHalf, hHalf))) * (f.kind === "part" ? (aspect < 0.8 ? 1.45 : 1.25) : aspect < 0.8 ? 1.16 : 1.06) * f.tight);
     c.minDistance = Math.min(2.2, distance * 0.6);
     applyPose(c, { azimuth: f.azimuth, polar: f.polar, distance, target: [center.x, center.y, center.z] }, !reduced);
     const upp = (2 * distance * Math.tan(fov / 2)) / Math.max(1, size.height);
-    void c.setFocalOffset(panelOpen ? 210 * upp : 0, sheetOpen ? 0.25 * size.height * upp : 0, 0, !reduced);
+    void c.setFocalOffset(((insetRight - insetLeft) / 2) * upp, sheetOpen ? 0.25 * size.height * upp : 0, 0, !reduced);
     if (explodeRuntime.t === explodeRuntime.target) f.settled++;
     if (f.settled > 3) follow.current = null;
     invalidate();

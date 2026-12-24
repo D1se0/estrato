@@ -5,6 +5,9 @@ import { useStudio, type Ambient } from "../store/studio";
 import { useExplore, VIEW_MODES, type ViewMode } from "../store/explore";
 import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
 import { PART_BY_ID } from "../devices/laptop/catalog";
+import { loadContent, useLocale } from "../i18n/locale";
+import { useLearn } from "../store/learn";
+import type { Locale, ReadingLevel } from "@estrato/content";
 
 /**
  * Puerta de pruebas `window.__lab`. Solo en desarrollo y pruebas (import.meta.env.DEV o ?lab).
@@ -46,10 +49,17 @@ type Lab = {
   hide: (prefixes: string[]) => number;
   show: () => void;
   /** Estado de exploración (para pruebas de interacción). */
-  state: () => { selected: string | null; hovered: string | null; isolated: boolean; mode: ViewMode; explode: number; drawn: number; step: number; stepDrawn: number; workshop: boolean; flows: string[]; keyStage: number | null };
+  state: () => { selected: string | null; hovered: string | null; isolated: boolean; mode: ViewMode; explode: number; drawn: number; step: number; stepDrawn: number; workshop: boolean; flows: string[]; keyStage: number | null; locale: Locale; level: ReadingLevel; filter: string; challenge: string | null };
   /** Recuento de mallas que se dibujan, por tipo (diagnóstico de llamadas de dibujo). */
   census: () => Record<string, number>;
   stats: () => { calls: number; triangles: number; geometries: number; textures: number; programs: number };
+  /** Idioma; la promesa se cumple con el contenido ya cargado. */
+  setLocale: (l: Locale) => Promise<void>;
+  setLevel: (l: ReadingLevel) => void;
+  /** Filtros: sistemas separados por «+», dificultad y solo ampliables. */
+  setFilter: (f: { systems?: string[]; difficulty?: string | null; upgradeable?: boolean }) => void;
+  /** Retos: «find» con el índice del reto, «order» con la ronda; null los cierra. */
+  challenge: (kind: "find" | "order" | null, n?: number) => void;
 };
 
 let camera: CameraControlsImpl | null = null;
@@ -201,7 +211,15 @@ export function installLab() {
     },
     state() {
       const s = useExplore.getState();
-      return { selected: s.selected, hovered: s.hovered, isolated: s.isolated, mode: s.mode, explode: s.explode, drawn: explodeRuntime.t, step: s.step, stepDrawn: stepRuntime.s, workshop: s.workshop, flows: s.flows, keyStage: s.keyStage };
+      const l = useLocale.getState();
+      const c = useLearn.getState().challenge;
+      const f = s.filter;
+      return {
+        selected: s.selected, hovered: s.hovered, isolated: s.isolated, mode: s.mode, explode: s.explode, drawn: explodeRuntime.t, step: s.step, stepDrawn: stepRuntime.s, workshop: s.workshop, flows: s.flows, keyStage: s.keyStage,
+        locale: l.locale, level: l.level,
+        filter: [f.systems.join("+"), f.difficulty ?? "", f.upgradeable ? "ampliable" : ""].filter(Boolean).join("|"),
+        challenge: c ? (c.kind === "find" ? `find:${c.result}` : `order:${c.checked ? "checked" : "open"}`) : null,
+      };
     },
     census() {
       const out: Record<string, number> = {};
@@ -216,6 +234,27 @@ export function installLab() {
         }
       });
       return out;
+    },
+    setLocale(l) {
+      useLocale.getState().setLocale(l);
+      return loadContent(l);
+    },
+    setLevel(l) {
+      useLocale.getState().setLevel(l);
+    },
+    setFilter(f) {
+      useExplore.getState().setFilter(f as Partial<import("../store/explore").PartFilter>);
+      invalidate?.();
+    },
+    challenge(kind, n = 0) {
+      const L = useLearn.getState();
+      if (kind === null) return L.close();
+      useExplore.getState().select(null);
+      if (kind === "find") L.startFind(n);
+      else {
+        useLearn.setState({ round: n - 1 });
+        useLearn.getState().startOrder();
+      }
     },
     stats() {
       const i = renderer?.info;

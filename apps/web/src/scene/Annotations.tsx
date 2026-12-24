@@ -4,11 +4,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { Box3, BufferGeometry, Float32BufferAttribute, type Group, type LineSegments, type Object3D } from "three";
 import { PART_BY_ID } from "../devices/laptop/catalog";
 import { MM } from "../engine/units";
+import { useContent, useLocale } from "../i18n/locale";
+import { numberLocale } from "../i18n/ui";
 import { useExplore } from "../store/explore";
 import { useStudio } from "../store/studio";
 import { boxOf, objectsOf } from "./parts";
 
-const fmt = (units: number) => `${(units / MM).toLocaleString("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} mm`;
+const fmt = (units: number) =>
+  `${(units / MM).toLocaleString(numberLocale(useLocale.getState().locale), { maximumFractionDigits: 1, minimumFractionDigits: 1 })} mm`;
 
 /** Nombre de la pieza bajo el puntero, junto a ella. Sin cristal: el límite de superficies con desenfoque es 3. */
 function HoverLabel({ root }: { root: React.RefObject<Object3D | null> }) {
@@ -16,6 +19,7 @@ function HoverLabel({ root }: { root: React.RefObject<Object3D | null> }) {
   const selected = useExplore((s) => s.selected);
   const anchor = useRef<Group>(null);
   const box = useMemo(() => new Box3(), []);
+  const content = useContent();
   const part = hovered && hovered !== selected ? PART_BY_ID.get(hovered) : undefined;
   useFrame(() => {
     const r = root.current;
@@ -31,7 +35,7 @@ function HoverLabel({ root }: { root: React.RefObject<Object3D | null> }) {
       <Html center zIndexRange={[20, 10]} style={{ pointerEvents: "none", transform: "translateY(-22px)" }}>
         <div className="label-tag" role="presentation">
           <span className="mono label-tag__no">{part.partNo}</span>
-          <span>{part.name}</span>
+          <span>{content?.parts[part.contentKey]?.name}</span>
         </div>
       </Html>
     </group>

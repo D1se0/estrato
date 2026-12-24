@@ -17,3 +17,16 @@ export const stepRuntime = { s: 0, target: 0 };
 
 /** Permite cancelar un vuelo de cámara en curso (el laboratorio, al fijar la cámara). */
 export const followControl = { cancel: () => {} };
+
+/**
+ * Acceso a la cámara desde la interfaz (enlace compartible), sin importar el bloque 3D: la escena
+ * registra aquí sus funciones al montar.
+ */
+export type SharedPose = { azimuth: number; polar: number; distance: number; target: [number, number, number] };
+export const cameraHandle = {
+  ready: false,
+  read: (): SharedPose | null => null,
+  write: (_pose: SharedPose) => {},
+  /** Avisa cuando la cámara se detiene tras moverse; devuelve la función para dejar de escuchar. */
+  onRest: (_cb: () => void): (() => void) => () => {},
+};

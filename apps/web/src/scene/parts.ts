@@ -1,5 +1,6 @@
 import { Box3, type Mesh, type Object3D } from "three";
-import { chainOf, PART_BY_ID, PARTS, type Part } from "../devices/laptop/catalog";
+import { chainOf, descendantsOf, matchParts, PART_BY_ID, PARTS, type Part } from "../devices/laptop/catalog";
+import type { PartFilter } from "../store/explore";
 
 /** Pieza más profunda que declara cada nombre de objeto. */
 const byObject = new Map<string, Part>();
@@ -68,4 +69,16 @@ export function nextInChain(hit: Part, selected: string | null): string {
   const i = selected ? chain.findIndex((p) => p.id === selected) : -1;
   if (i >= 0) return chain[Math.min(i + 1, chain.length - 1)]!.id;
   return chain[0]!.id;
+}
+
+/**
+ * Mallas de las piezas que cumplen el filtro, sin las de sus descendientes que no lo cumplen (la
+ * pantalla es de «pantalla», pero sus antenas son de «conectividad»).
+ */
+export function filterMeshes(root: Object3D, filter: PartFilter): Set<Mesh> {
+  const ok = new Set(matchParts(filter).map((p) => p.id));
+  const hit = new Set<Mesh>();
+  for (const id of ok) for (const m of meshesOf(root, id)) hit.add(m);
+  for (const id of ok) for (const d of descendantsOf(id)) if (!ok.has(d.id)) for (const m of meshesOf(root, d.id)) hit.delete(m);
+  return hit;
 }

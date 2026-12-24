@@ -233,3 +233,70 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
 
   Todo dentro de ≤250 llamadas y ≤1,2M triángulos.
 - **Animación real verificada sin movimiento reducido.** 0→2→0 llega exactamente a cada objetivo, sin errores de consola. En este equipo (render por software) va a 1–2 fotogramas por segundo, así que un paso nominal de 2,5 s tarda casi un minuto. No se pueden medir fps reales aquí.
+
+## Fase 6 · Interfaz y contenido
+
+### Contenido
+- **Dónde vive el texto.** Todo el texto de piezas, pasos, flujos, capas y retos está en `packages/content/data/laptop/{es,en}.json`, validado con Zod (`deviceContent`). El TypeScript del dispositivo se queda con geometría, tiempos, cámaras y relaciones: los nombres y resúmenes provisionales de `catalog.ts`, `steps.ts`, `flows.ts` y `explode.ts` se han retirado para que no haya dos fuentes.
+- **Carga.** Cada idioma es un fragmento aparte (unos 20 kB gzip), pedido al arrancar y al cambiar de idioma. Mientras llega el nuevo se sigue mostrando el anterior, para que la interfaz no quede en blanco.
+- **Fichas.** Cada pieza (34, el mínimo era 24) trae:
+  - qué es, analogía y los tres niveles de lectura;
+  - datos técnicos con unidades, conexiones con su porqué, cómo falla y qué mirar antes de comprar;
+  - un dato curioso con fuente.
+- **Común o de este modelo.** Cada dato técnico lleva un ámbito: «Común» (vale para casi cualquier portátil) o «Este modelo» (propio del equipo ficticio). El panel lo marca con una etiqueta de borde continuo o discontinuo, no solo con color.
+- **Datos verificables.** Los datos curiosos son hechos documentados, cada uno con su fuente en el JSON: Wikipedia para los hechos técnicos e históricos, IATA para el límite de baterías en cabina. Descarté los que no pude respaldar.
+  - Ejemplo: «el PowerBook 500 fue el primer portátil con panel táctil» no se sostiene, porque hubo antecedentes. Quedó como «Apple estrenó el panel táctil en sus portátiles con la serie PowerBook 500».
+- **Batería.** La etiqueta impresa decía 11,55 V y 6 060 mAh, que corresponde a tres celdas en serie, pero el modelo tiene cuatro (4S1P). Ahora dice 15,4 V, 4 545 mAh y 70 Wh. Una prueba comprueba que la etiqueta y la ficha coinciden.
+- **Conexiones.** Siete piezas tenían un texto de conexión sin el enlace correspondiente en el catálogo (por ejemplo, la pila RTC con la placa). Las añadí al catálogo. Una prueba exige que coincidan exactamente en los dos idiomas.
+
+### Idioma
+- **Idioma por defecto.** Sin elección previa, español, aunque el navegador esté en inglés: el brief lo fija como idioma principal. Se cambia con «EN/ES» o con `?lang=en`.
+- **Qué se guarda.** Idioma y nivel se guardan en `localStorage`, sin cookies. `<html lang>` sigue al idioma.
+- **Interfaz.** Los textos de interfaz están en `i18n/ui.ts`, con un objeto por idioma del mismo tipo: si falta una clave en inglés, falla la comprobación de tipos.
+- **Números.** Se formatean con la convención del idioma (16,8 mm en español, 16.8 mm en inglés), también en las cotas de la escena.
+
+### Interfaz
+- **Tres superficies de cristal.** El brief permite como mucho tres a la vez (cabecera, barra de modos y panel). Por eso el buscador va dentro de la cabecera, y la columna de sistemas, el cajón de piezas, los menús y la hoja de ayuda son superficies sólidas, sin desenfoque.
+- **Columna izquierda.** Los sistemas están plegados en icono y etiqueta, y cada uno es un filtro. Encima, el selector de dispositivo: solo el portátil funciona; el resto aparece como constelación punteada con «En preparación» y `aria-disabled`.
+- **Cajón de piezas.** «Piezas y filtros» abre sistema, dificultad, «solo ampliables» y el árbol de piezas. El árbol se recorre con ↑/↓, Inicio y Fin, y es la alternativa a la escena para quien no usa ratón.
+- **Dificultad.** Se deduce del paso del taller en que la pieza queda a la vista (`reach` en el catálogo): hasta el 7 es fácil, del 8 al 10 media, y desde el 11 difícil. Los capuchones son fáciles porque salen sin abrir el equipo. El panel enlaza «Ver el paso n en el taller».
+- **Ampliable.** Solo RAM, SSD y Wi-Fi. La batería se sustituye pero no se amplía.
+- **Filtro en 3D.** Las piezas que cumplen el filtro quedan nítidas y el resto pasa al material de rayos X, así lo interior se ve a través de la carcasa.
+  - Los descendientes que no cumplen se excluyen: la pantalla es de «pantalla», pero sus antenas son de «conectividad».
+  - Con una pieza seleccionada manda la selección.
+- **Buscador.** Combobox con lista (flechas, Intro, Esc). Busca en nombre, número de pieza y sinónimos del idioma activo y, si ya está cargado, también en los del otro.
+  - Prioridad: término exacto, después prefijo, después prefijo de una palabra, después subcadena (desde tres letras).
+  - A igualdad, la pieza menos profunda.
+  - «disco duro» lleva al SSD.
+- **Retos.**
+  - «Encuentra la pieza que…» acepta la respuesta desde la escena, el árbol o el buscador. Un antepasado de la respuesta no cuenta como fallo, porque es el camino hasta ella: elegir «Refrigeración» antes de «Tubos de calor».
+  - «Ordena el desmontaje» usa siete pasos, uno por fase. Se reordenan con botones (subir y bajar), no arrastrando, para que funcione igual con teclado y lector de pantalla.
+  - El barajado es determinista y nunca sale ya ordenado.
+- **Enlace compartible.** Los parámetros van en español: `pieza`, `modo`, `despiece`, `camara` (azimut, polar, distancia y objetivo), `lang` y `nivel`.
+  - Se reescriben con `replaceState` (sin llenar el historial) al cambiar el estado y cuando la cámara se detiene.
+  - Se conservan los parámetros ajenos, como `?lab`.
+  - Al abrir un enlace, el despiece y la cámara se aplican un fotograma después de la selección: si no, la apertura automática de una pieza interior pisaría el valor de la URL.
+  - La cámara se lee y se escribe a través de `cameraHandle` (`engine/runtime.ts`), para que la interfaz no arrastre el bloque 3D.
+- **Ambiente.** Su botón no llevaba el texto visible dentro del nombre accesible (WCAG 2.5.3). Ahora se lee «Ceniza clara. Cambiar a ambiente Ceniza profunda».
+- **Encuadre.** La cámara descuenta los dos lados: el panel (440 px) y la columna de sistemas (220 px), y centra el sujeto en el hueco que queda.
+- **Encuadre al abrir un reto.** Abrir o cerrar un reto también reencuadra el equipo, porque su panel ocupa el mismo sitio que el de pieza.
+- **Contorno con filtro.** Con un filtro activo y nada seleccionado, las piezas que lo cumplen llevan el contorno brasa, como la selección. Sin él, la RAM o el SSD se perdían en los rayos X. El cálculo de mallas se comparte entre la escena y el contorno (`filterMeshes`). Coste: unas 208 llamadas de dibujo con «solo ampliables», frente a 182 sin contorno.
+- **Botones de pieza.** «Aislar» y «Subir un nivel» van bajo la analogía, no en una barra fija al pie. Fija y translúcida, tapaba los datos técnicos al desplazarse.
+- **Tope de la órbita.** Sube de 22 a 30. En vertical (390 × 844) el portátil entero necesita una distancia de unos 28, y el tope de 22 lo dejaba pegado a los bordes. En vertical, el encuadre general y el de pieza llevan además más margen (×1,16 y ×1,45), para que las cotas no se salgan.
+
+### Móvil
+- **Hoja inferior.** Tiene tres alturas:
+  - recogida: 7,25 rem, solo el título;
+  - media: el modelo queda en el 58 % superior;
+  - desplegada.
+- **Asa.** Se arrastra (ajusta a la altura más cercana al soltar), se pulsa para pasar a la siguiente o se maneja con ↑/↓. Con puntero táctil, controles y opciones miden al menos 44 px.
+- **Botones flotantes.** El botón de piezas se oculta mientras hay una hoja abierta, para no montarse sobre ella. Por debajo de 400 px la barra de modos reduce el relleno lateral para que sus siete botones (de 44 px) quepan en una fila.
+- **Pantalla.** La regla de estratos baja al borde derecho, al alcance del pulgar. El cajón de piezas es un botón redondo abajo a la izquierda y se abre como hoja. La cabecera reduce tapa, ambiente, idioma, enlace y ayuda a un menú «Más opciones».
+
+### Sin WebGL 2
+- La página muestra todo el contenido en texto, con índice de piezas, fichas completas y los 13 pasos con sus avisos. Es un documento normal, legible con teclado y lector de pantalla.
+
+### Laboratorio y pruebas
+- **Laboratorio.** `__lab` gana `setLocale`, `setLevel`, `setFilter` y `challenge`, y `state()` devuelve también idioma, nivel, filtro y reto.
+- **Capturas.** Aceptan `lang`, `level`, `filter`, `diff`, `upgr`, `find` y `order`, y acciones de interfaz reales: `btn`, `type`, `press` y `scroll`.
+- **Servidor.** Guarda `index.html` en memoria al arrancar: tras cada compilación hay que reiniciarlo, o la página pide un JS que ya no existe y queda en blanco. Me costó dos rondas de capturas fallidas.

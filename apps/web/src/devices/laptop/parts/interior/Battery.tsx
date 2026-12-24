@@ -68,7 +68,7 @@ export function Battery() {
       border: true,
       lines: [
         { text: "BATERÍA DE IONES DE LITIO", size: 4.2, weight: 700 },
-        { text: "11,55 V ⎓ 6 060 mAh · 70 Wh · 4S1P", size: 2.8, mono: true },
+        { text: "15,4 V ⎓ 4 545 mAh · 70 Wh · 4S1P", size: 2.8, mono: true },
         { text: "No perforar, aplastar ni exponer a más de 60 °C.", size: 2.6 },
         { text: "No desmontar. Riesgo de incendio si se daña.", size: 2.6 },
         { text: "Reciclar según la normativa local.", size: 2.6 },

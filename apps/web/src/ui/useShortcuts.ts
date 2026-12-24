@@ -1,22 +1,27 @@
 import { useEffect } from "react";
 import { PART_BY_ID } from "../devices/laptop/catalog";
-import { useExplore, VIEW_MODES } from "../store/explore";
+import { filterActive, NO_FILTER, useExplore, VIEW_MODES } from "../store/explore";
+import { useLearn } from "../store/learn";
+import { helpControl } from "./HelpDialog";
+import { searchControl } from "./Search";
 
-/** Esc vuelve un nivel: aislamiento → pieza padre → nada seleccionado → modo sólido. */
+/** Esc vuelve un nivel: taller, flujos, reto, aislamiento → pieza padre → nada seleccionado → filtros → modo sólido. */
 export function goBack() {
   const s = useExplore.getState();
   if (s.workshop) return s.exitWorkshop();
   if (s.keyStage !== null) return s.setKeyStage(null);
   if (s.flows.length) return s.flows.forEach((f) => s.toggleFlow(f));
+  if (useLearn.getState().challenge) return useLearn.getState().close();
   if (s.isolated) return s.setIsolated(false);
   if (s.selected) {
     const parent = PART_BY_ID.get(s.selected)?.parentId;
     return s.select(parent && parent !== "laptop" ? parent : null);
   }
+  if (filterActive(s.filter)) return s.setFilter(NO_FILTER);
   if (s.mode !== "solido") return s.setMode("solido");
 }
 
-/** Atajos: 1–4 modos, E despiece, T taller (← → pasos, espacio reproduce), Esc atrás. No actúan mientras se escribe en un campo. */
+/** Atajos: 1–4 modos, E despiece, T taller (← → pasos, espacio reproduce), / buscar, ? ayuda, Esc atrás. No actúan mientras se escribe en un campo. */
 export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -24,6 +29,18 @@ export function useShortcuts() {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) {
         if (e.key !== "Escape") return;
+      }
+      // Con un diálogo abierto, el diálogo manda.
+      if (document.querySelector("dialog[open]")) return;
+      if (e.key === "/") {
+        searchControl.open();
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "?") {
+        helpControl.open();
+        e.preventDefault();
+        return;
       }
       const s = useExplore.getState();
       if (s.workshop) {

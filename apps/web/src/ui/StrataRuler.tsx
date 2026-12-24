@@ -2,6 +2,8 @@ import { useCallback, useMemo, useRef } from "react";
 import { LAYERS } from "../devices/laptop/explode";
 import { windowProgress } from "../engine/explode";
 import { useExplore } from "../store/explore";
+import { useContent } from "../i18n/locale";
+import { useUI } from "../i18n/ui";
 
 /** Capas en orden geológico (de arriba abajo), sin los puertos, que salen de lado. */
 const STRATA = LAYERS.filter((l) => l.offset[1] !== 0 || l.id === "board").sort((a, b) => b.offset[1] - a.offset[1]);
@@ -27,12 +29,16 @@ const BAND = 7;
  * el equipo; las bandas se separan igual que las capas en 3D. Es un deslizador accesible.
  */
 export function StrataRuler({ compact = false }: { compact?: boolean }) {
+  const t = useUI();
+  const content = useContent();
+  const label = (id: string) => content?.layers[id] ?? "";
   const value = useExplore((s) => s.explode);
   const setExplode = useExplore((s) => s.setExplode);
   const track = useRef<HTMLDivElement>(null);
   const height = compact ? 150 : H;
   const pct = Math.round(value * 100);
   const current = layerAt(value);
+  const status = value >= LAST_END ? t.ruler.full : current ? label(current.id) : t.ruler.closed;
 
   const bands = useMemo(
     () =>
@@ -66,9 +72,9 @@ export function StrataRuler({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div className="strata pointer-events-auto select-none" style={{ height: height + 56 }}>
+    <div className="strata pointer-events-auto select-none" style={{ height: height + 72 }}>
       <p className="mono strata__title" id="strata-label">
-        Estratos
+        {t.ruler.title}
       </p>
       <div
         ref={track}
@@ -79,7 +85,7 @@ export function StrataRuler({ compact = false }: { compact?: boolean }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-valuetext={`${pct} %, ${value >= LAST_END ? "despiece completo" : current ? current.label : "montado"}`}
+        aria-valuetext={`${pct} %, ${status.toLowerCase()}`}
         className="strata__track"
         style={{ height }}
         onKeyDown={onKey}
@@ -97,7 +103,7 @@ export function StrataRuler({ compact = false }: { compact?: boolean }) {
               key={b.l.id}
               className="strata__band"
               style={{ transform: `translateY(${b.y}px)`, background: b.tone, height: BAND - 1 }}
-              title={b.l.label}
+              title={label(b.l.id)}
             />
           ))}
         </div>
@@ -113,7 +119,7 @@ export function StrataRuler({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       <p className="strata__layer" aria-hidden="true">
-        {value >= LAST_END ? "Despiece completo" : current ? current.label : "Montado"}
+        {status}
       </p>
     </div>
   );
