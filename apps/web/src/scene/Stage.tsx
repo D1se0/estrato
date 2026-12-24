@@ -1,7 +1,7 @@
 import { ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
-import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from "three";
+import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace } from "three";
 import { Laptop } from "../devices/laptop/Laptop";
 import { useStudio } from "../store/studio";
 import { AMBIENTS } from "./ambient";
@@ -20,11 +20,12 @@ const toneMap: ToneMap = params.get("tm") === "agx" ? "agx" : "aces";
 function FrameBookkeeping() {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
+  const scene = useThree((s) => s.scene);
   const ambient = useStudio((s) => s.ambient);
   useEffect(() => {
     gl.info.autoReset = false;
-    registerRenderer(gl, invalidate);
-  }, [gl, invalidate]);
+    registerRenderer(gl, invalidate, scene);
+  }, [gl, invalidate, scene]);
   // Con frameloop "demand", un cambio de ambiente pide fotogramas durante la transición.
   useEffect(() => {
     let raf = 0;
@@ -81,7 +82,7 @@ export function Stage() {
   return (
     <Canvas
       frameloop="demand"
-      shadows={{ type: PCFSoftShadowMap }}
+      shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
       camera={{ fov: 24, near: 0.1, far: 200, position: [-4, 3.6, 6] }}
       gl={{

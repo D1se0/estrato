@@ -8,12 +8,12 @@ import { registerCamera } from "./lab";
 export type CameraPose = { azimuth: number; polar: number; distance: number; target?: [number, number, number] };
 
 /** Pose inicial: tres cuartos desde la izquierda, ligeramente picado. Grados y unidades de escena. */
-export const HOME_POSE: CameraPose = { azimuth: -32, polar: 62, distance: 7.6, target: [0, 0.12, 0] };
+export const HOME_POSE: CameraPose = { azimuth: -30, polar: 68, distance: 11.2, target: [0, 0.78, -0.3] };
 
 const DEG = Math.PI / 180;
 
-/** Radio de la esfera que envuelve el portátil cerrado (semidiagonal de la planta, unidades de escena). */
-const SUBJECT_RADIUS = 1.92;
+/** Radio de la esfera que envuelve el portátil abierto a 110°, en unidades de escena. */
+const SUBJECT_RADIUS = 2.3;
 
 /** Distancia mínima para que el objeto quepa también a lo ancho (pantallas verticales). */
 export function fitDistance(base: number, fovDeg: number, aspect: number, margin = 1.08) {
@@ -22,7 +22,7 @@ export function fitDistance(base: number, fovDeg: number, aspect: number, margin
 }
 
 export function applyPose(c: CameraControlsImpl, pose: CameraPose, animate: boolean) {
-  const t = pose.target ?? [0, 0.12, 0];
+  const t = pose.target ?? HOME_POSE.target ?? [0, 0, 0];
   void c.setTarget(t[0], t[1], t[2], animate);
   void c.rotateTo(pose.azimuth * DEG, pose.polar * DEG, animate);
   void c.dollyTo(pose.distance, animate);
@@ -53,7 +53,7 @@ export function CameraRig() {
       minDistance={2.2}
       maxDistance={22}
       minPolarAngle={8 * DEG}
-      maxPolarAngle={98 * DEG}
+      maxPolarAngle={165 * DEG}
       smoothTime={reduced ? 0 : 0.32}
       draggingSmoothTime={reduced ? 0 : 0.14}
       dollySpeed={0.6}

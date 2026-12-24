@@ -12,13 +12,19 @@ type Lab = {
   ready: boolean;
   setCamera: (pose: CameraPose) => void;
   setAmbient: (a: Ambient) => void;
+  setLid: (deg: number) => void;
+  /** Ángulo actual de la tapa (grados), leído de la escena. */
+  lid: () => number;
   freeze: () => void;
+  redraw: () => void;
+  meshes: () => { name: string; triangles: number; instances: number }[];
   stats: () => { calls: number; triangles: number; geometries: number; textures: number; programs: number };
 };
 
 let camera: CameraControlsImpl | null = null;
 let renderer: WebGLRenderer | null = null;
 let invalidate: (() => void) | null = null;
+let scene: import("three").Scene | null = null;
 
 export const labEnabled =
   import.meta.env.DEV || (typeof location !== "undefined" && new URLSearchParams(location.search).has("lab"));
@@ -26,8 +32,9 @@ export const labEnabled =
 export function registerCamera(c: CameraControlsImpl) {
   camera = c;
 }
-export function registerRenderer(gl: WebGLRenderer, inv: () => void) {
+export function registerRenderer(gl: WebGLRenderer, inv: () => void, sc?: import("three").Scene) {
   renderer = gl;
+  scene = sc ?? null;
   invalidate = inv;
 }
 
@@ -43,9 +50,32 @@ export function installLab() {
       useStudio.getState().setAmbient(a);
       invalidate?.();
     },
+    setLid(deg) {
+      useStudio.getState().setLid(deg, false);
+      invalidate?.();
+    },
+    lid() {
+      const g = scene?.getObjectByName("display.lid");
+      return g ? Math.round((-g.rotation.x * 180) / Math.PI * 10) / 10 : NaN;
+    },
+    redraw() {
+      invalidate?.();
+    },
     freeze() {
       useStudio.setState({ reducedMotion: true });
       invalidate?.();
+    },
+    meshes() {
+      const out: { name: string; triangles: number; instances: number }[] = [];
+      scene?.traverse((o) => {
+        const m = o as import("three").Mesh;
+        if (!m.isMesh || !m.geometry) return;
+        const g = m.geometry;
+        const tris = (g.index ? g.index.count : g.getAttribute("position").count) / 3;
+        const inst = (m as unknown as import("three").InstancedMesh).isInstancedMesh ? (m as unknown as import("three").InstancedMesh).count : 1;
+        out.push({ name: m.name || m.parent?.name || "(sin nombre)", triangles: tris * inst, instances: inst });
+      });
+      return out.sort((a, b) => b.triangles - a.triangles).slice(0, 15);
     },
     stats() {
       const i = renderer?.info;

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { AmbientToggle } from "../ui/AmbientToggle";
 import { Brand } from "../ui/Brand";
+import { LidToggle } from "../ui/LidToggle";
 import { usePointerSheen } from "../ui/usePointerSheen";
 import { useStudio } from "../store/studio";
 import { hasWebGL2 } from "./webgl";
@@ -50,7 +51,10 @@ export function App() {
       </div>
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 p-5 sm:p-6 md:p-8">
         <Brand />
-        <AmbientToggle />
+        <div className="flex flex-col items-end gap-2 sm:flex-row">
+          <LidToggle />
+          <AmbientToggle />
+        </div>
       </header>
     </main>
   );

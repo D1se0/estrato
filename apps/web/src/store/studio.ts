@@ -6,6 +6,11 @@ type StudioState = {
   ambient: Ambient;
   reducedMotion: boolean;
   sceneReady: boolean;
+  /** Apertura objetivo de la tapa, en grados (0 cerrada). La escena la anima. */
+  lidAngle: number;
+  /** Si es false, el cambio de tapa es inmediato (pruebas y movimiento reducido). */
+  lidAnimate: boolean;
+  setLid: (deg: number, animate?: boolean) => void;
   setAmbient: (a: Ambient) => void;
   toggleAmbient: () => void;
   setSceneReady: (v: boolean) => void;
@@ -18,6 +23,9 @@ export const useStudio = create<StudioState>((set) => ({
   ambient: "clara",
   reducedMotion: prefersReduced,
   sceneReady: false,
+  lidAngle: 110,
+  lidAnimate: true,
+  setLid: (lidAngle, animate = true) => set({ lidAngle, lidAnimate: animate }),
   setAmbient: (ambient) => set({ ambient }),
   toggleAmbient: () => set((s) => ({ ambient: s.ambient === "clara" ? "profunda" : "clara" })),
   setSceneReady: (sceneReady) => set({ sceneReady }),

@@ -2,25 +2,135 @@
  * Única fuente de medidas del portátil, en milímetros.
  * Origen: centro de la planta de la base. X a la derecha, Y arriba (Y=0 cara inferior), Z hacia el usuario.
  */
+const BASE_H = 11.5;
+const LID_T = 5;
+const CLOSED_GAP = 0.3;
+
 export const LAPTOP = {
   base: {
     width: 312,
     depth: 221,
-    height: 11.5,
+    height: BASE_H,
     cornerRadius: 9,
-    /** Chaflán inferior que afina la silueta. */
+    /** Chaflán inferior que afina la silueta: retranqueo en Y=0 y altura a la que termina. */
     underCut: { inset: 4.2, height: 4.5 },
     topEdgeRadius: 0.8,
+    /** Grosor de las paredes de la carcasa superior. */
+    wall: 1.2,
+    /** Cubierta (reposamanos): de Y=10 a Y=11,5. */
+    deck: { bottom: 10, thickness: 1.5 },
   },
+
+  bottomCover: {
+    thickness: 1,
+    /** Holgura entre la tapa inferior y la pared (junta visible). */
+    gap: 0.25,
+    edgeRadius: 0.3,
+    /** Rejillas de admisión bajo los ventiladores: ranuras en círculo. */
+    intake: { centers: [[-108, -62], [108, -62]] as [number, number][], radius: 29, slot: { w: 1.5, l: 11, pitchX: 3.4, pitchZ: 13.6 } },
+    /** Rejillas de altavoz: taladros Ø1 en retícula. */
+    speakerGrille: { centers: [[-139, 62], [139, 62]] as [number, number][], size: [12, 70] as [number, number], hole: 1.1, pitch: 2.1 },
+    /** Tornillos Torx T5 de la tapa inferior (X, Z). */
+    screws: [
+      [-142, -97], [142, -97], [-142, 97], [142, 97],
+      [-84, -100], [0, -100], [84, -100],
+      [-76, 100], [76, 100],
+      [0, 22],
+    ] as [number, number][],
+    screwHead: { diameter: 4.6, height: 0.55 },
+    /** Patas de goma: dos barras longitudinales. */
+    feet: [
+      { x: 0, z: -92, length: 140, width: 6.5, height: 1.6 },
+      { x: 0, z: 95, length: 150, width: 6.5, height: 1.6 },
+    ],
+  },
+
+  keyboard: {
+    size: [275, 98] as [number, number],
+    center: [0, -31] as [number, number],
+    /** Paso entre teclas (unidad «u») y separación. */
+    unit: 275 / 15,
+    rowPitch: 17.6,
+    fnRowHeight: 7.6,
+    gap: 2.4,
+    capThickness: 1.2,
+    capTop: 11.3,
+    dish: 0.18,
+    capRadius: 1.1,
+    /** Fondo retroiluminado visible entre teclas. */
+    floorY: 9.0,
+    plateBottom: 7.2,
+    /** Hueco de la cubierta alrededor del teclado. */
+    wellMargin: 1.6,
+    wellRadius: 3,
+  },
+
+  trackpad: {
+    size: [130, 78] as [number, number],
+    center: [0, 64] as [number, number],
+    top: 11.3,
+    glassThickness: 0.9,
+    bottom: 7.6,
+    radius: 3.6,
+    clearance: 0.35,
+  },
+
   lid: {
     width: 312,
     depth: 221,
-    thickness: 5,
+    thickness: LID_T,
     cornerRadius: 9,
-    outerEdgeRadius: 2.2,
-    innerEdgeRadius: 0.6,
+    /** Canto totalmente redondeado: semicírculo de radio grosor/2 (gira sobre su propio eje). */
+    edgeRadius: LID_T / 2,
+    /** Cristal frontal: retranqueo desde el canto y hundimiento respecto a la cara. */
+    glass: { inset: 3.0, recess: 0.12, thickness: 0.55, radius: 6.4 },
+    /** Área activa 14" 16:10. Distancias medidas en el sistema local de la tapa. */
+    active: { width: 301.6, height: 188.5, topBezel: 6.5 },
+    camera: { lens: 2.6, ring: 4.2, ledOffset: 6 },
   },
-  /** Holgura visible entre tapa cerrada y base. */
-  closedGap: 0.3,
-  hinge: { z: -104, y: 11.5, openMin: 0, openMax: 135, rest: 110 },
+
+  closedGap: CLOSED_GAP,
+
+  /**
+   * Eje de la bisagra. El brief lo sitúa en Z=−104, Y=11,5; se desplaza al centro del canto
+   * redondeado de la tapa (Z=−108, Y=14,3) para que la tapa gire sobre sí misma sin invadir la base.
+   * Ver DECISIONS.md.
+   */
+  hinge: {
+    z: -221 / 2 + LID_T / 2,
+    y: BASE_H + CLOSED_GAP + LID_T / 2,
+    openMin: 0,
+    openMax: 135,
+    rest: 110,
+    /** Bisagras internas (fase 3): ±62 en X, 28 × 9 mm. */
+    x: 62,
+    size: [28, 9] as [number, number],
+  },
+
+  /** Puertos: 10 mm de profundidad, centro vertical común en el tramo recto de la pared. */
+  ports: {
+    centerY: 7.15,
+    depth: 10,
+    items: [
+      { id: "io.hdmi", side: -1, z: -17, kind: "hdmi" },
+      { id: "io.usbc.left.1", side: -1, z: -2, kind: "usbc" },
+      { id: "io.usbc.left.2", side: -1, z: 11, kind: "usbc" },
+      { id: "io.usba", side: 1, z: -15, kind: "usba" },
+      { id: "io.usbc.right", side: 1, z: 0, kind: "usbc" },
+      { id: "io.audio", side: 1, z: 11, kind: "audio" },
+    ] as const,
+    /** Abertura (ancho en Z × alto en Y) y radio de cada tipo. */
+    openings: {
+      usbc: { w: 8.9, h: 3.2, r: 1.6 },
+      usba: { w: 12.6, h: 4.9, r: 0.5 },
+      hdmi: { w: 14.4, h: 4.6, r: 0.4 },
+      audio: { w: 4.6, h: 4.6, r: 2.3 },
+    },
+    chamfer: 0.35,
+  },
+
+  /** Salida de aire trasera, frente a las aletas (Z≈−100). */
+  exhaust: { xRanges: [[-136, -80], [80, 136]] as [number, number][], slot: { w: 1.6, h: 4.2, pitch: 3.2 }, centerY: 7.4 },
 } as const;
+
+export type PortKind = keyof typeof LAPTOP.ports.openings;

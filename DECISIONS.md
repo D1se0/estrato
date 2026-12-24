@@ -16,3 +16,20 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
 - **`frameloop="demand"`.** El polvo ambiental solo se mueve cuando hay fotogramas (interacción o transición), así que en reposo queda quieto. Se acepta: el polvo debe ser casi imperceptible y el ahorro en reposo pesa más.
 - **CSP estricta** (`font-src 'self'`): Vite no incrusta tipografías como `data:`. Las rutas inexistentes en `/assets/` y `/api/` devuelven 404, no la SPA.
 - **Sin transición CSS del color del `body`** al cambiar de ambiente: en Chromium sin interfaz se quedaba a medias y recalcula los estilos de todo el árbol. La luz 3D sí se interpola.
+
+## Fase 2 · Exterior
+
+- **Composición de la base.** La carcasa superior incluye las paredes (con el chaflán inferior) y la cubierta. La tapa inferior es una placa plana encajada entre las paredes, con una junta visible de 0,25 mm. La tabla 4.3 da para la carcasa superior el rango Y 10–11,5, que corresponde a la cubierta; las paredes bajan hasta Y=0.
+- **Eje de la bisagra en Z=−108, Y=14,3** (el brief dice Z=−104, Y=11,5). La tapa tiene el canto en semicírculo de radio 2,5 mm (la mitad de su grosor), centrado en el eje, así que gira sobre sí misma sin invadir la base en ningún ángulo. Con el eje del brief, el borde trasero de la tapa entraba unos 6 mm en la base al abrirla. Las bisagras internas (fase 3) siguen en ±62 mm y dentro del rango Y 7–13. Una prueba verifica la geometría.
+- **Teclado en pozo único** (no un orificio por tecla): las teclas se ven sobre un fondo oscuro retroiluminado. Así se evita imitar un modelo reconocible.
+- **Distribución ISO española completa**: 80 teclas con Ñ, Ç, «< >», Intro en L de dos filas, flechas en T invertida y Alt Gr con sus terceros símbolos. Los iconos (retroceso, Mayús, tabulador, Intro, flechas, volumen, brillo, encendido) se dibujan como trazados y no como glifos, para no depender de que la fuente los tenga. La tecla «sistema» lleva un rombo genérico, sin marca.
+- **Leyendas por atlas e instancia.** Un único lienzo con todas las leyendas, cada celda con la proporción de su tecla, y un atributo por instancia con su rectángulo UV. Hay una malla instanciada por tamaño de tecla (11 grupos).
+- **Puertos con aberturas reales por CSG** (three-bvh-csg 0.0.19), en dos pasadas: primero los prismas pasantes y después los troncos del chaflán. En una sola pasada, la clasificación por paridad anulaba los volúmenes que se solapaban y la abertura no se perforaba (`docs/captures/f2-r1/portsL.png`).
+- **Jack de audio de Ø 4,6 mm** (no 5,6): con 5,6 y el chaflán invadía el tramo curvo del canto inferior. Lo detectó la prueba de aberturas.
+- **Junta de espuma oscura** bajo el perímetro de la tapa inferior, metida en la rendija. La luz ambiental no tiene oclusión y la cara interior de la pared se veía iluminada a través de la junta, como trazos blancos (`f2-r3`).
+- **Cubierta solapada 0,3 mm dentro de la pared** para que su bisel quede oculto y su cara superior empiece justo donde termina la corona de la pared, sin superponerse. Así se elimina el z-fighting del canto (`f2-r1`).
+- **Estudio ampliado.** Hay un panel frontal ancho y un rebote del suelo más fuerte: sin ellos, la trasera de la tapa y la base vista desde abajo se veían casi negras.
+- **Órbita hasta 165° de inclinación**, para poder ver la base por debajo. El objeto flota y el desmontaje empieza girándolo.
+- **`PCFShadowMap`**: three 0.187 retiró `PCFSoftShadowMap`. La suavidad la da `shadow.radius`.
+- **Aviso `THREE.Clock` deprecado**: procede de @react-three/fiber 9.8 y no de este código. El script de capturas lo filtra de forma explícita; cualquier otro aviso o error cuenta.
+- **Animación de la tapa con GSAP** (`power3.inOut`, 0,6–1,2 s según el recorrido), siempre desde el ángulo actual, así que se puede invertir a mitad. Con movimiento reducido es instantánea.

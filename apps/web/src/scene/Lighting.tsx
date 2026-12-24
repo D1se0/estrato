@@ -33,11 +33,11 @@ export function Lighting() {
         {/* Tiras laterales: recorren los biseles al girar. */}
         <Lightformer form="rect" intensity={5} position={[-6, 1.2, 0.5]} rotation-y={Math.PI / 2} scale={[0.45, 7, 1]} />
         <Lightformer form="rect" intensity={3.4} position={[6, 1.2, -0.5]} rotation-y={-Math.PI / 2} scale={[0.45, 7, 1]} />
-        {/* Relleno frontal tenue y tira baja que perfila el canto delantero. */}
-        <Lightformer form="rect" intensity={0.5} position={[0, 1.5, 7]} scale={[8, 2.5, 1]} />
+        {/* Relleno frontal: panel ancho y tenue (lo que refleja la trasera de la tapa vista desde atrás). */}
+        <Lightformer form="rect" intensity={0.55} position={[0, 2.2, 8]} rotation-y={Math.PI} scale={[16, 5, 1]} color="#e3e5e6" />
         <Lightformer form="rect" intensity={3} position={[0, -0.6, 6.5]} scale={[12, 0.35, 1]} />
-        {/* Rebote del suelo, muy bajo */}
-        <Lightformer form="rect" intensity={0.3} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[10, 10, 1]} color="#c9cbcc" />
+        {/* Rebote del suelo: suficiente para que la tapa inferior se lea como metal al girarlo. */}
+        <Lightformer form="rect" intensity={0.8} position={[0, -5, 0]} rotation-x={-Math.PI / 2} scale={[12, 12, 1]} color="#c9cbcc" />
       </Environment>
       <directionalLight
         ref={key}

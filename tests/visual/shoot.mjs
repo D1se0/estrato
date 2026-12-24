@@ -1,5 +1,6 @@
 // Capturas deterministas de la escena. Uso:
-//   node tests/visual/shoot.mjs <url-base> <carpeta-salida> [nombre:query:ancho:alto:azimut:polar:distancia:ambiente ...]
+//   node tests/visual/shoot.mjs <url-base> <carpeta-salida> nombre:query:ancho:alto:azimut:polar:distancia:ambiente:tapa:objetivo ...
+//   objetivo = "x,y,z" en unidades de escena (opcional). tapa = grados (opcional).
 // Usa el Chromium del sistema (o CHROMIUM_PATH). Sin GPU real renderiza por software: válido para
 // revisar imagen, no para medir fps.
 import { chromium } from "playwright-core";
@@ -9,12 +10,18 @@ import { join } from "node:path";
 const [base = "http://localhost:5173", out = "docs/captures/tmp", ...specs] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const shots = specs.length
-  ? specs.map((s) => {
-      const [name, query, w, h, az, po, di, amb] = s.split(":");
-      return { name, query: query || "", w: +w || 1440, h: +h || 900, pose: az ? { azimuth: +az, polar: +po, distance: +di } : null, amb: amb || "clara" };
-    })
-  : [{ name: "home", query: "", w: 1440, h: 900, pose: null, amb: "clara" }];
+const shots = (specs.length ? specs : ["home"]).map((s) => {
+  const [name, query, w, h, az, po, di, amb, lid, tgt] = s.split(":");
+  return {
+    name,
+    query: query || "",
+    w: +w || 1440,
+    h: +h || 900,
+    pose: az ? { azimuth: +az, polar: +po, distance: +di, ...(tgt ? { target: tgt.split(",").map(Number) } : {}) } : null,
+    amb: amb || "clara",
+    lid: lid === undefined || lid === "" ? null : +lid,
+  };
+});
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",
@@ -23,21 +30,27 @@ const browser = await chromium.launch({
 const errors = [];
 for (const s of shots) {
   const page = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1 });
-  page.on("console", (m) => { if (m.type() === "error") errors.push(`${s.name}: ${m.text()}`); });
+  // Aviso conocido de @react-three/fiber 9.8 (usa THREE.Clock internamente); no procede de este proyecto.
+  const known = (t) => t.includes("THREE.Clock: This module has been deprecated");
+  page.on("console", (m) => { if ((m.type() === "error" || m.type() === "warning") && !known(m.text())) errors.push(`${s.name} [${m.type()}]: ${m.text().slice(0, 400)}`); });
   page.on("pageerror", (e) => errors.push(`${s.name}: ${e.message}`));
   await page.goto(`${base}/?lab${s.query ? "&" + s.query : ""}`, { waitUntil: "load" });
-  await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 120000 });
-  await page.evaluate(({ pose, amb }) => {
+  await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
+  await page.evaluate(({ pose, amb, lid }) => {
     window.__lab.freeze();
     window.__lab.setAmbient(amb);
+    if (lid !== null) window.__lab.setLid(lid);
     if (pose) window.__lab.setCamera(pose);
   }, s);
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(3000);
   const file = join(out, `${s.name}.png`);
   await page.screenshot({ path: file });
+  // Un fotograma más para medir en régimen estable (el primero incluye el horneado del entorno).
+  await page.evaluate(() => window.__lab.redraw());
+  await page.waitForTimeout(1500);
   const stats = await page.evaluate(() => window.__lab.stats());
   console.log(file, JSON.stringify(stats));
   await page.close();
 }
 await browser.close();
-if (errors.length) { console.log("ERRORES DE CONSOLA:\n" + errors.join("\n")); process.exitCode = 1; }
+if (errors.length) { console.log("CONSOLA:\n" + errors.join("\n")); process.exitCode = 1; }
