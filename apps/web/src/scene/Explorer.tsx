@@ -3,14 +3,18 @@ import type CameraControlsImpl from "camera-controls";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Sphere, Vector3, type Group, type Mesh, type Object3D } from "three";
 import { chainOf, PART_BY_ID } from "../devices/laptop/catalog";
+import { DURATIONS, LID_CLOSE_IN_STEP, MOTIONS, SCREEN_OFF_IN_STEP, START_CAMERA, STEPS } from "../devices/laptop/disassembly";
 import { LAYERS, LID_CLOSE } from "../devices/laptop/explode";
 import { applyLid, Laptop } from "../devices/laptop/Laptop";
+import { ScrewTray } from "../devices/laptop/parts/WorkshopProps";
+import { FLOWS, KEYSTROKE } from "../devices/laptop/flows";
+import { Flows, type FlowLayer } from "../engine/Flows";
 import { SECTION, SYSTEMS, XRAY_HIDDEN, XRAY_SHELL } from "../devices/laptop/views";
 import { Constellation } from "../engine/Constellation";
 import { windowProgress } from "../engine/explode";
-import { ExplodeSystem } from "../engine/ExplodeSystem";
-import { explodeRuntime, followControl } from "../engine/runtime";
-import { applyLooks, ghostMaterial, HIDDEN, sectionLook, setGhost, type GhostOptions } from "../engine/looks";
+import { PoseSystem } from "../engine/PoseSystem";
+import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
+import { applyLooks, ghostMaterial, HIDDEN, originalMaterial, sectionLook, setGhost, type GhostOptions } from "../engine/looks";
 import { sectionPlane, SectionHandle } from "../engine/Section";
 import { MM } from "../engine/units";
 import { useExplore } from "../store/explore";
@@ -33,6 +37,10 @@ const LOOK = {
     points: "#B7BABC",
   },
 } satisfies Record<string, { frost: GhostOptions; xray: GhostOptions; points: string }>;
+
+const FLOW_CAMERA = { azimuth: -18, polar: 34, distance: 10.5, target: [0, 0.4, -0.2] as [number, number, number] };
+const FLOW_FRAMES = { base: "laptop.interior", tapa: "display.interior" } as const;
+const FLOW_INK = { clara: { strong: "#1E2023" }, profunda: { strong: "#F1F2F2" } };
 
 function underAny(o: Object3D, names: Set<string>) {
   for (let a: Object3D | null = o; a; a = a.parent) if (a.name && names.has(a.name)) return true;
@@ -73,6 +81,11 @@ export function Explorer() {
   const selected = useExplore((s) => s.selected);
   const isolated = useExplore((s) => s.isolated);
   const cut = useExplore((s) => s.cut);
+  const workshop = useExplore((s) => s.workshop);
+  const step = useExplore((s) => s.step);
+  const stepInstant = useExplore((s) => s.stepInstant);
+  const flows = useExplore((s) => s.flows);
+  const keyStage = useExplore((s) => s.keyStage);
   const ambient = useStudio((s) => s.ambient);
   const reduced = useStudio((s) => s.reducedMotion);
   const setInterior = useStudio((s) => s.setInterior);
@@ -81,7 +94,10 @@ export function Explorer() {
   const selectedPart = selected ? PART_BY_ID.get(selected) : undefined;
 
   // El interior se dibuja solo cuando algo lo deja a la vista.
-  const needInterior = exploded || mode !== "solido" || Boolean(selectedPart?.interior);
+  // En el taller, desde que se levanta la tapa inferior (paso 4); al deshacerlo, hasta que termina de bajar.
+  const moving = useExplore((s) => s.moving);
+  const workshopOpen = workshop && (step > 3 || (moving && step >= 3));
+  const needInterior = exploded || workshopOpen || mode !== "solido" || Boolean(selectedPart?.interior);
   useEffect(() => setInterior(needInterior), [needInterior, setInterior]);
 
   // Seleccionar una pieza interior con el equipo montado lo abre para poder verla.
@@ -90,7 +106,23 @@ export function Explorer() {
     if (selectedPart?.interior && s.mode === "solido" && s.explode < 0.5) s.setExplode(1, reduced);
   }, [selectedPart, reduced]);
 
-  const onFrame = useCallback((t: number) => applyLid(lid.current, windowProgress(t, LID_CLOSE[0], LID_CLOSE[1])), []);
+  // Articulaciones del equipo: la tapa se cierra con el despiece o en el paso 1 del taller, y la
+  // pantalla se apaga al principio de ese paso.
+  const screen = useRef<{ mat: { emissiveIntensity: number } | null; base: number }>({ mat: null, base: 1 });
+  const onFrame = useCallback((t: number, s: number) => {
+    const stepClose = windowProgress(s, LID_CLOSE_IN_STEP[0], LID_CLOSE_IN_STEP[1]);
+    applyLid(lid.current, Math.max(windowProgress(t, LID_CLOSE[0], LID_CLOSE[1]), stepClose));
+    const sc = screen.current;
+    if (!sc.mat) {
+      const glass = lid.current?.getObjectByName("display.glass") as Mesh | undefined;
+      const m = glass ? (originalMaterial(glass) as unknown as { emissiveIntensity?: number }) : null;
+      if (m && typeof m.emissiveIntensity === "number") {
+        sc.mat = m as { emissiveIntensity: number };
+        sc.base = m.emissiveIntensity;
+      }
+    }
+    if (sc.mat) sc.mat.emissiveIntensity = sc.base * (1 - windowProgress(s, SCREEN_OFF_IN_STEP[0], SCREEN_OFF_IN_STEP[1]));
+  }, []);
   const onState = useCallback((s: { exploded: boolean; moving: boolean }) => {
     useExplore.setState({ exploded: s.exploded, moving: s.moving });
   }, []);
@@ -153,6 +185,8 @@ export function Explorer() {
 
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
+    // En el taller las piezas no se eligen: la tarjeta guía el recorrido.
+    if (useExplore.getState().workshop || useExplore.getState().keyStage !== null) return;
     const part = pick(e);
     const s = useExplore.getState();
     const id = part ? nextInChain(part, s.selected) : null;
@@ -165,7 +199,7 @@ export function Explorer() {
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (wasDrag(e.nativeEvent)) return;
+    if (wasDrag(e.nativeEvent) || useExplore.getState().workshop || useExplore.getState().keyStage !== null) return;
     const part = pick(e);
     if (!part) return;
     const s = useExplore.getState();
@@ -174,7 +208,7 @@ export function Explorer() {
   };
   const onDouble = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (wasDrag(e.nativeEvent)) return;
+    if (wasDrag(e.nativeEvent) || useExplore.getState().workshop) return;
     const s = useExplore.getState();
     // El doble clic ya ha bajado un nivel con su segundo clic: se aísla la pieza del primero.
     const recent = performance.now() - lastClick.current.time < 500;
@@ -229,6 +263,64 @@ export function Explorer() {
     if (part) startFollow("part", part.camera);
     else startFollow("overview");
   }, [explode, startFollow]);
+  // Taller: cada paso tiene su vista. Al deshacer un paso se mira el paso que se deshace.
+  const prevStep = useRef(step);
+  useEffect(() => {
+    const from = prevStep.current;
+    prevStep.current = step;
+    const c = controls;
+    if (!c || !workshop) return;
+    follow.current = null;
+    const n = step > from ? Math.ceil(step) : Math.floor(step) + (from > step ? 1 : 0);
+    const active = n >= 1 && n <= STEPS.length ? STEPS[n - 1]! : null;
+    useExplore.getState().setFocus(active?.highlight ?? []);
+    const base = active?.camera ?? START_CAMERA;
+    // Pantallas estrechas o verticales: más distancia para que quepa a lo ancho.
+    const aspect = size.width / Math.max(1, size.height);
+    const pose = { ...base, distance: base.distance * Math.max(1, 1.5 / aspect) };
+    applyPose(c, pose, !reduced && !stepInstant);
+    const fov = ("fov" in camera ? (camera as { fov: number }).fov : 24) * DEG;
+    const upp = (2 * pose.distance * Math.tan(fov / 2)) / Math.max(1, size.height);
+    const wide = size.width >= 900;
+    void c.setFocalOffset(wide ? 210 * upp : 0, wide ? 0 : 0.22 * size.height * upp, 0, !reduced && !stepInstant);
+    invalidate();
+  }, [step, workshop, controls, reduced, stepInstant, camera, size, invalidate]);
+
+  // Flujos: vista desde arriba con el equipo montado; la tecla narrada tiene una vista por etapa.
+  const flowsOn = flows.length > 0;
+  useEffect(() => {
+    const c = controls;
+    if (!c || (!flowsOn && keyStage === null)) return;
+    follow.current = null;
+    const pose = keyStage !== null ? KEYSTROKE.stages[keyStage]!.camera : FLOW_CAMERA;
+    const aspect = size.width / Math.max(1, size.height);
+    applyPose(c, { ...pose, distance: pose.distance * Math.max(1, 1.5 / aspect) }, !reduced);
+    const fov = ("fov" in camera ? (camera as { fov: number }).fov : 24) * DEG;
+    const upp = (2 * pose.distance * Math.tan(fov / 2)) / Math.max(1, size.height);
+    const side = keyStage !== null && size.width >= 900;
+    void c.setFocalOffset(side ? 210 * upp : 0, keyStage !== null && size.width < 900 ? 0.22 * size.height * upp : 0, 0, !reduced);
+    invalidate();
+    // Solo al encender o cambiar de etapa; quitar un flujo no mueve la cámara.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flowsOn, keyStage, controls]);
+
+  const flowLayers = useMemo<FlowLayer[]>(() => {
+    const ink = FLOW_INK[ambient];
+    const out: FlowLayer[] = FLOWS.filter((f) => flows.includes(f.id as never)).map((f) => ({
+      key: f.id,
+      color: f.tone === "ember" ? "#D9825B" : ink.strong,
+      speed: f.speed,
+      spacing: f.spacing,
+      size: f.size,
+      paths: f.paths,
+    }));
+    if (keyStage !== null)
+      KEYSTROKE.stages.slice(0, keyStage + 1).forEach((st, i) =>
+        out.push({ key: `tecla.${i}`, color: i === keyStage ? "#D9825B" : ink.strong, speed: KEYSTROKE.speed, spacing: KEYSTROKE.spacing, size: KEYSTROKE.size, paths: st.paths, intensity: i === keyStage ? 1 : 0.4 }),
+      );
+    return out;
+  }, [flows, keyStage, ambient]);
+
   const prevMode = useRef(mode);
   useEffect(() => {
     if (prevMode.current === mode) return;
@@ -318,7 +410,20 @@ export function Explorer() {
       >
         <Laptop lid={lid} />
       </group>
-      <ExplodeSystem layers={LAYERS} root={root} unit={MM} target={explode} instant={instant || reduced} onFrame={onFrame} onState={onState} />
+      <ScrewTray active={workshop} />
+      <PoseSystem
+        layers={LAYERS}
+        motions={MOTIONS}
+        durations={DURATIONS}
+        root={root}
+        unit={MM}
+        explodeTarget={explode}
+        stepTarget={workshop ? step : 0}
+        instant={instant || reduced}
+        stepInstant={stepInstant || reduced}
+        onFrame={onFrame}
+        onState={onState}
+      />
       <Constellation
         root={root}
         active={mode === "constelacion"}
@@ -343,6 +448,7 @@ export function Explorer() {
           if (controls) controls.enabled = !d;
         }}
       />
+      {flowLayers.length ? <Flows root={root} layers={flowLayers} frames={FLOW_FRAMES} reduced={reduced} /> : null}
       <Annotations root={root} />
     </>
   );

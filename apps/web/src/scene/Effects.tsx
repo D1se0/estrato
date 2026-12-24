@@ -8,10 +8,29 @@ import { useExplore } from "../store/explore";
 import { useStudio } from "../store/studio";
 import { meshesOf } from "./parts";
 
+const NONE: string[] = [];
+
 export type ToneMap = "agx" | "aces";
 
 // ?outline=0 desactiva los contornos (diagnóstico de rendimiento).
 const noOutline = typeof location !== "undefined" && new URLSearchParams(location.search).get("outline") === "0";
+
+/** Mallas bajo los objetos de escena con esos nombres (resaltado de los pasos del taller). */
+function useObjectMeshes(names: string[]): Mesh[] {
+  const scene = useThree((s) => s.scene);
+  const interior = useStudio((s) => s.interior);
+  return useMemo(() => {
+    const root = scene.getObjectByName("explore.root");
+    if (!root || !names.length) return [];
+    const out: Mesh[] = [];
+    for (const n of names)
+      root.getObjectByName(n)?.traverse((o) => {
+        if ((o as Mesh).isMesh) out.push(o as Mesh);
+      });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [names, scene, interior]);
+}
 
 function usePartMeshes(id: string | null): Mesh[] {
   const scene = useThree((s) => s.scene);
@@ -56,7 +75,10 @@ export function Effects({ toneMap = "aces", ao = true }: { toneMap?: ToneMap; ao
   const mode = useExplore((s) => s.mode);
   const ambient = useStudio((s) => s.ambient);
   const hoverMeshes = usePartMeshes(hovered && hovered !== selected ? hovered : null);
-  const selectedMeshes = usePartMeshes(selected && selected !== "laptop" ? selected : null);
+  const partMeshes = usePartMeshes(selected && selected !== "laptop" ? selected : null);
+  const focus = useExplore((s) => (s.workshop ? s.focus : NONE));
+  const focusMeshes = useObjectMeshes(focus);
+  const selectedMeshes = focusMeshes.length ? focusMeshes : partMeshes;
   const outlines = mode !== "constelacion" && !noOutline;
   const cheap = useCheapOutline();
   const hoverColor = ambient === "clara" ? 0xffffff : 0xe7e8e8;

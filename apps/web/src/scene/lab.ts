@@ -3,7 +3,7 @@ import type { WebGLRenderer } from "three";
 import { applyPose, type CameraPose } from "./pose";
 import { useStudio, type Ambient } from "../store/studio";
 import { useExplore, VIEW_MODES, type ViewMode } from "../store/explore";
-import { explodeRuntime, followControl } from "../engine/runtime";
+import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
 import { PART_BY_ID } from "../devices/laptop/catalog";
 
 /**
@@ -13,6 +13,17 @@ import { PART_BY_ID } from "../devices/laptop/catalog";
 type Lab = {
   /** Despiece inmediato (0–1), sin animación. */
   setExplode: (n: number) => void;
+  /** Taller: entra (si no está dentro) y salta al paso n (0–13), inmediato; con fracción, a mitad del paso. */
+  setStep: (n: number) => void;
+  /** Taller: anima hasta el paso n. */
+  animateStep: (n: number) => void;
+  /** Taller: dirección de la tarjeta (1 desmontaje, −1 montaje). */
+  setDirection: (d: 1 | -1) => void;
+  workshop: (on: boolean) => void;
+  /** Flujos: enciende exactamente los indicados (datos, energia, calor). */
+  setFlows: (ids: string[]) => void;
+  /** Tecla narrada: etapa 0–5, o null para cerrarla. */
+  setKeyStage: (n: number | null) => void;
   /** Despiece animado, como lo pide la interfaz. */
   animateExplode: (n: number) => void;
   /** Valor de despiece dibujado ahora mismo. */
@@ -35,7 +46,7 @@ type Lab = {
   hide: (prefixes: string[]) => number;
   show: () => void;
   /** Estado de exploración (para pruebas de interacción). */
-  state: () => { selected: string | null; hovered: string | null; isolated: boolean; mode: ViewMode; explode: number; drawn: number };
+  state: () => { selected: string | null; hovered: string | null; isolated: boolean; mode: ViewMode; explode: number; drawn: number; step: number; stepDrawn: number; workshop: boolean; flows: string[]; keyStage: number | null };
   /** Recuento de mallas que se dibujan, por tipo (diagnóstico de llamadas de dibujo). */
   census: () => Record<string, number>;
   stats: () => { calls: number; triangles: number; geometries: number; textures: number; programs: number };
@@ -65,6 +76,39 @@ export function installLab() {
     setExplode(n) {
       useExplore.getState().setExplode(n, true);
       explodeRuntime.t = explodeRuntime.target = Math.min(1, Math.max(0, n));
+      invalidate?.();
+    },
+    setStep(n) {
+      const s = useExplore.getState();
+      if (!s.workshop) s.enterWorkshop();
+      // Admite fracción (a mitad de un paso, para capturar el movimiento): se fija sin redondear.
+      const v = Math.min(13, Math.max(0, n));
+      useExplore.setState({ step: v, stepInstant: true });
+      stepRuntime.s = stepRuntime.target = v;
+      invalidate?.();
+    },
+    animateStep(n) {
+      const s = useExplore.getState();
+      if (!s.workshop) s.enterWorkshop();
+      useExplore.getState().setStep(n, false);
+      invalidate?.();
+    },
+    setDirection(d) {
+      useExplore.getState().setDirection(d);
+    },
+    workshop(on) {
+      const s = useExplore.getState();
+      if (on && !s.workshop) s.enterWorkshop();
+      if (!on && s.workshop) s.exitWorkshop();
+      invalidate?.();
+    },
+    setFlows(ids) {
+      const s = useExplore.getState();
+      for (const f of ["datos", "energia", "calor"] as const) if (ids.includes(f) !== s.flows.includes(f)) useExplore.getState().toggleFlow(f);
+      invalidate?.();
+    },
+    setKeyStage(n) {
+      useExplore.getState().setKeyStage(n);
       invalidate?.();
     },
     animateExplode(n) {
@@ -157,7 +201,7 @@ export function installLab() {
     },
     state() {
       const s = useExplore.getState();
-      return { selected: s.selected, hovered: s.hovered, isolated: s.isolated, mode: s.mode, explode: s.explode, drawn: explodeRuntime.t };
+      return { selected: s.selected, hovered: s.hovered, isolated: s.isolated, mode: s.mode, explode: s.explode, drawn: explodeRuntime.t, step: s.step, stepDrawn: stepRuntime.s, workshop: s.workshop, flows: s.flows, keyStage: s.keyStage };
     },
     census() {
       const out: Record<string, number> = {};

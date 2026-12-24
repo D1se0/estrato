@@ -121,15 +121,21 @@ export function BottomCover() {
     return { plate, head, recess, feet, seal };
   }, [bc]);
 
+  // Los tornillos son hermanos de la tapa, no hijos: el taller los saca uno a uno a la bandeja
+  // mientras la tapa sigue en su sitio, y luego aparta la tapa sin llevárselos.
   return (
-    <group name="chassis.bottomcover">
-      <mesh name="chassis.bottomcover.plate" geometry={plate} material={m.aluminium} castShadow receiveShadow />
-      <mesh name="chassis.bottomcover.seal" geometry={seal} material={m.darkPlastic} />
-      <Instances geometry={head} material={m.screwSteel} positions={bc.screws} y={0} name="chassis.screws" />
-      <Instances geometry={recess} material={m.darkPlastic} positions={bc.screws} y={0} name="chassis.screws.recess" />
-      {feet.map((g, i) => (
-        <mesh key={i} name={`chassis.foot.${i}`} geometry={g} material={m.rubber} castShadow />
-      ))}
-    </group>
+    <>
+      <group name="chassis.bottomcover">
+        <mesh name="chassis.bottomcover.plate" geometry={plate} material={m.aluminium} castShadow receiveShadow />
+        <mesh name="chassis.bottomcover.seal" geometry={seal} material={m.darkPlastic} />
+        {feet.map((g, i) => (
+          <mesh key={i} name={`chassis.foot.${i}`} geometry={g} material={m.rubber} castShadow />
+        ))}
+      </group>
+      <group name="chassis.screws">
+        <Instances geometry={head} material={m.screwSteel} positions={bc.screws} y={0} name="chassis.screws.heads" />
+        <Instances geometry={recess} material={m.darkPlastic} positions={bc.screws} y={0} name="chassis.screws.recess" />
+      </group>
+    </>
   );
 }

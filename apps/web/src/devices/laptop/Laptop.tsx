@@ -11,6 +11,8 @@ import { Interior } from "./parts/interior/Interior";
 import { Ports } from "./parts/Ports";
 import { TopCase } from "./parts/TopCase";
 import { Trackpad } from "./parts/Trackpad";
+import { Charger, StepMarkers } from "./parts/WorkshopProps";
+import { useExplore } from "../../store/explore";
 
 const DEG = Math.PI / 180;
 
@@ -55,6 +57,7 @@ function useLidMotion(lid: React.RefObject<Group | null>) {
 
 export function Laptop({ lid }: { lid: React.RefObject<Group | null> }) {
   useLidMotion(lid);
+  const workshop = useExplore((s) => s.workshop);
   return (
     <group name="device.laptop">
       <group name="laptop.base">
@@ -64,6 +67,8 @@ export function Laptop({ lid }: { lid: React.RefObject<Group | null> }) {
         <Trackpad />
         <Ports />
         <Interior />
+        <Charger active={workshop} />
+        <StepMarkers active={workshop} />
       </group>
       <Lid ref={lid} />
     </group>

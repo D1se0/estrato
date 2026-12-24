@@ -38,7 +38,6 @@ export const LAYERS: ExplodeLayer[] = [
   up("power", "Batería y altavoces", -45, 0.21, ["power.battery", "audio.speaker.left", "audio.speaker.right", "cable.battery", "cable.speaker.left", "cable.speaker.right"]),
   up("cooling", "Refrigeración", -80, 0.18, ["cooling"]),
   up("chassis.bottomcover", "Tapa inferior", -145, 0.15, ["chassis.bottomcover"]),
-  // Los tornillos son hijos de la tapa inferior en la escena: el motor resta el desplazamiento del padre.
   up("chassis.screws", "Tornillos", -180, 0.12, ["chassis.screws"]),
 ];
 

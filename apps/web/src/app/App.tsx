@@ -5,6 +5,8 @@ import { Announcer } from "../ui/Announcer";
 import { LidToggle } from "../ui/LidToggle";
 import { ModeBar } from "../ui/ModeBar";
 import { PartPanel } from "../ui/PartPanel";
+import { WorkshopPanel } from "../ui/WorkshopPanel";
+import { KeystrokePanel } from "../ui/KeystrokePanel";
 import { StrataRuler } from "../ui/StrataRuler";
 import { useShortcuts } from "../ui/useShortcuts";
 import { useExplore } from "../store/explore";
@@ -54,6 +56,8 @@ export function App() {
   useShortcuts();
   const ready = useStudio((s) => s.sceneReady);
   const panel = useExplore((s) => s.selected !== null);
+  const workshop = useExplore((s) => s.workshop);
+  const narrating = useExplore((s) => s.keyStage !== null);
   const compact = useCompact();
 
   useEffect(() => {
@@ -81,14 +85,16 @@ export function App() {
       </header>
       {webgl && ready ? (
         <>
-          <div className={`ruler-dock ${panel ? "ruler-dock--panel" : ""}`}>
-            <StrataRuler compact={compact} />
-          </div>
+          {workshop || narrating ? null : (
+            <div className={`ruler-dock ${panel ? "ruler-dock--panel" : ""}`}>
+              <StrataRuler compact={compact} />
+            </div>
+          )}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center p-4 sm:p-6">
             <ModeBar />
           </div>
           <div className="panel-dock">
-            <PartPanel />
+            {workshop ? <WorkshopPanel /> : narrating ? <KeystrokePanel /> : <PartPanel />}
           </div>
           <Announcer />
         </>

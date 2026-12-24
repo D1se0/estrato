@@ -58,13 +58,20 @@ export function buildRegistry(): RegistryPart[] {
   L.ram.at.forEach(([x, z], i) => {
     const [w, d] = L.ram.module;
     // Módulo y zócalo con pestañas: ocupan su caja de 69,6 × 30 más el cuerpo del zócalo detrás.
-    add(`memory.ram.${i + 1}`, "memoria", [
-      box(x, z, w, d, L.ram.pcbY - 1.0, L.ram.pcbY + L.ram.pcbT + 1.0),
-      box(x, z - d / 2 - L.ram.socket.d / 2, L.ram.socket.w, L.ram.socket.d, L.ram.y[0], L.ram.y[1]),
-    ], "board.main");
+    // El módulo y su zócalo son piezas distintas: el zócalo va soldado a la placa y el módulo sale.
+    add(`memory.ram.${i + 1}`, "memoria", [box(x, z, w, d, L.ram.pcbY - 1.0, L.ram.pcbY + L.ram.pcbT + 1.0)], "board.main");
+    add(`memory.ram.${i + 1}.socket`, "memoria", [box(x, z - d / 2 - L.ram.socket.d / 2, L.ram.socket.w, L.ram.socket.d, L.ram.y[0], L.ram.y[1])], "board.main");
   });
-  add("storage.ssd", "almacenamiento", [box(L.ssd.x, L.ssd.z, L.ssd.w, L.ssd.d, L.ssd.y[0], L.ssd.y[1])], "board.main");
-  add("io.wifi", "conectividad", [box(L.wifi.x, L.wifi.z, L.wifi.w, L.wifi.d, L.wifi.y[0], L.wifi.y[1])], "board.main");
+  // Tarjetas M.2: la tarjeta (con sus chips, por debajo) y, aparte, el zócalo y el separador del
+  // tornillo, que van soldados a la placa.
+  for (const [id, sys, m] of [["storage.ssd", "almacenamiento", L.ssd], ["io.wifi", "conectividad", L.wifi]] as const) {
+    const x0 = m.x - m.w / 2;
+    add(id, sys, [{ min: [x0 + 4, m.pcbY - 1.2, m.z - m.d / 2], max: [m.x + m.w / 2, m.pcbY + m.pcbT, m.z + m.d / 2] }], "board.main");
+    add(`${id}.socket`, sys, [
+      { min: [x0, m.pcbY - 0.8, m.z - 11], max: [x0 + 4, L.board.y[0], m.z + 11] },
+      box(m.x + m.w / 2 - 2.2, m.z, 4.8, 4.8, m.pcbY + m.pcbT, L.board.y[0]),
+    ], "board.main");
+  }
 
   const half = L.base.width / 2;
   for (const p of L.ports.items) {
@@ -166,6 +173,9 @@ export function buildRegistry(): RegistryPart[] {
  */
 export const INTENDED_CONTACTS: [string, string, string][] = [
   ...[...CABLES, ...LID_CABLES].flatMap((c) => c.ends.map((e) => [c.id, e, "el cable termina en su conector"] as [string, string, string])),
+  ...LAPTOP.ram.at.map((_, i) => [`memory.ram.${i + 1}`, `memory.ram.${i + 1}.socket`, "el canto del módulo entra en la ranura del zócalo y gira en ella"] as [string, string, string]),
+  ["storage.ssd", "storage.ssd.socket", "el canto de la tarjeta entra en su zócalo M.2 y gira en él"],
+  ["io.wifi", "io.wifi.socket", "el canto de la tarjeta entra en su zócalo M.2 y gira en él"],
 ];
 
 export function boxesOverlap(a: Box, b: Box, eps = 1e-6) {

@@ -3,7 +3,7 @@
 //   objetivo = "x,y,z" en unidades de escena (opcional). tapa = grados (opcional).
 //   Undécimo campo opcional: prefijos de nombre a ocultar, separados por «+».
 //   Duodécimo campo opcional: acciones del laboratorio separadas por «,», p. ej.
-//   explode=0.5,mode=rayosx,select=cpu,cut=0.4,isolate=1,hover=battery. Sin pose de cámara, la
+//   explode=0.5,mode=rayosx,select=cpu,cut=0.4,isolate=1,hover=battery,step=3.5,dir=-1,flow=datos+calor,key=2. Sin pose de cámara, la
 //   cámara queda donde la deje el vuelo automático de la selección o del despiece.
 // Usa el Chromium del sistema (o CHROMIUM_PATH). Sin GPU real renderiza por software: válido para
 // revisar imagen, no para medir fps.
@@ -56,6 +56,10 @@ for (const s of shots) {
       else if (k === "isolate") L.isolate(v === "1");
       else if (k === "cut") L.setCut(+v);
       else if (k === "hover") L.hover(v);
+      else if (k === "step") L.setStep(+v);
+      else if (k === "dir") L.setDirection(+v);
+      else if (k === "flow") L.setFlows(v.split("+"));
+      else if (k === "key") L.setKeyStage(+v);
     }
   }, s);
   // Deja que la selección o el despiece terminen su vuelo antes de fijar la cámara.
@@ -63,7 +67,9 @@ for (const s of shots) {
   if (s.pose) await page.evaluate((pose) => window.__lab.setCamera(pose), s.pose);
   await page.waitForTimeout(3000);
   const file = join(out, `${s.name}.png`);
-  await page.screenshot({ path: file });
+  // Sin animaciones CSS: con el render por software saturado, una animación de entrada puede no
+  // haber avanzado al capturar (el panel saldría transparente).
+  await page.screenshot({ path: file, animations: "disabled", timeout: 120000 });
   // Un fotograma más para medir en régimen estable (el primero incluye el horneado del entorno).
   await page.evaluate(() => window.__lab.redraw());
   await page.waitForTimeout(1500);

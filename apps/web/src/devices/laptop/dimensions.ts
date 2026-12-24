@@ -117,8 +117,8 @@ export const LAPTOP = {
     centerY: 7.15,
     depth: 10,
     items: [
-      { id: "io.hdmi", side: -1, z: -17, kind: "hdmi" },
-      { id: "io.usbc.left.1", side: -1, z: -2, kind: "usbc" },
+      { id: "io.hdmi", side: -1, z: -15.5, kind: "hdmi" },
+      { id: "io.usbc.left.1", side: -1, z: -1, kind: "usbc" },
       { id: "io.usbc.left.2", side: -1, z: 11, kind: "usbc" },
       { id: "io.usba", side: 1, z: -15, kind: "usba" },
       { id: "io.usbc.right", side: 1, z: 0, kind: "usbc" },

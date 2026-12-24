@@ -172,3 +172,64 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
   | Aislamiento | 34 | — |
   | Constelación | 14 | — |
 - **Laboratorio:** se añaden `setExplode` (inmediato), `animateExplode`, `explode()`, `select`, `isolate`, `setMode`, `setCut`, `hover`, `state()` y `census()`. `setStep` llega en la fase 5.
+
+## Fase 5 · Taller
+
+- **Un solo sistema de posición.** `PoseSystem` sustituye a `ExplodeSystem`. Cada objeto se coloca como su posición de montaje × el desplazamiento de su capa de despiece en `t` × sus movimientos del taller en `s`.
+  - Todo se expresa en mm del sistema del equipo y se convierte al espacio local de cada padre (grupos escalados, tapa girada, piezas reflejadas).
+  - Los hijos restan la transformación de su antepasado movido, como ya hacía el despiece.
+  - También mueve instancias sueltas de una malla instanciada (`nombre#i`): así cada tornillo sale por separado.
+  - Despiece, taller y aislamiento comparten el mismo código. Al entrar en el taller el despiece vuelve a 0, para no mezclar dos recorridos que el usuario tendría que deshacer por separado.
+- **Datos del taller.** Textos y vistas en `devices/laptop/steps.ts`, sin dependencias, porque la interfaz los carga desde el JS inicial. Movimientos en `disassembly.ts`. Cada movimiento lleva su paso, una subventana dentro del paso, traslación y/o giro alrededor de un pivote, y opcionalmente `park`: al terminar, la pieza sale de escena porque se ha apartado de la mesa.
+  - Las transformaciones se encadenan en orden: un giro posterior usa el pivote ya desplazado.
+  - `s` avanza a velocidad lineal con la duración propia de cada paso. Un salto de más de un paso va tres veces más rápido.
+- **Dar la vuelta (paso 2).** El equipo gira 180° sobre su eje largo (Z), con pivote a media altura del equipo cerrado. Antes se levanta 168 mm, porque media anchura (156 mm) barre hacia abajo al girar; la prueba comprueba que ninguna esquina baja de la mesa. En el paso 13 vuelve boca arriba para separar la pantalla con la tapa cerrada y las capas en el mismo orden que el despiece.
+  - Con el equipo boca abajo, «arriba» en el mundo es −Y del equipo. Los datos lo expresan con un ayudante `up(mm)`.
+- **Piezas separadas para el taller:**
+  - El zócalo SO-DIMM con sus dos pestañas y el módulo, que antes eran una sola malla.
+  - Los zócalos M.2 con su separador y el tornillo de cada tarjeta.
+  - Los tornillos de la tapa inferior, que pasan a ser hermanos de la tapa (no hijos): salen a la bandeja mientras la tapa sigue en su sitio.
+  - El registro de volúmenes refleja la misma división, y el giro del módulo dentro de su zócalo se declara como contacto intencionado.
+- **Movimientos según el gesto real:**
+  - **Tornillos:** cuatro vueltas mientras suben 3 mm, salida recta y viaje a su hueco de la bandeja, uno tras otro.
+  - **Tapa inferior:** se levanta primero por el borde delantero (7°) y luego sube.
+  - **RAM:** las pestañas se abren 1,6 mm hacia fuera, el módulo gira 25° sobre el canto del zócalo y sale en ese ángulo.
+  - **M.2:** primero el tornillo; la tarjeta se levanta 20° y sale a lo largo de sí misma.
+  - **Refrigeración:** números 1–8 sobre los tornillos en orden cruzado (CPU y luego GPU) antes de levantarla; debajo queda la pasta.
+  - **Placa:** los puertos se separan de sus aberturas solo 1,25 mm (la pared mide 1,2 mm y detrás hay torretas) y salen con la placa.
+- **Ajustes de medidas para que el desmontaje sea limpio:**
+  - El HDMI pasa de Z −17 a −15,5 y el primer USB-C izquierdo de −2 a −1.
+  - En su posición anterior, el HDMI quedaba a 0,1 mm del zócalo de la RAM y no podía separarse de la pared sin tocarlo.
+  - Las aberturas siguen separadas más de 2 mm.
+- **Prueba de no interpenetración del taller.** Recorre `s` de 0 a 13 en pasos de 0,002 y comprueba cada pieza que se mueve contra todas las demás.
+  - Cada pieza es una caja orientada (las giradas no se aproximan con su caja envolvente) y el choque se calcula con la prueba de los 15 ejes separadores.
+  - También comprueba que 0 → 13 → 0 vuelve exactamente al montaje, que revertir a mitad no salta, que el paso 2 deja el equipo boca abajo y el 13 boca arriba, y que cada pieza del registro tiene actor.
+- **Cámara por paso.** Cada paso define su vista en el mundo (con el equipo ya girado si toca). Al deshacer un paso se muestra la vista del paso que se deshace. En pantallas estrechas la distancia crece con la relación de aspecto.
+- **Interfaz del taller.** La tarjeta sustituye al panel de pieza. Incluye:
+  - Sentido (desmontaje o montaje), barra de 13 segmentos que permite saltar a cualquier paso, título y acción de cada sentido, herramienta, riesgo con su motivo y por qué en este orden.
+  - Avisos destacados: variación entre modelos en el paso 1, y la batería de litio («si está hinchada, no la toques») en los pasos 5 y 10.
+  - Botones anterior, reproducir y siguiente, y una nota fija: el recorrido es orientativo y manda el manual del fabricante.
+  - El paso en curso se resalta con el contorno brasa de la selección.
+  - En el taller no se eligen piezas con el puntero, y los modos y el despiece quedan desactivados.
+- **Flujos.** Recorridos en mm que pasan por las piezas reales del modelo (`flows.ts`). Pulsos instanciados que avanzan en la CPU (pocos cientos) y una línea guía; ambos se dibujan sin prueba de profundidad porque son una explicación superpuesta.
+  - Datos y energía comparten tinta. Se distinguen por el pulso: los datos, pequeños, juntos y rápidos; la energía, gruesa, espaciada y lenta. La brasa queda para el calor, como pide la paleta.
+  - Encender un flujo pone el equipo montado y en rayos X. Despiezar, cambiar de modo o entrar en el taller los apaga.
+  - Los tramos de la tapa se cuelgan del grupo de la tapa y siguen su ángulo.
+  - La tecla narrada va en seis etapas, cada una con su vista. Las etapas ya contadas quedan como línea tenue y la actual pulsa en brasa.
+  - Con movimiento reducido, los pulsos quedan quietos y espaciados.
+- **Capturas.** `shoot.mjs` acepta `step` (con fracciones, para capturar a mitad de un paso), `dir`, `flow` y `key`, y desactiva las animaciones CSS al capturar. Con el render por software saturado, la animación de entrada del panel podía no haber avanzado y la tarjeta salía transparente.
+- **JS inicial.** La tarjeta del taller importaba `disassembly.ts`, que arrastra three (`Matrix4`), y el bloque 3D volvía a precargarse con la página. Se separaron los textos en `steps.ts`. JS inicial: 88,6 kB gzip (antes 81,5; +7 kB de textos del taller y los flujos).
+- **Laboratorio:** se añaden `setStep(n)` (inmediato y con fracciones), `animateStep`, `setDirection`, `workshop(on)`, `setFlows(ids)` y `setKeyStage(n)`. `state()` incluye `step`, `stepDrawn`, `workshop`, `flows` y `keyStage`.
+- **Interior en el taller.** Se dibuja desde que se levanta la tapa inferior (paso 4). Al deshacer ese paso sigue visible hasta que la tapa termina de bajar. Del paso 0 al 3 el taller cuesta lo mismo que el equipo montado.
+- **Vistas de RAM y tarjetas M.2.** Desde arriba, un giro de 25° sobre el canto apenas se nota (solo acorta el módulo un 10 %). Por eso las vistas de los pasos 6–8 son laterales o bajas, para que se lea la inclinación.
+- **Recogida de la bandeja.** Al empezar el paso 13 se recogen la bandeja y todos los tornillos (los de la tapa y los de las M.2), porque cuelgan del equipo y girarían con él al darle la vuelta.
+- **Presupuesto medido (escritorio, 1440×900):**
+  | Estado | Llamadas | Triángulos |
+  |---|---|---|
+  | Taller, pasos 4–10 | 155–210 | 255k–456k |
+  | Taller, pasos 11–13 | 54–111 | 86k–232k |
+  | Flujos y tecla narrada | 176–191 | 377k–383k |
+  | Móvil, taller | 205 | 319k |
+
+  Todo dentro de ≤250 llamadas y ≤1,2M triángulos.
+- **Animación real verificada sin movimiento reducido.** 0→2→0 llega exactamente a cada objetivo, sin errores de consola. En este equipo (render por software) va a 1–2 fotogramas por segundo, así que un paso nominal de 2,5 s tarda casi un minuto. No se pueden medir fps reales aquí.

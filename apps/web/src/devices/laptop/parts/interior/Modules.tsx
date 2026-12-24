@@ -78,13 +78,15 @@ export function Modules() {
       block(sock.w, L.board.y[0] - r.y[0], sock.d, 0, (L.board.y[0] + r.y[0]) / 2, sockZ, "#1C1D1F"),
       block(sock.w - 2, 0.5, 1.4, 0, r.pcbY + r.pcbT / 2, -d / 2 + 0.2, "#26272A"),
     ]);
-    const latch: BufferGeometry[] = [];
-    for (const sx of [-1, 1]) {
+    // Pestañas metálicas, una por lado: el taller las abre hacia fuera antes de soltar el módulo.
+    const latches = ([-1, 1] as const).map((sx) => {
       const x = sx * (w / 2 - 0.5);
-      latch.push(block(0.5, 1.4, 21.5, x, 4.7, -d / 2 + 10.75, "#A8ABAE"));
-      latch.push(block(1.8, 0.5, 1.5, x - sx * 0.8, 4.2, 6, "#A8ABAE"));
-      latch.push(block(0.5, 1.8, 1.5, x - sx * 0.5, 3.3, 6, "#A8ABAE"));
-    }
+      return fuse([
+        block(0.5, 1.4, 21.5, x, 4.7, -d / 2 + 10.75, "#A8ABAE"),
+        block(1.8, 0.5, 1.5, x - sx * 0.8, 4.2, 6, "#A8ABAE"),
+        block(0.5, 1.8, 1.5, x - sx * 0.5, 3.3, 6, "#A8ABAE"),
+      ]);
+    });
     const ramLabel = label(60, 9.6, {
       bg: "#D9DADB",
       fg: "#1B1C1E",
@@ -135,18 +137,18 @@ export function Modules() {
     });
     const wifiFingers = fingers(wf.d - 3, "z", 30, wf.pcbY, wf.pcbT, -(wf.w - 4) / 2 + 1.5, 0, 3);
 
-    // Zócalos M.2 y tornillo de fijación con separador
+    // Zócalos M.2 con separador (soldados a la placa) y tornillo de fijación (pieza aparte)
     const m2 = (len: number, pcbY: number) =>
       fuse([
         block(4, L.board.y[0] - (pcbY - 0.8), 22, -len / 2 + 2, (L.board.y[0] + pcbY - 0.8) / 2, 0, "#1C1D1F"),
         tint(cylinderY(2.4, pcbY + 0.8, L.board.y[0], 24, len / 2 - 2.2, 0), "#B5B8BB"),
-        tint(cylinderY(2.1, pcbY - 0.6, pcbY, 24, len / 2 - 2.2, 0), "#A3A6A9"),
       ]);
+    const m2Screw = (len: number, pcbY: number) => tint(cylinderY(2.1, pcbY - 0.6, pcbY, 24, len / 2 - 2.2, 0), "#A3A6A9");
     const shift = (g: BufferGeometry, dx: number) => g.translate(dx, 0, 0);
     return {
-      pcb, ramLabel, ramHw: fuse([ramChips, ramFingers, sockBody, fuse(latch)]),
-      ssdPcb, ssdLabel, ssdHw: fuse([shift(ssdParts, 2), shift(ssdFingers, 2), m2(s.w, s.pcbY)]),
-      wifiPcb, shieldCan, wifiLabel, wifiHw: fuse([ufl, shift(wifiFingers, 2), m2(wf.w, wf.pcbY)]),
+      pcb, ramLabel, ramHw: fuse([ramChips, ramFingers]), sockBody, latches,
+      ssdPcb, ssdLabel, ssdHw: fuse([shift(ssdParts, 2), shift(ssdFingers, 2)]), ssdSocket: m2(s.w, s.pcbY), ssdScrew: m2Screw(s.w, s.pcbY),
+      wifiPcb, shieldCan, wifiLabel, wifiHw: fuse([ufl, shift(wifiFingers, 2)]), wifiSocket: m2(wf.w, wf.pcbY), wifiScrew: m2Screw(wf.w, wf.pcbY),
     };
   }, []);
 
@@ -155,21 +157,34 @@ export function Modules() {
     <group name="modules">
       {L.ram.at.map(([x, z], i) => (
         <group key={i} name={`memory.ram.${i + 1}`} position={[x, 0, z]}>
-          <mesh geometry={g.pcb} material={pcbMat} />
-          <mesh geometry={g.ramHw} material={im.smd} />
-          <mesh geometry={g.ramLabel.geo} material={g.ramLabel.mat} position={[-0.3, L.ram.pcbY - 1.02, 3]} />
+          <group name={`memory.ram.${i + 1}.module`}>
+            <mesh geometry={g.pcb} material={pcbMat} />
+            <mesh geometry={g.ramHw} material={im.smd} />
+            <mesh geometry={g.ramLabel.geo} material={g.ramLabel.mat} position={[-0.3, L.ram.pcbY - 1.02, 3]} />
+          </group>
+          <mesh name={`memory.ram.${i + 1}.socket`} geometry={g.sockBody} material={im.smd} />
+          <mesh name={`memory.ram.${i + 1}.latch.left`} geometry={g.latches[0]} material={im.smd} />
+          <mesh name={`memory.ram.${i + 1}.latch.right`} geometry={g.latches[1]} material={im.smd} />
         </group>
       ))}
       <group name="storage.ssd" position={[L.ssd.x, 0, L.ssd.z]}>
-        <mesh geometry={g.ssdPcb} material={pcbMat} position-x={2} />
-        <mesh geometry={g.ssdHw} material={im.smd} />
-        <mesh geometry={g.ssdLabel.geo} material={g.ssdLabel.mat} position={[17, L.ssd.pcbY - 1.12, 0]} />
+        <group name="storage.ssd.module">
+          <mesh geometry={g.ssdPcb} material={pcbMat} position-x={2} />
+          <mesh geometry={g.ssdHw} material={im.smd} />
+          <mesh geometry={g.ssdLabel.geo} material={g.ssdLabel.mat} position={[17, L.ssd.pcbY - 1.12, 0]} />
+        </group>
+        <mesh name="storage.ssd.socket" geometry={g.ssdSocket} material={im.smd} />
+        <mesh name="storage.ssd.screw" geometry={g.ssdScrew} material={im.smd} />
       </group>
       <group name="io.wifi" position={[L.wifi.x, 0, L.wifi.z]}>
-        <mesh geometry={g.wifiPcb} material={pcbMat} position-x={2} />
-        <mesh geometry={g.shieldCan} material={im.shield} />
-        <mesh geometry={g.wifiHw} material={im.smd} />
-        <mesh geometry={g.wifiLabel.geo} material={g.wifiLabel.mat} position={[-4, L.wifi.pcbY - 1.12, 0]} />
+        <group name="io.wifi.module">
+          <mesh geometry={g.wifiPcb} material={pcbMat} position-x={2} />
+          <mesh geometry={g.shieldCan} material={im.shield} />
+          <mesh geometry={g.wifiHw} material={im.smd} />
+          <mesh geometry={g.wifiLabel.geo} material={g.wifiLabel.mat} position={[-4, L.wifi.pcbY - 1.12, 0]} />
+        </group>
+        <mesh name="io.wifi.socket" geometry={g.wifiSocket} material={im.smd} />
+        <mesh name="io.wifi.screw" geometry={g.wifiScrew} material={im.smd} />
       </group>
     </group>
   );
