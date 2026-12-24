@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource/martian-mono/300.css";
+@import "@fontsource/martian-mono/400.css";
+@import "./tokens.css";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, Menlo, monospace;
+  --color-ember: #d9825b;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+/* Superficie de cristal. Máximo 3 simultáneas; nunca una dentro de otra. */
+.glass {
+  position: relative;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border-radius: var(--radius-panel);
+  box-shadow: var(--glass-shadow);
+  isolation: isolate;
+}
+/* Borde de 1 px con degradado de luz: claro arriba a la izquierda, casi invisible abajo a la derecha. */
+.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-edge-hi), var(--glass-edge-lo) 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* Reflejo especular que sigue al puntero (--mx/--my) y grano al 2,5 %. */
+.glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(240px circle at var(--mx, 20%) var(--my, 0%), rgb(255 255 255 / 0.16), transparent 70%),
+    url("/grain.png");
+  opacity: 1; mix-blend-mode: soft-light;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-fill-strong); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--glass-fill-strong); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+[data-transparency="reducida"] .glass { background: var(--glass-fill-strong); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+.mono { font-family: var(--font-mono); font-feature-settings: "zero" 1; letter-spacing: 0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

@@ -1,0 +1,51 @@
+/* Tokens visuales de Estrato. Única fuente de color, tipografía, cristal y movimiento. */
+:root {
+  --ash-950: #17181a; --ash-900: #1f2123; --ash-800: #2c2e31;
+  --ash-700: #3d4043; --ash-600: #565a5e; --ash-500: #74787c;
+  --ash-400: #979b9e; --ash-300: #b7babc; --ash-200: #d3d5d6;
+  --ash-100: #e7e8e8; --ash-50: #f4f4f3;
+  --ember: #d9825b;
+  --ember-ink: #8a4526; /* brasa oscurecida para texto sobre claro (AA) */
+
+  --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --dur-ui: 240ms; --dur-ui-fast: 180ms; --dur-ui-slow: 320ms;
+  --ease-metal: cubic-bezier(0.55, 0, 0.1, 1); /* arranque lento, parada precisa */
+  --ease-glass: cubic-bezier(0.2, 0, 0, 1);
+
+  --glass-blur: 22px;
+  --glass-sat: 115%;
+  --radius-panel: 14px;
+  --radius-control: 10px;
+}
+
+/* Ceniza clara (por defecto) */
+:root, [data-ambient="clara"] {
+  --bg-top: var(--ash-200); --bg-bottom: var(--ash-400);
+  --ink: var(--ash-950); --ink-soft: var(--ash-700); --ink-faint: var(--ash-600);
+  --glass-fill: rgb(244 244 243 / 0.58);
+  --glass-fill-strong: rgb(244 244 243 / 0.82);
+  --glass-edge-hi: rgb(255 255 255 / 0.85);
+  --glass-edge-lo: rgb(255 255 255 / 0.06);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 18px 40px -22px rgb(23 24 26 / 0.45);
+  --focus: var(--ash-950);
+  --accent-ink: var(--ember-ink);
+}
+
+/* Ceniza profunda */
+[data-ambient="profunda"] {
+  --bg-top: var(--ash-800); --bg-bottom: var(--ash-950);
+  --ink: var(--ash-50); --ink-soft: var(--ash-300); --ink-faint: var(--ash-400);
+  --glass-fill: rgb(31 33 35 / 0.55);
+  --glass-fill-strong: rgb(31 33 35 / 0.84);
+  --glass-edge-hi: rgb(255 255 255 / 0.28);
+  --glass-edge-lo: rgb(255 255 255 / 0.02);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -22px rgb(0 0 0 / 0.7);
+  --focus: var(--ash-50);
+  --accent-ink: var(--ember);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-ui: 120ms; --dur-ui-fast: 90ms; --dur-ui-slow: 140ms; }
+}

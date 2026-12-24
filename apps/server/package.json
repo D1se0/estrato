@@ -1,0 +1,19 @@
+{
+  "name": "@estrato/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@estrato/content": "*",
+    "@fastify/compress": "9.4.2",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.10",
+    "zod": "4.6.7"
+  }
+}
