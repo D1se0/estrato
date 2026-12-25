@@ -55,6 +55,8 @@ export function PartPanel() {
   const size = useExplore((s) => s.size);
   const select = useExplore((s) => s.select);
   const setIsolated = useExplore((s) => s.setIsolated);
+  const partView = useExplore((s) => s.partView);
+  const setPartView = useExplore((s) => s.setPartView);
   const heading = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLElement>(null);
   const part = selected ? PART_BY_ID.get(selected) : undefined;
@@ -123,6 +125,16 @@ export function PartPanel() {
         ) : null}
       </div>
 
+      {part.views ? (
+        <div className="mt-2 flex gap-2" role="group" aria-label={t.part.views}>
+          {part.views.map((v) => (
+            <button key={v.id} type="button" className="seg seg--wide seg--sm" aria-pressed={partView === v.id} onClick={() => setPartView(v.id)}>
+              {t.part.view[v.id]}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <section className="mt-5" aria-labelledby="does-title">
         <div className="flex items-center justify-between gap-3">
           <h3 id="does-title" className="section-title !mb-0">
@@ -137,7 +149,10 @@ export function PartPanel() {
 
       <dl className="facts">
         <div className="col-span-2">
-          <dt>{t.part.size}</dt>
+          <dt>
+            {t.part.size}
+            {part.views && partView ? ` · ${t.part.view[partView as "left" | "right"]}` : ""}
+          </dt>
           <dd className="mono">{size ? `${mm(size[0])} × ${mm(size[1])} × ${mm(size[2])} mm` : t.part.measuring}</dd>
         </div>
         <div>

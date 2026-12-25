@@ -6,12 +6,15 @@ import { chainOf, PART_BY_ID } from "../devices/laptop/catalog";
 import { DURATIONS, LID_CLOSE_IN_STEP, MOTIONS, SCREEN_OFF_IN_STEP, START_CAMERA, STEPS } from "../devices/laptop/disassembly";
 import { LAYERS, LID_CLOSE } from "../devices/laptop/explode";
 import { applyLid, Laptop, lidState } from "../devices/laptop/Laptop";
+import { occludedInWorkshop } from "../devices/laptop/occlusion";
 import { ScrewTray } from "../devices/laptop/parts/WorkshopProps";
 import { FLOWS, KEYSTROKE } from "../devices/laptop/flows";
 import { Flows, type FlowLayer } from "../engine/Flows";
 import { SECTION, SYSTEMS, XRAY_HIDDEN, XRAY_SHELL } from "../devices/laptop/views";
 import { Constellation } from "../engine/Constellation";
 import { MicroDetail } from "../engine/MicroDetail";
+import { StaticMerge } from "../engine/StaticMerge";
+import { ScreenCull } from "../engine/ScreenCull";
 import { useBoot } from "../app/intro";
 import { coarsePointer } from "../store/quality";
 import gsap from "gsap";
@@ -27,6 +30,7 @@ import { useLearn } from "../store/learn";
 import { useStudio } from "../store/studio";
 import { Annotations } from "./Annotations";
 import { applyPose, MAX_DISTANCE } from "./pose";
+import { labProbe } from "./lab";
 import { boxOf, deepestPartOf, filterMeshes, isDrawn, meshesOf, nextInChain, objectsOf } from "./parts";
 
 const DEG = Math.PI / 180;
@@ -65,6 +69,28 @@ export function backgroundClick(e: MouseEvent) {
   const s = useExplore.getState();
   if (s.selected) s.select(null);
 }
+
+/** `?optim=0` desactiva la fusión estática y el recorte por tamaño (para comparar llamadas y descartar efectos). */
+const noOptim = typeof location !== "undefined" && new URLSearchParams(location.search).get("optim") === "0";
+
+/** Móvil: ≤120 llamadas por fotograma (brief §12). */
+const MOBILE_CALL_BUDGET = 120;
+/**
+ * Llamadas del posprocesado en el peor caso (oclusión ambiental 8, SMAA 3, efectos y contorno del
+ * taller): medidas como total del fotograma menos mallas y sombras en la matriz de capturas.
+ */
+const POST_PASS_CALLS = 26;
+const hiddenNow = (m: Mesh, camera: import("three").Camera) => useExplore.getState().workshop && occludedInWorkshop(m, camera);
+/** Nunca se retira la pieza elegida ni lo que el taller enseña en el paso. */
+const keepDrawn = (m: Mesh) => {
+  if (m.userData.onTop) return true;
+  const s = useExplore.getState();
+  if (!s.workshop || s.focus.length === 0) return false;
+  for (let a: Object3D | null = m; a; a = a.parent) if (a.name && s.focus.includes(a.name)) return true;
+  return false;
+};
+const carriersOf = () => explodeRuntime.carriers;
+const partIdentity = (m: Mesh) => deepestPartOf(m)?.id ?? "";
 
 /** Piezas que proyectan sombra en móvil (la carcasa y la tapa envuelven todo lo demás). */
 const SHADOW_SHELL = ["chassis.bottomcover", "chassis.topcase", "display.cover"];
@@ -122,6 +148,7 @@ export function Explorer() {
   const [covered, setCovered] = useState(false);
 
   const selectedPart = selected ? PART_BY_ID.get(selected) : undefined;
+  const partView = useExplore((s) => s.partView);
 
   // El interior se dibuja solo cuando algo lo deja a la vista.
   // En el taller, desde que se levanta la tapa inferior (paso 4); al deshacerlo, hasta que termina de bajar.
@@ -135,7 +162,10 @@ export function Explorer() {
     if (!coarsePointer || !root.current) return;
     root.current.traverse((o) => {
       const m = o as Mesh;
-      if (m.isMesh && m.castShadow && !SHADOW_SHELL.some((p) => m.name.startsWith(p))) m.castShadow = false;
+      if (!m.isMesh || !m.castShadow) return;
+      let shell = false;
+      for (let a: Object3D | null = m; a && !shell; a = a.parent) shell = SHADOW_SHELL.some((p) => a!.name.startsWith(p));
+      if (!shell) m.castShadow = false;
     });
     invalidate();
   }, [needInterior, invalidate]);
@@ -221,6 +251,20 @@ export function Explorer() {
   // ——— Selección con el puntero ———
   const lastClick = useRef<{ prev: string | null; time: number }>({ prev: null, time: 0 });
   const gl = useThree((s) => s.gl);
+  // Laboratorio: punto de pantalla de una pieza (las pruebas pulsan ahí, sea cual sea el encuadre).
+  useEffect(() => {
+    labProbe.screenOf = (id) => {
+      const r = root.current;
+      if (!r) return null;
+      const b = boxOf(objectsOf(r, id), new Box3());
+      if (b.isEmpty()) return null;
+      const c = b.getCenter(new Vector3()).project(camera);
+      const rect = gl.domElement.getBoundingClientRect();
+      return { x: rect.left + ((c.x + 1) / 2) * rect.width, y: rect.top + ((1 - c.y) / 2) * rect.height };
+    };
+    return () => void (labProbe.screenOf = undefined);
+  }, [camera, gl]);
+
   useEffect(() => {
     const el = gl.domElement;
     const down = (e: PointerEvent) => (pointerDown = { x: e.clientX, y: e.clientY });
@@ -309,9 +353,10 @@ export function Explorer() {
       firstSelect.current = false;
       return;
     }
-    if (selectedPart) startFollow("part", selectedPart.camera, isolated ? 0.85 : 1);
+    const view = selectedPart?.views?.find((v) => v.id === partView);
+    if (selectedPart) startFollow("part", (view ?? selectedPart).camera, isolated ? 0.85 : 1);
     else startFollow("overview");
-  }, [selectedPart, isolated, startFollow]);
+  }, [selectedPart, partView, isolated, startFollow]);
   // Al abrir o cerrar un reto aparece o se va su panel: se reencuadra el equipo en el hueco libre.
   const challengeOn = useLearn((s) => s.challenge !== null);
   const firstChallenge = useRef(true);
@@ -433,7 +478,7 @@ export function Explorer() {
     const r = root.current;
     if (!f || !c || !r) return;
     const s = useExplore.getState();
-    const objects = f.kind === "part" && s.selected ? objectsOf(r, s.selected) : [r];
+    const objects = f.kind === "part" && s.selected ? objectsOf(r, s.selected, s.partView) : [r];
     if (f.kind === "section" && s.selected) follow.current = { ...f, kind: "part" };
     boxOf(objects, box);
     if (box.isEmpty()) return;
@@ -540,6 +585,8 @@ export function Explorer() {
         onCover={setCovered}
       />
       <MicroDetail root={root} unit={MM} version={needInterior} />
+      <StaticMerge root={root} carriers={carriersOf} identity={partIdentity} version={`${needInterior}-${workshopOpen}`} enabled={!noOptim} />
+      <ScreenCull root={root} enabled={!noOptim} budget={coarsePointer ? MOBILE_CALL_BUDGET : Infinity} passes={POST_PASS_CALLS} capPx={56} keep={keepDrawn} hidden={hiddenNow} />
       <SectionHandle
         active={mode === "corte"}
         x={cutX}

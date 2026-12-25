@@ -84,7 +84,7 @@ export const Lid = forwardRef<Group>(function Lid(_, ref) {
   });
 
   return (
-    <group ref={ref} name="display.lid" position={[0, mm(LAPTOP.hinge.y), mm(LAPTOP.hinge.z)]}>
+    <group ref={ref} name="display.lid" position={[0, mm(LAPTOP.hinge.y), mm(LAPTOP.hinge.z)]} userData={{ dynamic: true }}>
       <mesh name="display.cover" geometry={parts.cover} material={m.aluminium} castShadow receiveShadow />
       <mesh name="display.glass" geometry={parts.glass} material={parts.glassMat} receiveShadow />
       <group name="display.camera" position={[0, mm(parts.camY), mm(parts.camZ)]}>

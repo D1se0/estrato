@@ -23,10 +23,22 @@ const wait = (ms = 3500) => page.waitForTimeout(ms);
 // Pantalla de la tapa, en la vista inicial (1200×800).
 await page.mouse.move(560, 300); await wait(); expect("pasar sobre la pantalla la nombra", await st(), { hovered: "display", selected: null });
 await page.mouse.click(560, 300); await wait(); expect("clic: conjunto de pantalla", await st(), { selected: "display" });
-await page.mouse.click(560, 300); await wait(); expect("segundo clic baja un nivel", await st(), { selected: "display.glass" });
+// Con el panel abierto la pieza se encuadra en el hueco libre: se pulsa donde esté ahora el cristal.
+// Se espera a que el encuadre se asiente: el punto no se mueve medio píxel en 400 ms.
+const glassAt = async () => {
+  let prev = null;
+  for (let i = 0; i < 40; i++) {
+    const g = await page.evaluate(() => window.__lab.screenOf("display.glass"));
+    if (prev && Math.hypot(g.x - prev.x, g.y - prev.y) < 0.5) return g;
+    prev = g;
+    await page.waitForTimeout(400);
+  }
+  return prev;
+};
+{ const g = await glassAt(); await page.mouse.click(g.x, g.y); } await wait(); expect("segundo clic baja un nivel", await st(), { selected: "display.glass" });
 await page.keyboard.press("Escape"); await wait(); expect("Esc sube un nivel", await st(), { selected: "display" });
 await page.keyboard.press("Escape"); await wait(); expect("Esc deselecciona", await st(), { selected: null });
-await page.mouse.dblclick(560, 300); await wait(); expect("doble clic aísla", await st(), { selected: "display", isolated: true });
+{ const g = await glassAt(); await page.mouse.dblclick(g.x, g.y); } await wait(); expect("doble clic aísla", await st(), { selected: "display", isolated: true });
 await page.keyboard.press("Escape"); await wait(); expect("Esc quita el aislamiento", await st(), { selected: "display", isolated: false });
 await page.keyboard.press("Escape"); await wait();
 await page.keyboard.press("2"); await wait(1500); expect("tecla 2: rayos X", await st(), { mode: "rayosx" });
@@ -87,7 +99,13 @@ expect("el cajón muestra solo la RAM", { tree }, { tree: 1 });
 await page.getByRole("button", { name: "Quitar filtros" }).click(); await wait(1200); expect("quitar filtros", await st(), { filter: "" });
 await page.locator(".tree__item").first().focus(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); await wait();
 { const s2 = await st(); expect("árbol: flechas e Intro eligen pieza", { ok: s2.selected !== null }, { ok: true }); }
-await page.getByRole("button", { name: "Cerrar piezas y filtros" }).click(); await wait(800);
+// Por debajo de 1280 px el panel de la pieza retira el carril y su cajón (no caben los tres).
+{
+  const w = page.viewportSize().width;
+  const drawer = await page.getByRole("button", { name: "Cerrar piezas y filtros" }).count();
+  expect("con panel abierto, el cajón solo queda si cabe", { drawer: drawer > 0 }, { drawer: w >= 1280 });
+  if (drawer) { await page.getByRole("button", { name: "Cerrar piezas y filtros" }).click(); await wait(800); }
+}
 await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await wait(1500);
 // Retos.
 await page.getByRole("button", { name: /^Aprender/ }).click(); await wait(800);

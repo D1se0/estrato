@@ -34,6 +34,10 @@ type Lab = {
   /** Valor de despiece dibujado ahora mismo. */
   explode: () => number;
   select: (id: string | null) => boolean;
+  /** Centro en pantalla (px CSS) de una pieza, para pulsarla en las pruebas sin depender del encuadre. */
+  screenOf: (id: string) => { x: number; y: number } | null;
+  /** Vista parcial de la pieza elegida (p. ej. "left" o "right" en los puertos). */
+  partView: (id: string | null) => void;
   isolate: (on: boolean) => void;
   setMode: (m: ViewMode) => boolean;
   setCut: (v: number) => void;
@@ -68,6 +72,11 @@ type Lab = {
   challenge: (kind: "find" | "order" | null, n?: number) => void;
 };
 
+/**
+ * Lo que mide la escena la registra quien la conoce (Explorer): así este módulo, que entra en el
+ * paquete inicial, no arrastra three ni el catálogo de objetos.
+ */
+export const labProbe: { screenOf?: (id: string) => { x: number; y: number } | null } = {};
 let camera: CameraControlsImpl | null = null;
 let renderer: WebGLRenderer | null = null;
 let invalidate: (() => void) | null = null;
@@ -140,6 +149,13 @@ export function installLab() {
       invalidate?.();
       return true;
     },
+    screenOf(id) {
+      return labProbe.screenOf?.(id) ?? null;
+    },
+    partView(id) {
+      useExplore.getState().setPartView(id);
+      invalidate?.();
+    },
     isolate(on) {
       useExplore.getState().setIsolated(on);
       invalidate?.();
@@ -189,7 +205,7 @@ export function installLab() {
       invalidate?.();
     },
     meshes(all = false) {
-      const out: { name: string; triangles: number; instances: number }[] = [];
+      const out: { name: string; triangles: number; instances: number; own?: string; parent?: string; material?: string }[] = [];
       scene?.traverse((o) => {
         const m = o as import("three").Mesh;
         if (!m.isMesh || !m.geometry) return;
@@ -206,7 +222,8 @@ export function installLab() {
         const g = m.geometry;
         const tris = (g.index ? g.index.count : g.getAttribute("position").count) / 3;
         const inst = (m as unknown as import("three").InstancedMesh).isInstancedMesh ? (m as unknown as import("three").InstancedMesh).count : 1;
-        out.push({ name: m.name || m.parent?.name || "(sin nombre)", triangles: tris * inst, instances: inst });
+        const mat = Array.isArray(m.material) ? m.material.map((x) => x.name || x.uuid.slice(0, 6)).join("+") : m.material.name || m.material.uuid.slice(0, 6);
+      out.push({ name: m.name || m.parent?.name || "(sin nombre)", triangles: tris * inst, instances: inst, ...(all ? { own: m.name, parent: m.parent?.name ?? "", material: mat } : {}) });
       });
       out.sort((a, b) => b.triangles - a.triangles);
       return all ? out : out.slice(0, 15);

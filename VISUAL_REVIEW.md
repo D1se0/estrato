@@ -138,7 +138,30 @@ Las siete preguntas, sobre la matriz completa:
 ### Lo que queda débil
 
 - **Constelación.** Efecto vistoso, pero informa poco.
-- **Puertos.** El primer plano los muestra pequeños.
 - **Taller, paso 6.** Encuadre algo justo a la izquierda.
-- **Móvil.** Con el interior a la vista son 143–174 llamadas, frente a 120 (ver `DECISIONS.md`).
 - **Matriz «completa».** Unas 290 capturas; no se ha corrido en este equipo, que tardaría unas 4 horas por ronda.
+
+## Ronda 4 · `docs/captures/f7/r4` (puertos y llamadas en móvil)
+
+### Puertos por canto
+
+`ports-1440-left/right.png` y `ports-390-left/right.png`. El panel de «Puertos» tiene ahora dos botones, «Canto izquierdo» y «Canto derecho». Cada uno encuadra solo los conectores de su lado. Antes salían diminutos porque el encuadre abarcaba los dos cantos (311 mm). Las cotas y el dato «Medidas» miden el lado visible.
+
+### Llamadas en móvil (390 × 844, teléfono emulado)
+
+| Estado | Antes | Ahora | Triángulos |
+|---|---|---|---|
+| Abierto | 63 | 55 | 197 k |
+| Despiece | 174 | 107 | 313 k |
+| Rayos X | 143 | 112 | 287 k |
+| Primer plano RAM (despiece) | — | 116 | 317 k |
+| Taller, paso 6 | — | 118 | 153 k |
+| Taller, paso 3 | — | 55 | 173 k |
+
+Hoja: `movil-hoja.png`. Revisado a ojo: no se pierde ninguna pieza reconocible; lo retirado son conectores, tornillos y pestañas de pocos píxeles. En el taller se ven los tornillos del paso y la pieza que sale.
+
+### Lo que queda débil
+
+- **Cotas del canto derecho.** Las etiquetas de fondo (9,9 mm) y alto (4,9 mm) quedan muy juntas: la caja es casi un cubo visto de lado.
+- **El presupuesto del posprocesado es fijo (26 llamadas).** Si cambian los efectos habrá que volver a medirlo.
+

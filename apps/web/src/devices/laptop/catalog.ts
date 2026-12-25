@@ -21,6 +21,8 @@ export function difficultyOf(part: { reach: number }): Difficulty {
  *
  * Los textos, en ambos idiomas, están en packages/content (clave `contentKey`).
  */
+export type PartView = { id: "left" | "right"; objects: string[]; camera: { azimuth: number; polar: number } };
+
 export type Part = {
   id: string;
   parentId?: string;
@@ -35,6 +37,11 @@ export type Part = {
   replaceable: Replaceable;
   /** Vista preferida, en grados. La distancia se ajusta al tamaño medido. */
   camera: { azimuth: number; polar: number };
+  /**
+   * Vistas parciales para piezas repartidas por el equipo: cada una encuadra solo sus objetos.
+   * La primera es la que se abre al elegir la pieza.
+   */
+  views?: PartView[];
   /** Es interior: solo se ve con el equipo abierto, en rayos X o en corte. */
   interior?: boolean;
   contentKey: string;
@@ -77,7 +84,12 @@ export const PARTS: Part[] = [
   p({ id: "gpu", parentId: "board", system: "placa", objects: ["board.gpu"], partNo: "E-403", reach: 11, connectsTo: [{ partId: "cooling", kind: "calor" }, { partId: "board", kind: "datos" }], replaceable: "no", interior: true, camera: BELOW }),
   p({ id: "gpu.die", parentId: "gpu", system: "placa", objects: ["board.gpu.die"], partNo: "E-404", reach: 11, connectsTo: [{ partId: "cooling", kind: "calor" }], replaceable: "no", interior: true, camera: BELOW }),
   p({ id: "rtc", parentId: "board", system: "energia", objects: ["board.rtc"], partNo: "E-405", reach: 5, connectsTo: [{ partId: "board", kind: "energia" }], replaceable: "con-cuidado", interior: true, camera: BELOW }),
-  p({ id: "ports", parentId: "laptop", system: "conectividad", objects: ["io.ports"], partNo: "E-410", reach: 11, connectsTo: [{ partId: "board", kind: "datos" }], replaceable: "no", camera: { azimuth: -70, polar: 74 } }),
+  p({ id: "ports", parentId: "laptop", system: "conectividad", objects: ["io.ports"], partNo: "E-410", reach: 11, connectsTo: [{ partId: "board", kind: "datos" }], replaceable: "no", camera: { azimuth: -70, polar: 74 },
+    // Los puertos están en los dos cantos: encuadrar los dos a la vez los deja diminutos.
+    views: [
+      { id: "left", objects: ["io.hdmi", "io.usbc.left.1", "io.usbc.left.2"], camera: { azimuth: -72, polar: 76 } },
+      { id: "right", objects: ["io.usba", "io.usbc.right", "io.audio"], camera: { azimuth: 72, polar: 76 } },
+    ] }),
 
   // Módulos
   p({ id: "ram", parentId: "laptop", system: "memoria", objects: ["memory.ram.1", "memory.ram.2"], partNo: "E-500", reach: 6, upgradeable: true, connectsTo: [{ partId: "board", kind: "datos" }], replaceable: "si", interior: true, camera: BELOW }),

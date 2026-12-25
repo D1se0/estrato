@@ -21,10 +21,11 @@ export function deepestPartOf(o: Object3D | null): Part | null {
 }
 
 /** Objetos de escena de una pieza (todas las coincidencias de nombre: hay nombres repetidos, p. ej. capuchones). */
-export function objectsOf(root: Object3D, partId: string): Object3D[] {
+export function objectsOf(root: Object3D, partId: string, viewId?: string | null): Object3D[] {
   const part = PART_BY_ID.get(partId);
   if (!part) return [];
-  const names = new Set(part.objects);
+  const view = viewId ? part.views?.find((v) => v.id === viewId) : undefined;
+  const names = new Set(view ? view.objects : part.objects);
   const out: Object3D[] = [];
   root.traverse((o) => {
     if (o.name && names.has(o.name)) out.push(o);
@@ -36,7 +37,8 @@ export function meshesOf(root: Object3D, partId: string): Mesh[] {
   const out: Mesh[] = [];
   for (const o of objectsOf(root, partId))
     o.traverse((c) => {
-      if ((c as Mesh).isMesh) out.push(c as Mesh);
+      // Las fusiones estáticas duplican a sus originales: la pieza son las originales.
+      if ((c as Mesh).isMesh && !c.userData.mergedFrom) out.push(c as Mesh);
     });
   return out;
 }

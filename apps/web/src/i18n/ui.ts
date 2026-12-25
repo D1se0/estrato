@@ -94,6 +94,8 @@ const es = {
     sources: "Fuentes",
     isolate: "Aislar",
     showAll: "Mostrar el resto",
+    views: "Lado del equipo",
+    view: { left: "Canto izquierdo", right: "Canto derecho" },
     up: "Subir un nivel",
   },
   workshop: {
@@ -309,6 +311,8 @@ const en: UIStrings = {
     sources: "Sources",
     isolate: "Isolate",
     showAll: "Show the rest",
+    views: "Side of the device",
+    view: { left: "Left edge", right: "Right edge" },
     up: "Up one level",
   },
   workshop: {

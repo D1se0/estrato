@@ -72,7 +72,8 @@ function Dimensions({ root }: { root: React.RefObject<Object3D | null> }) {
     const r = root.current;
     // Mide siempre que hay selección (el panel muestra las medidas); dibuja las cotas solo si se ven.
     if (!r || !selected) return;
-    boxOf(objectsOf(r, selected), box);
+    // Con una vista parcial (un canto de los puertos) se mide lo que se ve, no la pieza entera.
+    boxOf(objectsOf(r, selected, useExplore.getState().partView), box);
     if (box.isEmpty()) return;
     const { min, max } = box;
     const sx = max.x - min.x, sy = max.y - min.y, sz = max.z - min.z;

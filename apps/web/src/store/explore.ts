@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Difficulty } from "../devices/laptop/catalog";
+import { type Difficulty, PART_BY_ID } from "../devices/laptop/catalog";
 import type { System } from "../devices/laptop/registry";
 
 /** Filtros del catálogo de piezas (sección 7.7). Vacío = sin filtro. */
@@ -58,6 +58,9 @@ type ExploreState = {
   setExploded: (v: boolean) => void;
   setMode: (m: ViewMode) => void;
   select: (id: string | null) => void;
+  /** Vista parcial de la pieza elegida (los puertos, lado a lado), o null para la pieza entera. */
+  partView: string | null;
+  setPartView: (v: string | null) => void;
   hover: (id: string | null) => void;
   setIsolated: (v: boolean) => void;
   setCut: (v: number) => void;
@@ -80,6 +83,8 @@ export const useExplore = create<ExploreState>((set) => ({
   cut: 0.62,
   size: null,
   workshop: false,
+  partView: null,
+  setPartView: (partView) => set({ partView }),
   step: 0,
   stepInstant: false,
   direction: 1,
@@ -107,7 +112,7 @@ export const useExplore = create<ExploreState>((set) => ({
   setExploded: (exploded) => set({ exploded }),
   setMode: (mode) => set((s) => ({ mode, ...(mode !== "rayosx" && (s.flows.length || s.keyStage !== null) ? NO_FLOWS : {}) })),
   // La pieza bajo el puntero depende de la selección (se baja un nivel): se recalcula al mover.
-  select: (selected) => set((s) => ({ selected, hovered: null, size: s.selected === selected ? s.size : null, isolated: selected ? s.isolated && s.selected === selected : false })),
+  select: (selected) => set((s) => ({ selected, partView: s.selected === selected ? s.partView : (selected && PART_BY_ID.get(selected)?.views?.[0]?.id) || null, hovered: null, size: s.selected === selected ? s.size : null, isolated: selected ? s.isolated && s.selected === selected : false })),
   hover: (hovered) => set({ hovered }),
   setIsolated: (isolated) => set({ isolated }),
   setCut: (cut) => set({ cut: clamp01(cut) }),

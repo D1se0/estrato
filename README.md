@@ -28,6 +28,7 @@ Explora, desmonta y entiende un portátil por dentro. Estado actual: **fase 7 (p
 | `pieza`, `modo`, `despiece`, `camara`, `lang`, `nivel` | estado compartido (los escribe el botón de enlace) |
 | `intro=0` / `intro=1` / `intro=pausa` | sin entrada / entrada forzada / preparada sin arrancar (capturas) |
 | `calidad=0…4` | fija la calidad: 0 completa, 1 DPR 1, 2 sin oclusión, 3 sin partículas, 4 sin sombras |
+| `optim=0` | desactiva la fusión estática de mallas y la retirada por tamaño en pantalla (para comparar) |
 | `lab` | expone `window.__lab` (pruebas): sin entrada y calidad fija en 0 |
 
 ## Arranque
