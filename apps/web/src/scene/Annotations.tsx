@@ -1,7 +1,7 @@
 import { Html } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Box3, BufferGeometry, Float32BufferAttribute, type Group, type LineSegments, type Object3D } from "three";
+import { Box3, BufferGeometry, Float32BufferAttribute, type Group, type LineSegments, type Object3D, Vector3 } from "three";
 import { PART_BY_ID } from "../devices/laptop/catalog";
 import { MM } from "../engine/units";
 import { useContent, useLocale } from "../i18n/locale";
@@ -56,6 +56,9 @@ function Dimensions({ root }: { root: React.RefObject<Object3D | null> }) {
   const d = useRef<Group>(null);
   const h = useRef<Group>(null);
   const box = useMemo(() => new Box3(), []);
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const [pa, pb, pc] = useMemo(() => [new Vector3(), new Vector3(), new Vector3()], []);
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(new Float32Array(3 * 2 * 15), 3));
@@ -105,6 +108,10 @@ function Dimensions({ root }: { root: React.RefObject<Object3D | null> }) {
       if (!cur || cur.some((v, i) => v !== mm[i])) useExplore.setState({ size: mm });
     }
     if (!show || !lines.current) return;
+    const toPx = (v: Vector3) => {
+      v.project(camera);
+      return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
+    };
     const attr = geometry.getAttribute("position") as Float32BufferAttribute;
     (attr.array as Float32Array).set(seg);
     attr.needsUpdate = true;
@@ -116,6 +123,40 @@ function Dimensions({ root }: { root: React.RefObject<Object3D | null> }) {
       const el = spans.current[i];
       if (el && el.textContent !== v) el.textContent = v;
     });
+    // Legibilidad: una cota vista casi de punta (su línea en pantalla mide menos de un tercio de
+    // lo que mediría de frente) no se rotula, y si dos etiquetas se pisan queda la de la línea más
+    // larga. Una cota corta de verdad (el grosor de un cristal) sí se rotula. El valor sigue en el
+    // panel («Medidas»).
+    const fov = "fov" in camera ? (camera as unknown as { fov: number }).fov : 24;
+    const pxPerUnit = (p: Vector3) => size.height / (2 * Math.max(1e-6, camera.position.distanceTo(p)) * Math.tan((fov * Math.PI) / 360));
+    const lens = [sx, sz, sy];
+    const ends: [number, number, number, number, number, number][] = [
+      [min.x, yb, zf, max.x, yb, zf],
+      [xr, yb, min.z, xr, yb, max.z],
+      [xr, min.y, zf, xr, max.y, zf],
+    ];
+    const mids = [w.current, d.current, h.current];
+    const tags = ends.map(([ax, ay, az, bx, by, bz], i) => {
+      const el = spans.current[i];
+      const a = toPx(pa.set(ax, ay, az));
+      const b = toPx(pb.set(bx, by, bz));
+      const facing = lens[i]! * pxPerUnit(pc.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2));
+      const c = mids[i] ? toPx(pc.copy(mids[i]!.position)) : { x: 0, y: 0 };
+      const len = Math.hypot(a.x - b.x, a.y - b.y);
+      const tw = el?.offsetWidth ?? 0;
+      const th = el?.offsetHeight ?? 0;
+      return { el, len, c, tw, th, show: len >= facing / 3 };
+    });
+    const order = [0, 1, 2].sort((i, j) => tags[j]!.len - tags[i]!.len);
+    for (let k = 0; k < order.length; k++) {
+      const t = tags[order[k]!]!;
+      if (!t.show) continue;
+      for (let q = 0; q < k; q++) {
+        const o = tags[order[q]!]!;
+        if (o.show && Math.abs(o.c.x - t.c.x) < (o.tw + t.tw) / 2 + 4 && Math.abs(o.c.y - t.c.y) < (o.th + t.th) / 2 + 2) t.show = false;
+      }
+    }
+    for (const t of tags) if (t.el) t.el.style.visibility = t.show ? "" : "hidden";
   });
 
   const color = ambient === "clara" ? "#3D4043" : "#D3D5D6";

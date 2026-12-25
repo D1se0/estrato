@@ -147,6 +147,8 @@ Las siete preguntas, sobre la matriz completa:
 
 `ports-1440-left/right.png` y `ports-390-left/right.png`. El panel de «Puertos» tiene ahora dos botones, «Canto izquierdo» y «Canto derecho». Cada uno encuadra solo los conectores de su lado. Antes salían diminutos porque el encuadre abarcaba los dos cantos (311 mm). Las cotas y el dato «Medidas» miden el lado visible.
 
+Cotas: en el canto derecho la de 9,9 mm se veía de punta y su etiqueta pisaba la de 4,9 mm. Ahora no se rotula una cota escorzada, y si dos etiquetas se tocan queda la de la línea más larga. Las cotas cortas de verdad se siguen rotulando, como los 0,6 mm del cristal (`cotas-1440-cristal.png`).
+
 ### Llamadas en móvil (390 × 844, teléfono emulado)
 
 | Estado | Antes | Ahora | Triángulos |
@@ -162,6 +164,5 @@ Hoja: `movil-hoja.png`. Revisado a ojo: no se pierde ninguna pieza reconocible; 
 
 ### Lo que queda débil
 
-- **Cotas del canto derecho.** Las etiquetas de fondo (9,9 mm) y alto (4,9 mm) quedan muy juntas: la caja es casi un cubo visto de lado.
 - **El presupuesto del posprocesado es fijo (26 llamadas).** Si cambian los efectos habrá que volver a medirlo.
 
