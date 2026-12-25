@@ -300,3 +300,101 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
 - **Laboratorio.** `__lab` gana `setLocale`, `setLevel`, `setFilter` y `challenge`, y `state()` devuelve también idioma, nivel, filtro y reto.
 - **Capturas.** Aceptan `lang`, `level`, `filter`, `diff`, `upgr`, `find` y `order`, y acciones de interfaz reales: `btn`, `type`, `press` y `scroll`.
 - **Servidor.** Guarda `index.html` en memoria al arrancar: tras cada compilación hay que reiniciarlo, o la página pide un JS que ya no existe y queda en blanco. Me costó dos rondas de capturas fallidas.
+
+## Fase 7 · Pulido
+
+### Análisis estático
+- **oxlint, no ESLint.** typescript-eslint exige TypeScript < 6.1 y el proyecto usa TypeScript 7 (el compilador nativo). oxlint analiza TS por sí mismo e incluye reglas de React, hooks, jsx-a11y, import y Vitest. `npm run lint` no admite avisos (`--deny-warnings`), y `npm run check` une tipos, lint y unitarias.
+- **Reglas apagadas, con motivo** (`.oxlintrc.json`):
+  - **React Compiler** (`immutability`, `set-state-in-effect`…): el proyecto no lo usa, y en R3F mutar objetos de three dentro de `useFrame` es lo correcto.
+  - **`vitest/valid-expect`**: Vitest sí admite `expect(valor, mensaje)`.
+  - **`jsx-a11y/control-has-associated-label`**: da falsos positivos con texto que llega por expresiones. Lo comprueba axe en ejecución.
+  - **Estilo** (`prefer-tag-over-role`, `no-shadow`, `no-array-sort`…).
+- **Excepciones de línea.** Las pocas que hay llevan su razón al lado: listbox del buscador, fondo del diálogo, árbol por delegación, radiogroup con tabindex itinerante.
+- **Hallazgos reales corregidos:**
+  - imports sin usar;
+  - una operación `* 0` en el trazado de la placa, que colocaba tres veces la misma bobina; ahora es explícito: «si no cabe, junto a los MOSFET»;
+  - `partCount: 0` en el catálogo, que la API servía como dato. Ahora es 33, con una prueba.
+
+### Entrada (§7.1)
+- **Secuencia.** Reutiliza lo que ya existe: la constelación dibuja el portátil con la tapa cerrada; a los 1,4 s el modo vuelve a sólido y la nube se condensa; a los 2,0 s se abre la tapa con su animación de siempre, y a los 2,7 s se enciende la pantalla (brillo emisivo de 0 a 1 en 0,7 s). La interfaz aparece a los 3,6 s, con un fundido de 280 ms.
+- **Cuándo no hay entrada.** Se ve una vez por sesión (`sessionStorage`). No la hay con movimiento reducido, con un enlace compartido que trae estado (la persona viene a ver algo concreto), con `?lab` ni con `?intro=0`.
+- **Salto.** Cualquier tecla, clic o el botón «Saltar la entrada».
+- **Progreso real por tramos.** Cada tramo se completa cuando termina su tarea: bloque 3D descargado (60 %), textos (10 %) y escena montada (30 %). Los pesos son aproximados a lo que tarda cada uno; no se inventan porcentajes intermedios.
+- **Durante la entrada** los atajos no actúan y la URL no se sincroniza: si no, quedaría `modo=constelacion` en el enlace.
+- **Capturas deterministas.** El reloj es real (3,6 s), y un equipo sin GPU dibuja menos de 1 fps. `?intro=pausa` prepara la entrada sin arrancarla, y `__lab.introStage(n)` fija cada momento (`tests/visual/intro.mjs`).
+- **La nube solo dibuja el dispositivo.** El cable del cargador del taller aparecía en ella. Ahora lo que no es el dispositivo se marca con `userData.noCloud` y el motor lo salta, sin conocer nombres.
+
+### Rendimiento (§12)
+- **Calidad adaptativa** (`store/quality.ts`). Escalones en el orden del brief: DPR 1, sin oclusión ambiental, sin partículas, sin sombras.
+  - **Medida.** Solo cuenta fotogramas seguidos: con `frameloop="demand"` el reposo no es lentitud, y un hueco de más de 250 ms corta la medida. Por eso no uso `PerformanceMonitor` de drei, que lo confundiría.
+  - **Cuándo baja.** Por debajo del 75 % del objetivo (60 fps escritorio, 30 fps táctil) durante 40 fotogramas, con 3 s entre escalones. Solo baja, así que no oscila.
+  - **Fijarla.** `?calidad=n` la fija, y con `?lab` queda en 0 para que las capturas sean comparables.
+- **DPR.** Máximo 2 en escritorio y 1,5 con puntero táctil.
+- **Pestaña oculta.** `frameloop="never"`; al volver, `demand` y un fotograma.
+- **Microdetalle solo de cerca** (tercer nivel de detalle; el segundo, no dibujar el interior con el equipo cerrado, ya existía).
+  - **Qué es.** Las mallas marcadas `userData.micro`, hoy los componentes SMD de la placa.
+  - **Cómo se oculta.** Van a una capa de cámara propia, que solo se enciende cuando 1 mm ocupa al menos 2,2 px en pantalla.
+  - **Ahorro medido.** Los SMD son una sola malla de 39 480 triángulos. En el despiece visto en móvil no se dibujan (0 de 148 mallas visibles); en los primeros planos de la placa, sí.
+  - **Por qué una capa y no `visible`.** No pisa los `visible` del despiece y del taller. Además, fuera de esa capa el microdetalle no se selecciona (el clic cae en la placa) ni lleva contorno.
+- **Contexto WebGL perdido.**
+  - Se avisa («Recuperando la vista 3D»).
+  - Cuando el navegador lo devuelve, la escena se monta en un lienzo nuevo, o a los 5 s si no lo devuelve.
+  - Pieza, modo y despiece viven en los almacenes y se conservan.
+  - **Hallado en la prueba E2E (1).** Al desmontar el lienzo viejo, R3F fuerza a propósito la pérdida de su contexto. Ese aviso llegaba como una pérdida nueva, y la escena se quedaba en «recuperando» para siempre. Ahora cada lienzo lleva un número de generación y se ignoran los avisos de lienzos retirados.
+  - **Hallado en la prueba E2E (2).** Las anotaciones (`<Html>` de drei) desmontaban su raíz de React a mitad del render de React DOM, y eso daba `removeChild` en producción. Ahora, con el contexto perdido, el lienzo vacía su contenido dentro del reconciliador de R3F, de modo que al retirarlo ya no quedan raíces vivas.
+
+- **Presupuestos medidos** (matriz final, `docs/captures/f7/r3/INDEX.md`; capturas a DPR 1; por debajo de 900 px, teléfono emulado; las llamadas incluyen el mapa de sombras y las pasadas del compositor).
+
+  | Estado | Llamadas | Triángulos |
+  |---|---|---|
+  | Escritorio · abierto / cerrado | 78 | 237 k |
+  | Escritorio · despiece 100 | 195 | 369 k |
+  | Escritorio · taller paso 6 | 187 | 302 k |
+  | Escritorio · primer plano RAM | 189 | 416 k |
+  | Escritorio · máximo de las 106 capturas | 199 | 417 k |
+  | Móvil · abierto | 63 | 196 k |
+  | Móvil · despiece 100 | 174 | 323 k |
+  | Móvil · rayos X | 161 | 294 k |
+  | Móvil · taller paso 6 | 173 | 220 k |
+  | Móvil · primer plano RAM | 143 | 317 k |
+
+- **Escritorio.** Dentro de presupuesto (≤250 llamadas, ≤1,2 M triángulos) en todos los estados medidos.
+  - **Móvil.** Triángulos, dentro (≤350 k) desde que en móvil solo la carcasa proyecta sombra. En el despiece, antes 368 k y ahora 323 k: un ahorro de 21 llamadas y 45 k triángulos. La sombra del interior caía dentro de la de la carcasa.
+  - **Desviación: llamadas en móvil.** Con el interior a la vista son 143–174, frente a las 120 del presupuesto; con el equipo montado, 63. Hay 148 mallas visibles en el despiece, una por pieza y material. Por ejemplo: teclado 16, RAM 12, USB‑C 9, ventiladores 8 y batería 7. Bajar de 120 exige fusionar geometrías del mismo material dentro de cada pieza que se mueve junta. Eso choca con el despiece por subpiezas del taller (los dos módulos de RAM o los tornillos se mueven por separado), y no lo hago a ciegas en el pulido. Mitigación: la calidad adaptativa quita la oclusión, las partículas y las sombras si el teléfono no llega a 30 fps; sin sombras se queda en 162. Queda anotado como trabajo pendiente.
+
+### Sonido (§10)
+- Apagado por defecto. El botón de la cabecera lo enciende y la preferencia se guarda en este navegador (`localStorage`, sin cookies). Sin esa preferencia no se crea ningún `AudioContext`.
+- **El motor no sabe qué suena.** Cada movimiento del taller puede llevar un `cue`; el motor avisa al cruzar su final, en cualquier sentido. No suena si se salta más de un paso de golpe, y como mucho tres por fotograma.
+- **Sintetizado con Web Audio, sin archivos:**
+  - tornillo: tic metálico agudo;
+  - clip: dos chasquidos de plástico;
+  - conector: clic sordo.
+
+  Los ocho tornillos seguidos se espacian 40 ms para no sumarse en un golpe.
+
+### Pruebas
+- **E2E** (`tests/e2e/e2e.mjs`) completa a `tests/visual/interact.mjs`:
+  - entrada y salto;
+  - clics rápidos en mitad de una animación y reversión desde el punto actual;
+  - ambiente;
+  - taller completo en los dos sentidos;
+  - axe (WCAG 2.2 AA, sin incidencias graves ni críticas) en ocho estados, incluido el móvil;
+  - objetivos de 24 px y barra en una fila a 360×800 con pantalla táctil;
+  - recorrido completo solo con teclado, con foco visible;
+  - pérdida y recuperación del contexto WebGL;
+  - cero errores de consola.
+- **Resultado.** 30 de 30 comprobaciones en Chromium y en Firefox; `interact.mjs`, 42 de 42.
+- **Teléfono emulado en las capturas.** `shoot.mjs` emula pantalla táctil por debajo de 900 px (`PHONE=0` lo desactiva). Sin eso, la barra partida a 360 px no se habría visto.
+- **Una sola página viva cada vez.** Dos contextos WebGL por software agotan los 4 GB de este equipo.
+- **Navegadores.** `BROWSER=chromium|firefox|webkit`.
+  - Chromium es el del sistema.
+  - Firefox y WebKit son los de Playwright (`npx playwright-core install firefox webkit`).
+  - WebKit necesita librerías del sistema (libicu74, libjpeg-turbo8) que solo se instalan con permisos de administrador; en este equipo no se ha podido ejecutar.
+- **Animaciones estiradas sin GPU.** El motor limita `dt` a 50 ms por fotograma, de modo que nunca salta. A menos de 1 fps, un despiece que con GPU dura 1,5 s tarda minutos. Por eso las pruebas piden convergencia y monotonía, no plazos.
+- **axe y la CSP.** axe se inyecta con `bypassCSP` en las páginas que audita: la CSP del servidor (`script-src 'self'`) lo bloquea, con razón. La cabecera en sí la prueba `server.test.ts`.
+
+### Accesibilidad
+- **Atajo `/`.** El buscador se enfoca en el mismo evento de teclado, no en el fotograma siguiente: en un equipo lento, lo que se teclea justo después de `/` se perdía. En modo compacto, donde el campo aún no existe, se enfoca al montarse.
+- **Foco del buscador.** Solo oscurecía un borde de 1 px. Ahora lleva el mismo anillo de foco que el resto de controles.
+- **Enlaces de texto.** Migas, «Ver el paso n» y fuentes llevan relleno vertical para que su área de toque llegue a 24 px (WCAG 2.5.8) sin mover el texto.

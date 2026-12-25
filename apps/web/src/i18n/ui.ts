@@ -12,6 +12,10 @@ const es = {
     title: "Estrato, atlas 3D de hardware: un portátil por dentro",
     subtitle: "Atlas de hardware · 01 Portátil",
     loading: "Preparando el estudio",
+    loadingSteps: ["Descargando el modelo 3D", "Cargando los textos", "Montando la escena"],
+    loadingProgress: (pct: number) => `Carga: ${pct} %`,
+    skipIntro: "Saltar la entrada",
+    glLost: "Recuperando la vista 3D",
     noWebGLTitle: "Este navegador no puede mostrar el modelo 3D",
     noWebGLBody:
       "Estrato necesita WebGL 2. Prueba con una versión reciente de Chrome, Firefox, Safari o Edge, o activa la aceleración por hardware. Debajo tienes todo el contenido en texto.",
@@ -33,6 +37,8 @@ const es = {
     shareFailed: "No se ha podido copiar. Copia la dirección de la barra del navegador.",
     help: "Ayuda y atajos",
     more: "Más opciones",
+    sound: "Sonido",
+    soundHint: "Sonidos del taller: tornillos, clips y conectores",
   },
   modes: { solido: "Sólido", rayosx: "Rayos X", constelacion: "Constelación", corte: "Corte" } satisfies Record<ViewMode, string>,
   bar: {
@@ -221,6 +227,10 @@ const en: UIStrings = {
     title: "Estrato, a 3D hardware atlas: a laptop from the inside",
     subtitle: "Hardware atlas · 01 Laptop",
     loading: "Setting up the studio",
+    loadingSteps: ["Downloading the 3D model", "Loading the texts", "Building the scene"],
+    loadingProgress: (pct: number) => `Loading: ${pct}%`,
+    skipIntro: "Skip the intro",
+    glLost: "Restoring the 3D view",
     noWebGLTitle: "This browser cannot show the 3D model",
     noWebGLBody:
       "Estrato needs WebGL 2. Try a recent version of Chrome, Firefox, Safari or Edge, or turn on hardware acceleration. All the content is below as text.",
@@ -242,6 +252,8 @@ const en: UIStrings = {
     shareFailed: "Could not copy. Copy the address from the browser bar.",
     help: "Help and shortcuts",
     more: "More options",
+    sound: "Sound",
+    soundHint: "Workshop sounds: screws, clips and connectors",
   },
   modes: { solido: "Solid", rayosx: "X-ray", constelacion: "Constellation", corte: "Section" },
   bar: {

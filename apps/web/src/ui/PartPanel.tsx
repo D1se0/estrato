@@ -23,6 +23,8 @@ export function LevelSwitch({ id }: { id: string }) {
     document.getElementById(`${id}-${next}`)?.focus();
   };
   return (
+    // El foco lo llevan los radios (tabindex itinerante), no el grupo.
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
     <div role="radiogroup" aria-label={t.part.level} className="levels" onKeyDown={onKey}>
       {LEVELS.map((l) => (
         <button

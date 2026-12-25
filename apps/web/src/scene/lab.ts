@@ -6,6 +6,8 @@ import { useExplore, VIEW_MODES, type ViewMode } from "../store/explore";
 import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
 import { PART_BY_ID } from "../devices/laptop/catalog";
 import { loadContent, useLocale } from "../i18n/locale";
+import { introStage, useBoot } from "../app/intro";
+import { useQuality } from "../store/quality";
 import { useLearn } from "../store/learn";
 import type { Locale, ReadingLevel } from "@estrato/content";
 
@@ -40,11 +42,15 @@ type Lab = {
   setCamera: (pose: CameraPose) => void;
   setAmbient: (a: Ambient) => void;
   setLid: (deg: number) => void;
+  /** Momento de la entrada (con ?intro=pausa): 0 nube, 1 sólido, 2 tapa abierta, 3 pantalla encendida. */
+  introStage: (n: 0 | 1 | 2 | 3) => void;
   /** Ángulo actual de la tapa (grados), leído de la escena. */
   lid: () => number;
   freeze: () => void;
   redraw: () => void;
-  meshes: () => { name: string; triangles: number; instances: number }[];
+  /** Programas de sombreado aún compilándose. */
+  pendingPrograms: () => number;
+  meshes: (all?: boolean) => { name: string; triangles: number; instances: number }[];
   /** Oculta los objetos cuyo nombre empieza por alguno de los prefijos (para inspeccionar el interior). */
   hide: (prefixes: string[]) => number;
   show: () => void;
@@ -172,21 +178,38 @@ export function installLab() {
     redraw() {
       invalidate?.();
     },
+    pendingPrograms() {
+      // three compila en paralelo (KHR_parallel_shader_compile) y no dibuja una malla hasta que su
+      // programa está listo: una captura tomada antes saldría sin esas piezas.
+      const programs = (renderer?.info.programs ?? []) as unknown as { isReady?: () => boolean }[];
+      return programs.filter((p) => p.isReady && !p.isReady()).length;
+    },
     freeze() {
       useStudio.setState({ reducedMotion: true });
       invalidate?.();
     },
-    meshes() {
+    meshes(all = false) {
       const out: { name: string; triangles: number; instances: number }[] = [];
       scene?.traverse((o) => {
         const m = o as import("three").Mesh;
         if (!m.isMesh || !m.geometry) return;
+        // Con `all`, solo lo que se dibuja de verdad (visible en toda la cadena y material visible).
+        if (all) {
+          let p: import("three").Object3D | null = m;
+          while (p) {
+            if (!p.visible) return;
+            p = p.parent;
+          }
+          if (!Array.isArray(m.material) && !m.material.visible) return;
+          if (camera && !m.layers.test(camera.camera.layers)) return;
+        }
         const g = m.geometry;
         const tris = (g.index ? g.index.count : g.getAttribute("position").count) / 3;
         const inst = (m as unknown as import("three").InstancedMesh).isInstancedMesh ? (m as unknown as import("three").InstancedMesh).count : 1;
         out.push({ name: m.name || m.parent?.name || "(sin nombre)", triangles: tris * inst, instances: inst });
       });
-      return out.sort((a, b) => b.triangles - a.triangles).slice(0, 15);
+      out.sort((a, b) => b.triangles - a.triangles);
+      return all ? out : out.slice(0, 15);
     },
     hide(prefixes) {
       // Retirar piezas de la carcasa deja el interior a la vista: se activa su dibujo.
@@ -209,6 +232,9 @@ export function installLab() {
       });
       invalidate?.();
     },
+    introStage(n) {
+      introStage(n);
+    },
     state() {
       const s = useExplore.getState();
       const l = useLocale.getState();
@@ -219,6 +245,9 @@ export function installLab() {
         locale: l.locale, level: l.level,
         filter: [f.systems.join("+"), f.difficulty ?? "", f.upgradeable ? "ampliable" : ""].filter(Boolean).join("|"),
         challenge: c ? (c.kind === "find" ? `find:${c.result}` : `order:${c.checked ? "checked" : "open"}`) : null,
+        intro: useBoot.getState().phase,
+        quality: useQuality.getState().level,
+        lid: useStudio.getState().lidAngle,
       };
     },
     census() {

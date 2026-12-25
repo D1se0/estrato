@@ -30,3 +30,9 @@ export const cameraHandle = {
   /** Avisa cuando la cámara se detiene tras moverse; devuelve la función para dejar de escuchar. */
   onRest: (_cb: () => void): (() => void) => () => {},
 };
+
+/** Brillo de la pantalla (0 apagada, 1 encendida): la entrada la enciende tras abrir la tapa. */
+export const screenGlow = { value: 1 };
+
+/** Pide un fotograma desde la interfaz (frameloop "demand"); la escena lo registra al montar. */
+export const renderHandle = { invalidate: () => {} };

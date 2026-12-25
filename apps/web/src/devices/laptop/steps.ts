@@ -16,6 +16,8 @@ export type Step = {
   camera: { azimuth: number; polar: number; distance: number; target: [number, number, number] };
 };
 
+// Pasos 6–8: plano abierto. Se ve el hueco que deja el módulo, su salida (sale de la escena) y la
+// bandeja, delante a la izquierda, donde quedan los tornillos.
 export const STEPS: Step[] = [
   {
     n: 1,
@@ -29,7 +31,8 @@ export const STEPS: Step[] = [
     risk: "bajo",
     duration: 2.4,
     highlight: [],
-    camera: { azimuth: -22, polar: 70, distance: 12, target: [0, 1.0, 0] },
+    // Se mira donde acaba el equipo (boca abajo, sobre la mesa); el giro, que lo levanta, cabe igual.
+    camera: { azimuth: -22, polar: 64, distance: 10.5, target: [0, 0.45, 0.2] },
   },
   {
     n: 3,
@@ -57,21 +60,21 @@ export const STEPS: Step[] = [
     risk: "medio",
     duration: 3.4,
     highlight: ["memory.ram.1.module", "memory.ram.2.module"],
-    camera: { azimuth: -72, polar: 66, distance: 5.4, target: [0.74, 0.2, -0.05] },
+    camera: { azimuth: -48, polar: 60, distance: 7.2, target: [0.2, 0.2, 0.55] },
   },
   {
     n: 7,
     risk: "medio",
     duration: 3.2,
     highlight: ["storage.ssd.module", "storage.ssd.screw"],
-    camera: { azimuth: -10, polar: 70, distance: 5.2, target: [-0.45, 0.2, -0.05] },
+    camera: { azimuth: -12, polar: 60, distance: 6.8, target: [-0.5, 0.2, 0.6] },
   },
   {
     n: 8,
     risk: "medio",
     duration: 3.2,
     highlight: ["io.wifi.module"],
-    camera: { azimuth: -16, polar: 70, distance: 4.8, target: [-1.05, 0.2, -0.05] },
+    camera: { azimuth: -16, polar: 60, distance: 6.8, target: [-0.85, 0.2, 0.6] },
   },
   {
     n: 9,

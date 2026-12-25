@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buildIndex, search } from "../devices/laptop/search";
 import { useContent, useLocale } from "../i18n/locale";
 import { useUI } from "../i18n/ui";
@@ -26,12 +26,22 @@ export function Search({ compact }: { compact: boolean }) {
   const results = useMemo(() => search(index, q), [index, q]);
   const showField = !compact || expanded;
 
+  // El foco se pone en el acto: si esperase a un fotograma, en un equipo lento se perdería lo que
+  // se teclea justo después de «/». En modo compacto el campo aún no existe: se enfoca al montarse.
+  const focusOnMount = useRef(false);
   useEffect(() => {
     searchControl.open = () => {
+      if (input.current) return input.current.focus();
+      focusOnMount.current = true;
       setExpanded(true);
-      requestAnimationFrame(() => input.current?.focus());
     };
   }, []);
+  useLayoutEffect(() => {
+    if (showField && focusOnMount.current) {
+      focusOnMount.current = false;
+      input.current?.focus();
+    }
+  }, [showField]);
   useEffect(() => setActive(0), [q]);
   useEffect(() => {
     if (!open) return;
@@ -132,11 +142,15 @@ export function Search({ compact }: { compact: boolean }) {
             {results.length ? t.search.results(results.length) : t.search.empty(q.trim())}
           </p>
           {results.length ? (
+            // Patrón combobox + listbox de WAI-ARIA: el teclado lo lleva el campo (aria-activedescendant).
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
             <ul id="search-list" role="listbox" aria-label={t.search.label}>
               {results.map((p, i) => (
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
                 <li
                   key={p.id}
                   id={`search-opt-${p.id}`}
+                  // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
                   role="option"
                   aria-selected={i === active}
                   className="search__opt"

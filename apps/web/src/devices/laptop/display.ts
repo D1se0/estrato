@@ -33,7 +33,8 @@ export const STACK = {
 
 export const LID_CABLES: Cable[] = [
   { id: "cable.display.lid", system: "pantalla", frame: "tapa", kind: "fpc", width: 12, thickness: 0.12, pts: [[40, 1.1, 22], [40, 1.1, 6], [40, 0.3, 1.5]], ends: ["display.edp"], bend: 2 },
-  { id: "cable.camera", system: "pantalla", frame: "tapa", kind: "fpc", width: 4, thickness: 0.12, pts: [[-10, -0.3, 213], [-10, 0.25, 213], [-10, 0.25, 25.4]], ends: ["display.camera", "display.sourcepcb"], bend: 1.5 },
+  // Como en los equipos reales, el cable de la cámara corre por el canto del panel, no por el centro de la tapa.
+  { id: "cable.camera", system: "pantalla", frame: "tapa", kind: "fpc", width: 4, thickness: 0.12, pts: [[-10, -0.3, 213], [-10, 0.25, 213], [-146, 0.25, 213], [-146, 0.25, 30], [-130, 0.25, 25.4]], ends: ["display.camera", "display.sourcepcb"], bend: 1.5 },
   { id: "cable.antenna.main.lid", system: "conectividad", frame: "tapa", kind: "coax", width: 1.13, thickness: 1.13, pts: [[77.6, 1.1, 1.7], [77.6, 1.1, 5], [98, 1.1, 5]], ends: ["io.antenna.main"], bend: 1.5 },
   { id: "cable.antenna.aux.lid", system: "conectividad", frame: "tapa", kind: "coax", width: 1.13, thickness: 1.13, pts: [[79, 1.1, 1.7], [79, 1.1, 3.2], [128, 1.1, 3.2]], ends: ["io.antenna.aux"], bend: 1.2 },
 ];

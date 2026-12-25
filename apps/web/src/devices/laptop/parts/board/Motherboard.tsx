@@ -1,5 +1,5 @@
 import { use, useMemo } from "react";
-import { BoxGeometry, type BufferGeometry, type Material, MeshPhysicalMaterial, Shape } from "three";
+import { BoxGeometry, type Material, MeshPhysicalMaterial, Shape } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { horizontalPlate } from "../../../../engine/geometry/plates";
 import { fuse, tint } from "../../../../engine/geometry/merge";
@@ -116,7 +116,7 @@ export function Motherboard() {
   return (
     <group name="board.main">
       <mesh name="board.pcb" geometry={built.pcb} material={built.mats} castShadow receiveShadow />
-      <mesh name="board.smd" geometry={built.hardware} material={im.smd} />
+      <mesh name="board.smd" geometry={built.hardware} material={im.smd} userData={{ micro: true }} />
       {pkg(built.cpu, built.cpuDie, "board.cpu")}
       {pkg(built.gpu, built.gpuDie, "board.gpu")}
       <group name="board.rtc">

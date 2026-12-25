@@ -142,9 +142,9 @@ body {
   .panel-dock { left: 0.75rem; right: 0.75rem; top: auto; bottom: calc(5rem + env(safe-area-inset-bottom)); width: auto; }
   .panel { max-height: 44vh; }
 }
-.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 10.5px; color: var(--ink-soft); margin-bottom: 0.75rem; }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 10.5px; color: var(--ink-soft); margin-bottom: 0.2rem; }
 .crumbs li:not(:last-child)::after { content: "/"; margin-left: 0.25rem; opacity: 0.5; }
-.crumbs button { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(from var(--ink) r g b / 0.3); }
+.crumbs button { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(from var(--ink) r g b / 0.3); }
 .crumbs button:hover { color: var(--ink); }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgb(from var(--ink) r g b / 0.12); }
 .facts dt { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
@@ -225,13 +225,18 @@ body {
 [data-ambient="clara"] .solid, :root:not([data-ambient]) .solid { background: rgb(244 244 243 / 0.9); }
 [data-ambient="profunda"] .solid { background: rgb(31 33 35 / 0.92); }
 .note { font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
-.text-link { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(from var(--ink) r g b / 0.35); }
+/* Relleno vertical: el área de toque llega a 24 px (WCAG 2.5.8) sin mover el texto en línea. */
+.text-link { padding-block: 5px; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(from var(--ink) r g b / 0.35); }
 .text-link:hover { text-decoration-color: currentColor; }
 @media (pointer: coarse) {
   .seg, .icon-btn { min-height: 2.75rem; min-width: 2.75rem; }
 }
 /* En 360 px los siete botones de la barra caben en una fila: sobra el relleno lateral. */
 @media (max-width: 400px) { [role="toolbar"] .seg { padding-inline: 0.5rem; } }
+/* Con puntero táctil los objetivos crecen a 44 px y siete no caben en 360 px: la barra se partía en
+   dos filas y el botón del cajón la tapaba (ronda 2). Se conserva la altura de 44 px; el ancho baja
+   a 38 px, holgado sobre los 24 px de WCAG 2.5.8. */
+@media (max-width: 400px) and (pointer: coarse) { [role="toolbar"] .seg { min-width: 2.4rem; padding-inline: 0.35rem; } }
 
 /* Panel de pieza */
 .panel-dock { top: 7rem; }
@@ -254,7 +259,7 @@ body {
 /* Buscador */
 .search { position: relative; }
 .search__field { display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; width: clamp(220px, 24vw, 320px); padding: 0 0.6rem 0 0.75rem; border-radius: var(--radius-control); border: 1px solid rgb(from var(--ink) r g b / 0.16); color: var(--ink-soft); }
-.search__field:focus-within { border-color: var(--ink); color: var(--ink); }
+.search__field:focus-within { border-color: var(--ink); color: var(--ink); outline: 2px solid var(--focus); outline-offset: 2px; }
 .search__field input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; font-size: 15px; color: var(--ink); }
 .search__field input::placeholder { color: var(--ink-faint); opacity: 1; }
 .search__field input::-webkit-search-cancel-button { display: none; }
@@ -351,3 +356,20 @@ fieldset { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 
 /* Atlas en texto (sin WebGL 2) */
 .atlas { color: var(--ink); }
+
+/* Fase 7 · Arranque y entrada */
+.boot {
+  position: absolute; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 35%, var(--bg-top), var(--bg-bottom));
+}
+.boot__inner { width: min(280px, 70vw); display: grid; gap: 0.9rem; justify-items: center; }
+.boot__brand { font-size: 22px; font-weight: 640; letter-spacing: 0.32em; margin-right: -0.32em; color: var(--ink); }
+.boot__label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); min-height: 1.4em; }
+.boot__bar { width: 100%; height: 2px; background: rgb(from var(--ink) r g b / 0.12); overflow: hidden; border-radius: 2px; }
+.boot__bar span { display: block; height: 100%; background: var(--ink); transform-origin: left center; transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.boot-skip { position: absolute; z-index: 60; left: 50%; bottom: 2rem; transform: translateX(-50%); animation: ui-in 320ms 400ms both cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes ui-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+/* La interfaz aparece después de la entrada, en un fundido corto. */
+@keyframes ui-fade { from { opacity: 0; } }
+main > header, .rail, .ruler-dock, main > .pointer-events-none { animation: ui-fade 280ms both ease-out; }
+@media (prefers-reduced-motion: reduce) { .boot-skip, main > header, .rail, .ruler-dock, main > .pointer-events-none { animation: none; } }

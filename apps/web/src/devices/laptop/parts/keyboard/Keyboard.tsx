@@ -1,6 +1,5 @@
 import { use, useLayoutEffect, useMemo, useRef } from "react";
 import {
-  BoxGeometry,
   Color,
   InstancedBufferAttribute,
   InstancedMesh,

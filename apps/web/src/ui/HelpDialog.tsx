@@ -19,6 +19,8 @@ export function HelpDialog() {
     if (!open && d.open) d.close();
   }, [open]);
   return (
+    // Clic en el fondo cierra, como Esc: el teclado ya tiene su equivalente nativo.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog ref={ref} className="dialog" aria-labelledby="help-title" onClose={() => setOpen(false)} onClick={(e) => e.target === ref.current && setOpen(false)}>
       {open ? (
         <div className="dialog__body">

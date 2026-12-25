@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Announcer } from "../ui/Announcer";
 import { ChallengePanel } from "../ui/ChallengePanel";
 import { Header } from "../ui/Header";
@@ -20,17 +20,15 @@ import { useLearn } from "../store/learn";
 import { useStudio } from "../store/studio";
 import { applyShared, parseShared, startUrlSync } from "./urlState";
 import { hasWebGL2 } from "./webgl";
+import { markModuleLoaded, playIntro, prepareIntro, useBoot } from "./intro";
+import { Boot } from "../ui/Boot";
 
-const Stage = lazy(() => import("../scene/Stage").then((m) => ({ default: m.Stage })));
-
-function Loading() {
-  const t = useUI();
-  return (
-    <div role="status" className="absolute inset-0 grid place-items-center">
-      <p className="mono text-[12px] tracking-[0.12em] uppercase text-[color:var(--ink-soft)]">{t.app.loading}</p>
-    </div>
-  );
-}
+const Stage = lazy(() =>
+  import("../scene/Stage").then((m) => {
+    markModuleLoaded();
+    return { default: m.Stage };
+  }),
+);
 
 function ContentError() {
   const t = useUI();
@@ -71,6 +69,9 @@ export function App() {
   const challenge = useLearn((s) => s.challenge !== null);
   const { w, h } = useViewport();
   const narrow = w < 900;
+  // Por debajo de 1280 px, riel + panel + regla no dejan sitio a la pieza: con el panel abierto
+  // el riel se retira (las migas del panel ya dan la ruta). Explorer encuadra con la misma regla.
+  const cramped = w < 1280;
   const compact = w < 640 || h < 700;
 
   useEffect(() => {
@@ -78,17 +79,47 @@ export function App() {
   }, [ambient]);
   useEffect(() => {
     void loadContent(useLocale.getState().locale);
+    prepareIntro();
   }, []);
+  // Contexto WebGL perdido: se espera a que el navegador lo devuelva y se vuelve a montar la escena
+  // en un lienzo nuevo (texturas, programas y pasadas se reconstruyen). Si no vuelve en 5 s, se
+  // monta igualmente. El estado (pieza, modo, despiece) vive en los almacenes y se conserva.
+  // Al desmontarse, R3F fuerza la pérdida del contexto del lienzo viejo: ese aviso llega de un
+  // lienzo ya retirado y se ignora (si no, la escena volvería a «recuperándose» sin fin).
+  const [stageKey, setStageKey] = useState(0);
+  const generation = useRef(0);
+  const lostTimer = useRef(0);
+  const remount = useCallback((gen: number = generation.current) => {
+    if (gen !== generation.current) return;
+    window.clearTimeout(lostTimer.current);
+    generation.current += 1;
+    useStudio.getState().setGlLost(false);
+    setStageKey(generation.current);
+  }, []);
+  const contextLost = useCallback((gen: number) => {
+    if (gen !== generation.current) return;
+    useStudio.getState().setGlLost(true);
+    useStudio.getState().setSceneReady(false);
+    window.clearTimeout(lostTimer.current);
+    lostTimer.current = window.setTimeout(() => remount(gen), 5000);
+  }, [remount]);
+  const phase = useBoot((s) => s.phase);
+  const introDone = phase === "done";
+  // La entrada empieza con la escena y los textos listos.
+  useEffect(() => {
+    if (ready && content) playIntro();
+  }, [ready, content]);
   useEffect(() => {
     document.title = t.app.title;
   }, [t]);
 
   // Enlace compartido: se aplica una vez, con la escena lista; después la URL sigue al estado.
+  // Tras la entrada: durante ella el modo pasa por constelación y no debe quedar en la URL.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !introDone) return;
     applyShared(parseShared(location.search));
     return startUrlSync();
-  }, [ready]);
+  }, [ready, introDone]);
 
   const docked = workshop ? <WorkshopPanel /> : narrating ? <KeystrokePanel /> : challenge ? <ChallengePanel /> : panel ? <PartPanel /> : null;
   const sheetKey = workshop ? "workshop" : narrating ? "keystroke" : challenge ? "challenge" : "part";
@@ -99,15 +130,15 @@ export function App() {
     <main className="relative h-full w-full">
       <h1 className="sr-only">{t.app.title}</h1>
       <div className="absolute inset-0">
-        <Suspense fallback={<Loading />}>
-          <Stage />
+        <Suspense fallback={null}>
+          <Stage key={stageKey} generation={stageKey} onContextLost={contextLost} onContextRestored={remount} />
         </Suspense>
       </div>
-      <Header width={w} />
-      {failed && !content ? <ContentError /> : null}
-      {ready && content ? (
+      {introDone && ready ? <Header width={w} /> : null}
+      {failed && !content ? <ContentError /> : <Boot />}
+      {ready && content && introDone ? (
         <>
-          {workshop || narrating || (narrow && docked) ? null : <PartsRail narrow={narrow} />}
+          {workshop || narrating || (docked && (narrow || cramped)) ? null : <PartsRail narrow={narrow} />}
           {workshop || narrating || (narrow && docked) ? null : (
             <div className={`ruler-dock ${docked ? "ruler-dock--panel" : ""}`}>
               <StrataRuler compact={compact} />

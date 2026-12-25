@@ -1,3 +1,4 @@
+import { unlockSound } from "../engine/sound";
 import { useEffect, useRef, useState } from "react";
 import { shareUrl } from "../app/urlState";
 import { useLocale } from "../i18n/locale";
@@ -6,7 +7,7 @@ import { useStudio } from "../store/studio";
 import { AmbientToggle } from "./AmbientToggle";
 import { Brand } from "./Brand";
 import { helpControl } from "./HelpDialog";
-import { HelpIcon, LinkIcon, MoreIcon } from "./icons";
+import { HelpIcon, LinkIcon, MoreIcon, SoundIcon } from "./icons";
 import { LearnMenu } from "./LearnMenu";
 import { LidToggle } from "./LidToggle";
 import { Search } from "./Search";
@@ -19,6 +20,29 @@ function LanguageToggle() {
   return (
     <button type="button" className="seg seg--plain" lang={other} onClick={() => setLocale(other)} aria-label={`${other.toUpperCase()}, ${t.header.otherLanguageLabel}`}>
       <span className="mono text-[12px] tracking-[0.08em]">{other.toUpperCase()}</span>
+    </button>
+  );
+}
+
+function SoundToggle({ labelled = false }: { labelled?: boolean }) {
+  const t = useUI();
+  const on = useStudio((s) => s.sound);
+  const setSound = useStudio((s) => s.setSound);
+  return (
+    <button
+      type="button"
+      className="seg seg--plain"
+      aria-pressed={on}
+      onClick={() => {
+        // El clic es el gesto que permite al navegador reproducir audio.
+        if (!on) unlockSound();
+        setSound(!on);
+      }}
+      aria-label={labelled ? undefined : t.header.sound}
+      title={t.header.soundHint}
+    >
+      <SoundIcon on={on} />
+      {labelled ? <span>{t.header.sound}</span> : null}
     </button>
   );
 }
@@ -84,6 +108,7 @@ function MoreMenu() {
         <div className="popover popover--down popover--menu" role="group" aria-label={t.header.more}>
           <LidToggle labelled />
           <AmbientToggle labelled />
+          <SoundToggle labelled />
           <LanguageRow />
           <ShareButton text />
           <button
@@ -138,6 +163,7 @@ export function Header({ width }: { width: number }) {
           <>
             <LidToggle />
             <AmbientToggle />
+            <SoundToggle />
             <LanguageToggle />
             {ready ? <ShareButton text={false} /> : null}
             <button type="button" className="seg seg--plain" onClick={() => helpControl.open()} aria-label={t.header.help} title={t.header.help} aria-keyshortcuts="?">

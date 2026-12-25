@@ -33,6 +33,26 @@ export function originalMaterial(mesh: Mesh): Material | Material[] {
   return ((mesh.userData as Record<string, unknown>)[ORIGINAL] as Material | Material[] | undefined) ?? mesh.material;
 }
 
+/**
+ * Variante de un material que se dibuja en la cola de transparentes, detrás de las cáscaras
+ * (con `renderOrder` alto). Las cáscaras no escriben profundidad: si la pieza elegida se dibujara
+ * antes, cualquier cáscara entre ella y la cámara la velaría. Opacidad 1: el color es el mismo.
+ */
+const ON_TOP = new WeakMap<Material, Material>();
+export const ON_TOP_ORDER = 10;
+export function onTopMaterial(original: Material | Material[]): Material | Material[] {
+  if (Array.isArray(original)) return original.map((m) => onTopMaterial(m) as Material);
+  if (original.transparent) return original;
+  let m = ON_TOP.get(original);
+  if (!m) {
+    m = original.clone();
+    m.transparent = true;
+    m.depthWrite = true;
+    ON_TOP.set(original, m);
+  }
+  return m;
+}
+
 /** Material que no se dibuja (no genera draw call) pero deja la malla en su sitio para la selección. */
 export const HIDDEN = new (class extends Material {
   constructor() {

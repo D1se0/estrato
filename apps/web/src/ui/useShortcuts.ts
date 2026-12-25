@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { PART_BY_ID } from "../devices/laptop/catalog";
 import { filterActive, NO_FILTER, useExplore, VIEW_MODES } from "../store/explore";
 import { useLearn } from "../store/learn";
+import { useBoot } from "../app/intro";
+import { useStudio } from "../store/studio";
 import { helpControl } from "./HelpDialog";
 import { searchControl } from "./Search";
 
@@ -26,6 +28,8 @@ export function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Durante la carga y la entrada las teclas no actúan (cualquiera salta la entrada).
+      if (useBoot.getState().phase !== "done" || !useStudio.getState().sceneReady) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) {
         if (e.key !== "Escape") return;

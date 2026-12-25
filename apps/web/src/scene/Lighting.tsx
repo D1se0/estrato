@@ -4,6 +4,7 @@ import { useRef } from "react";
 import type { DirectionalLight } from "three";
 import { AMBIENTS } from "./ambient";
 import { useStudio } from "../store/studio";
+import { useQuality } from "../store/quality";
 
 /**
  * Estudio propio: softbox cenital grande, dos tiras laterales y relleno frontal tenue,
@@ -12,6 +13,8 @@ import { useStudio } from "../store/studio";
 export function Lighting() {
   const key = useRef<DirectionalLight>(null);
   const scene = useThree((s) => s.scene);
+  // Último escalón de la calidad adaptativa: sin mapa de sombras.
+  const shadows = useQuality((s) => s.level < 4);
 
   useFrame((_, dt) => {
     const target = AMBIENTS[useStudio.getState().ambient];
@@ -43,7 +46,7 @@ export function Lighting() {
         ref={key}
         position={[-3.2, 6.5, 3.4]}
         intensity={1.6}
-        castShadow
+        castShadow={shadows}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0002}
         shadow-normalBias={0.012}

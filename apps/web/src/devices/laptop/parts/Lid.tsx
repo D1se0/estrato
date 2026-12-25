@@ -1,3 +1,4 @@
+import { useFrame } from "@react-three/fiber";
 import { forwardRef, useMemo } from "react";
 import { CircleGeometry, RingGeometry, type Group } from "three";
 import { profileArc, rectCorners, sweptSlab } from "../../../engine/geometry/sweptSlab";
@@ -8,6 +9,7 @@ import { screenTexture } from "../materials/screen";
 import { STACK } from "../display";
 import { useStudio } from "../../../store/studio";
 import { MM } from "../../../engine/units";
+import { screenGlow } from "../../../engine/runtime";
 import { Cables } from "./interior/Cables";
 import { DisplayStack } from "./interior/DisplayStack";
 import { LidHinges } from "./interior/Hinges";
@@ -75,6 +77,11 @@ export const Lid = forwardRef<Group>(function Lid(_, ref) {
     for (const g of [lens, ring, led, mic]) g.rotateX(Math.PI / 2); // normal hacia −Y
     return { cover, glass, glassMat, lens, ring, led, mic, camZ, camY };
   }, [lid]);
+
+  // La entrada enciende la pantalla al abrir la tapa.
+  useFrame(() => {
+    parts.glassMat.emissiveIntensity = 1.05 * screenGlow.value;
+  });
 
   return (
     <group ref={ref} name="display.lid" position={[0, mm(LAPTOP.hinge.y), mm(LAPTOP.hinge.z)]}>

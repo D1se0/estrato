@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { deviceContent, type DeviceContent } from "../../packages/content/src/schema";
 import { PARTS, PART_BY_ID } from "../../apps/web/src/devices/laptop/catalog";
 import { LAYERS } from "../../apps/web/src/devices/laptop/explode";
+import { catalog } from "../../packages/content/src/catalog";
 
 const load = (l: string) => JSON.parse(readFileSync(new URL(`../../packages/content/data/laptop/${l}.json`, import.meta.url), "utf8")) as unknown;
 const es = load("es");
@@ -81,5 +82,10 @@ describe("contenido", () => {
     const v = 15.4, mah = 4545;
     expect(Math.abs((v * mah) / 1000 - 70)).toBeLessThan(0.1);
     expect(ES.parts.battery!.specs.map((s) => s.value).join(" ")).toMatch(/70 Wh.*15,4 V.*4545 mAh/);
+  });
+
+  it("el catálogo anuncia tantas piezas como tiene el portátil", () => {
+    const laptop = catalog.find((d) => d.status === "disponible");
+    expect(laptop?.partCount).toBe(PARTS.filter((p) => p.id !== "laptop").length);
   });
 });

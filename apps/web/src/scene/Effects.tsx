@@ -86,8 +86,15 @@ export function Effects({ toneMap = "aces", ao = true }: { toneMap?: ToneMap; ao
   const filterHits = useMemo(() => {
     const root = scene.getObjectByName("explore.root");
     return filtering && root ? [...filterMeshes(root, filter)] : [];
+    // El interior monta sus mallas al activarse: se vuelve a resolver.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtering, filter, scene, interior]);
-  const selectedMeshes = focusMeshes.length ? focusMeshes : filterHits.length ? filterHits : partMeshes;
+  const hoverOutline = useMemo(() => hoverMeshes.filter((m) => !m.userData.microMesh), [hoverMeshes]);
+  // El microdetalle no lleva contorno: a su escala sería ruido, y de lejos ni se dibuja.
+  const selectedMeshes = useMemo(
+    () => (focusMeshes.length ? focusMeshes : filterHits.length ? filterHits : partMeshes).filter((m) => !m.userData.microMesh),
+    [focusMeshes, filterHits, partMeshes],
+  );
   const outlines = mode !== "constelacion" && !noOutline;
   const cheap = useCheapOutline();
   const hoverColor = ambient === "clara" ? 0xffffff : 0xe7e8e8;
@@ -98,7 +105,7 @@ export function Effects({ toneMap = "aces", ao = true }: { toneMap?: ToneMap; ao
         {outlines && hoverMeshes.length ? (
           <Outline
             ref={cheap}
-            selection={hoverMeshes}
+            selection={hoverOutline}
             visibleEdgeColor={hoverColor}
             hiddenEdgeColor={hoverColor}
             edgeStrength={2.2}

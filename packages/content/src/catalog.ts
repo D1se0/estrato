@@ -11,7 +11,8 @@ export const catalog: DeviceSummary[] = [
       es: "Un portátil genérico de gama media-alta, pieza a pieza.",
       en: "A generic upper-midrange laptop, part by part.",
     },
-    partCount: 0,
+    // Piezas explorables, sin contar el equipo entero (lo comprueba tests/unit/content.test.ts).
+    partCount: 33,
   },
   ...(["sobremesa", "grafica", "placa-base", "movil", "consola"] as const).map((kind) => ({
     slug: kind,

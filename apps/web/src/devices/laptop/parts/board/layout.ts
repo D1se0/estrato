@@ -134,12 +134,13 @@ export function boardLayout() {
     place("mosfet", x - 1.9, -40.2, 0);
     place("mosfet", x + 1.9, -40.2, 0);
   }
-  for (let i = 0; i < 4; i++) place("polymer", -4 + i * 0, -38 + i * 3.4, 0);
+  for (let i = 0; i < 4; i++) place("polymer", -4, -38 + i * 3.4, 0);
   place("ic", -64, -32, 0, [4, 4, 0.8], "U3"); // controlador PWM
 
   // Fases de la GPU: tres bobinas al este de la GPU, entre las VRAM.
   for (let i = 0; i < 3; i++) {
-    place("inductor", 66 - 0, -30 + i * 0, 0) || place("inductor", 20 + i * 8, -31, 0);
+    // La primera cabe al este; si el hueco ya está ocupado, se alinean junto a los MOSFET.
+    if (!place("inductor", 66, -30, 0)) place("inductor", 20 + i * 8, -31, 0);
   }
   for (let i = 0; i < 3; i++) place("mosfet", 22 + i * 8, -25.5, 0);
   place("ic", 54, -27, 0, [3, 3, 0.8], "U4");

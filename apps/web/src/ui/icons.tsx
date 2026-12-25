@@ -92,3 +92,18 @@ export function SystemIcon({ system }: { system: string }) {
       return <svg {...p}><path d="M3 7h3l4-3.5v11L6 11H3z" /><path d="M12.5 6.5a3.5 3.5 0 0 1 0 5" /></svg>;
   }
 }
+export function SoundIcon({ on }: { on: boolean }) {
+  return (
+    <svg {...base} width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M2.5 6.2h2.2L8 3.5v9L4.7 9.8H2.5z" />
+      {on ? (
+        <>
+          <path d="M10.4 6a2.8 2.8 0 0 1 0 4" />
+          <path d="M12.2 4.3a5.2 5.2 0 0 1 0 7.4" />
+        </>
+      ) : (
+        <path d="M10.5 6.2l3 3.6M13.5 6.2l-3 3.6" />
+      )}
+    </svg>
+  );
+}

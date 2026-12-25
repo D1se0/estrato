@@ -38,14 +38,16 @@ const browser = await chromium.launch({
 });
 const errors = [];
 for (const s of shots) {
-  const page = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1 });
+  // Por debajo de 900 px se emula un teléfono (puntero grueso): la app ajusta DPR, sombras y fps objetivo.
+  const phone = s.w < 900 && process.env.PHONE !== "0";
+  const page = await browser.newPage({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
   // Aviso conocido de @react-three/fiber 9.8 (usa THREE.Clock internamente); no procede de este proyecto.
   const known = (t) => t.includes("THREE.Clock: This module has been deprecated");
   page.on("console", (m) => { if ((m.type() === "error" || m.type() === "warning") && !known(m.text())) errors.push(`${s.name} [${m.type()}]: ${m.text().slice(0, 400)}`); });
   page.on("pageerror", (e) => errors.push(`${s.name}: ${e.message}`));
   await page.goto(`${base}/?lab${s.query ? "&" + s.query : ""}`, { waitUntil: "load" });
   await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
-  await page.evaluate(({ pose, amb, lid, hide, act }) => {
+  await page.evaluate(({ amb, lid, hide, act }) => {
     const L = window.__lab;
     L.freeze();
     if (hide.length) L.hide(hide);
@@ -83,6 +85,13 @@ for (const s of shots) {
   }
   if (s.pose) await page.evaluate((pose) => window.__lab.setCamera(pose), s.pose);
   await page.waitForTimeout(3000);
+  // Hasta que no quede ningún sombreado compilándose (si no, faltarían piezas en la imagen).
+  for (let i = 0; i < 60 && (await page.evaluate(() => window.__lab.pendingPrograms())) > 0; i++) {
+    await page.evaluate(() => window.__lab.redraw());
+    await page.waitForTimeout(1000);
+  }
+  await page.evaluate(() => window.__lab.redraw());
+  await page.waitForTimeout(1500);
   const file = join(out, `${s.name}.png`);
   // Sin animaciones CSS: con el render por software saturado, una animación de entrada puede no
   // haber avanzado al capturar (el panel saldría transparente).

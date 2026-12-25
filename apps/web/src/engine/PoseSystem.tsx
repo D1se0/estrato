@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { InstancedMesh, Matrix4, type Object3D } from "three";
 import { dampToward, layerOffset, liftAt, type ExplodeLayer } from "./explode";
 import { advanceStep, composite, isParked, motionsByTarget, ROOT, type Motion } from "./motion";
@@ -41,6 +41,8 @@ type Props = {
   onFrame?: (t: number, s: number) => void;
   /** Solo al cambiar: despiezado o no, en movimiento o quieto. */
   onState?: (s: { exploded: boolean; moving: boolean }) => void;
+  /** El taller ha cruzado el final de un movimiento con `cue`, en cualquier sentido. */
+  onCue?: (cue: string) => void;
 };
 
 const m1 = new Matrix4();
@@ -51,7 +53,9 @@ const scaleU = new Matrix4();
 const scaleInv = new Matrix4();
 
 
-export function PoseSystem({ layers, motions, durations, root, unit, explodeTarget, stepTarget, instant, stepInstant, onFrame, onState }: Props) {
+export function PoseSystem({ layers, motions, durations, root, unit, explodeTarget, stepTarget, instant, stepInstant, onFrame, onState, onCue }: Props) {
+  // Puntos del taller (s) en los que suena algo: el final de cada movimiento con `cue`.
+  const cues = useMemo(() => motions.filter((m) => m.cue).map((m) => ({ at: m.step - 1 + (m.at?.[1] ?? 1), cue: m.cue! })), [motions]);
   const invalidate = useThree((s) => s.invalidate);
   const members = useRef<Member[]>([]);
   const instances = useRef<InstanceTarget[]>([]);
@@ -141,9 +145,21 @@ export function PoseSystem({ layers, motions, durations, root, unit, explodeTarg
     const dt = Math.min(delta, 1 / 20);
     const before = explodeRuntime.t + stepRuntime.s * 7;
     if (explodeRuntime.t !== explodeRuntime.target) explodeRuntime.t = dampToward(explodeRuntime.t, explodeRuntime.target, dt);
+    const prevS = stepRuntime.s;
     if (stepRuntime.s !== stepRuntime.target) stepRuntime.s = advanceStep(stepRuntime.s, stepRuntime.target, dt, durations);
     const t = explodeRuntime.t;
     const s = stepRuntime.s;
+    // Sonidos: solo al recorrer el taller (un salto de más de un paso no suena) y tres por fotograma como mucho.
+    if (onCue && s !== prevS && Math.abs(s - prevS) <= 1) {
+      let n = 0;
+      for (const c of cues) {
+        if (n >= 3) break;
+        if ((prevS < c.at && s >= c.at) || (prevS > c.at && s <= c.at)) {
+          onCue(c.cue);
+          n++;
+        }
+      }
+    }
     onFrame?.(t, s);
 
     // Raíz: elevación del despiece (la capa más baja no atraviesa el suelo) y movimientos de mundo del taller.

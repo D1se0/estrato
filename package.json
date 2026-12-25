@@ -14,11 +14,16 @@
     "build": "npm run build -w @estrato/content && npm run build -w @estrato/web && npm run build -w @estrato/server",
     "start": "node apps/server/dist/index.js",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint --deny-warnings",
     "test": "vitest run",
-    "shots": "node tests/visual/shoot.mjs"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "shots": "node tests/visual/shoot.mjs",
+    "e2e": "node tests/visual/interact.mjs http://localhost:4173 && node tests/e2e/e2e.mjs http://localhost:4173"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "axe-core": "^4.14.1",
+    "oxlint": "^1.99.0",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

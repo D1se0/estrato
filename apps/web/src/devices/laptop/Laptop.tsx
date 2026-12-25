@@ -39,9 +39,11 @@ function useLidMotion(lid: React.RefObject<Group | null>) {
     const { openMin, openMax } = LAPTOP.hinge;
     const target = Math.min(openMax, Math.max(openMin, angle)) * DEG;
     gsap.killTweensOf(lidState);
+    const settled = () => useStudio.getState().lidSettled();
     if (!animate || reduced) {
       lidState.open = target;
       invalidate();
+      settled();
       return;
     }
     // Duración proporcional al recorrido (0,6–1,2 s), desde el punto actual: se puede revertir a mitad.
@@ -51,6 +53,7 @@ function useLidMotion(lid: React.RefObject<Group | null>) {
       duration: 0.6 + 0.6 * Math.min(1, span),
       ease: "power3.inOut",
       onUpdate: invalidate,
+      onComplete: settled,
     });
   }, [angle, animate, reduced, lid, invalidate]);
 }

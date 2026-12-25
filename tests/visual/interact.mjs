@@ -1,7 +1,7 @@
 // Prueba de interacción con eventos reales de ratón y teclado (no con el laboratorio). Uso:
 //   node tests/visual/interact.mjs [url-base]
 // Las coordenadas suponen la vista inicial a 1200×800 (la pantalla de la tapa queda en 560,300).
-import { chromium } from "playwright-core";
+import { launch, browserName, knownNoise } from "../e2e/browser.mjs";
 const base = process.argv[2] ?? "http://localhost:5173";
 const fails = [];
 const expect = (label, got, want) => {
@@ -9,11 +9,12 @@ const expect = (label, got, want) => {
   console.log(`${ok ? "✓" : "✗"} ${label}`, ok ? "" : `→ ${JSON.stringify(got)}`);
   if (!ok) fails.push(label);
 };
-const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await launch();
+console.log(`Navegador: ${browserName}`);
 const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
+page.on("console", (m) => { if (m.type() === "error" && !knownNoise(m.text())) errors.push(m.text().slice(0, 300)); });
 await page.goto(`${base}/?lab`, { waitUntil: "load" });
 await page.waitForFunction(() => window.__lab?.ready === true, null, { timeout: 180000 });
 await page.evaluate(() => window.__lab.freeze());

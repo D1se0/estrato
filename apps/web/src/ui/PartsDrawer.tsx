@@ -193,6 +193,8 @@ function Drawer({ onClose }: { onClose: () => void }) {
         ) : null}
       </div>
       {shown.length ? (
+        // Delegación: las flechas mueven el foco entre los botones de la lista.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <ul ref={list} className="tree" aria-label={t.filters.tree} onKeyDown={onTreeKey}>
           {shown.map((p) => (
             <li key={p.id} style={{ paddingLeft: active ? 0 : depthOf(p) * 14 }}>

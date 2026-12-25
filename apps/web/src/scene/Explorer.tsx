@@ -1,20 +1,25 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import type CameraControlsImpl from "camera-controls";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Box3, Sphere, Vector3, type Group, type Mesh, type Object3D } from "three";
+import { Box3, Sphere, Vector3, type Group, type Material, type Mesh, type Object3D } from "three";
 import { chainOf, PART_BY_ID } from "../devices/laptop/catalog";
 import { DURATIONS, LID_CLOSE_IN_STEP, MOTIONS, SCREEN_OFF_IN_STEP, START_CAMERA, STEPS } from "../devices/laptop/disassembly";
 import { LAYERS, LID_CLOSE } from "../devices/laptop/explode";
-import { applyLid, Laptop } from "../devices/laptop/Laptop";
+import { applyLid, Laptop, lidState } from "../devices/laptop/Laptop";
 import { ScrewTray } from "../devices/laptop/parts/WorkshopProps";
 import { FLOWS, KEYSTROKE } from "../devices/laptop/flows";
 import { Flows, type FlowLayer } from "../engine/Flows";
 import { SECTION, SYSTEMS, XRAY_HIDDEN, XRAY_SHELL } from "../devices/laptop/views";
 import { Constellation } from "../engine/Constellation";
+import { MicroDetail } from "../engine/MicroDetail";
+import { useBoot } from "../app/intro";
+import { coarsePointer } from "../store/quality";
+import gsap from "gsap";
+import { playCue } from "../engine/sound";
 import { windowProgress } from "../engine/explode";
 import { PoseSystem } from "../engine/PoseSystem";
-import { explodeRuntime, followControl, stepRuntime } from "../engine/runtime";
-import { applyLooks, ghostMaterial, HIDDEN, originalMaterial, sectionLook, setGhost, type GhostOptions } from "../engine/looks";
+import { explodeRuntime, followControl } from "../engine/runtime";
+import { applyLooks, ghostMaterial, HIDDEN, ON_TOP_ORDER, onTopMaterial, originalMaterial, sectionLook, setGhost, type GhostOptions } from "../engine/looks";
 import { sectionPlane, SectionHandle } from "../engine/Section";
 import { MM } from "../engine/units";
 import { filterActive, useExplore } from "../store/explore";
@@ -61,6 +66,27 @@ export function backgroundClick(e: MouseEvent) {
   if (s.selected) s.select(null);
 }
 
+/** Piezas que proyectan sombra en móvil (la carcasa y la tapa envuelven todo lo demás). */
+const SHADOW_SHELL = ["chassis.bottomcover", "chassis.topcase", "display.cover"];
+
+/**
+ * Distancia a la que la caja cabe en pantalla vista con ese azimut y polar (radianes): cada esquina,
+ * proyectada sobre los ejes de la cámara, debe quedar dentro de los semiángulos dados (sus tangentes).
+ */
+function boxFit(b: Box3, c: Vector3, az: number, polar: number, tanH: number, tanV: number) {
+  const back = new Vector3(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az));
+  const right = new Vector3(0, 1, 0).cross(back).normalize();
+  const up = back.clone().cross(right);
+  const p = new Vector3();
+  let need = 0;
+  for (let i = 0; i < 8; i++) {
+    p.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c);
+    // Una esquina más cerca de la cámara (dot > 0) necesita alejarla esa profundidad de más.
+    need = Math.max(need, Math.max(Math.abs(p.dot(right)) / tanH, Math.abs(p.dot(up)) / tanV) + p.dot(back));
+  }
+  return need;
+}
+
 type Follow = { kind: "part" | "overview" | "section"; azimuth: number; polar: number; settled: number; tight: number };
 
 /**
@@ -79,6 +105,7 @@ export function Explorer() {
   const instant = useExplore((s) => s.explodeInstant);
   const exploded = useExplore((s) => s.exploded);
   const mode = useExplore((s) => s.mode);
+  const sound = useStudio((s) => s.sound);
   const selected = useExplore((s) => s.selected);
   const isolated = useExplore((s) => s.isolated);
   const cut = useExplore((s) => s.cut);
@@ -102,6 +129,16 @@ export function Explorer() {
   const workshopOpen = workshop && (step > 3 || (moving && step >= 3));
   const needInterior = exploded || workshopOpen || mode !== "solido" || Boolean(selectedPart?.interior) || filtered;
   useEffect(() => setInterior(needInterior), [needInterior, setInterior]);
+  // Móvil (brief §12: ≤120 llamadas, ≤350k triángulos): solo la carcasa proyecta sombra. La sombra
+  // del interior cae dentro de la suya, y cada pieza que proyecta es una llamada más en el mapa.
+  useEffect(() => {
+    if (!coarsePointer || !root.current) return;
+    root.current.traverse((o) => {
+      const m = o as Mesh;
+      if (m.isMesh && m.castShadow && !SHADOW_SHELL.some((p) => m.name.startsWith(p))) m.castShadow = false;
+    });
+    invalidate();
+  }, [needInterior, invalidate]);
 
   // Seleccionar una pieza interior con el equipo montado lo abre para poder verla.
   useEffect(() => {
@@ -151,6 +188,20 @@ export function Explorer() {
     // Filtro: quedan nítidas las piezas que lo cumplen; el resto, en rayos X.
     const hit = filtered && !sel ? filterMeshes(r, filter) : null;
     applyLooks(r, (mesh, original) => {
+      const look = lookFor(mesh, original);
+      // La pieza elegida, con su material propio, se dibuja tras las cáscaras para que no la velen.
+      const front = sel !== null && look === null && sel.has(mesh);
+      // Solo se toca el orden de las mallas que lo recibieron aquí (otras tienen el suyo).
+      if (front) {
+        mesh.renderOrder = ON_TOP_ORDER;
+        mesh.userData.onTop = true;
+      } else if (mesh.userData.onTop) {
+        mesh.renderOrder = 0;
+        delete mesh.userData.onTop;
+      }
+      return front ? onTopMaterial(original) : look;
+    });
+    function lookFor(mesh: Mesh, original: Material | Material[]) {
       if (covered) return HIDDEN;
       if (hit) {
         if (mode === "rayosx" && underAny(mesh, veil)) return HIDDEN;
@@ -163,7 +214,7 @@ export function Explorer() {
       if (mode === "rayosx" && !sel && underAny(mesh, shell)) return mats.xray;
       if (mode === "corte") return sectionLook(original, [sectionPlane]);
       return null;
-    });
+    }
     invalidate();
   }, [mode, selected, isolated, covered, mats, shell, veil, invalidate, needInterior, filtered, filter]);
 
@@ -271,6 +322,19 @@ export function Explorer() {
     }
     if (!useExplore.getState().selected) startFollow("overview");
   }, [challengeOn, startFollow]);
+  // Tapa cerrada o abierta: el volumen cambia mucho (de 15 a 230 mm de alto) y se reencuadra.
+  // No durante la entrada, que tiene su propio plano fijo.
+  const lidAngle = useStudio((s) => s.lidAngle);
+  const firstLid = useRef(true);
+  useEffect(() => {
+    if (firstLid.current) {
+      firstLid.current = false;
+      return;
+    }
+    const s = useExplore.getState();
+    if (useBoot.getState().phase !== "done" || s.selected || s.workshop) return;
+    startFollow("overview");
+  }, [lidAngle, startFollow]);
   const firstExplode = useRef(true);
   useEffect(() => {
     if (firstExplode.current) {
@@ -354,8 +418,11 @@ export function Explorer() {
   const docked = Boolean(selected) || challenge;
   const panelOpen = docked && size.width >= 900;
   const sheetOpen = docked && size.width < 900;
-  const railOn = size.width >= 900 && !workshop && keyStage === null;
-  const insetRight = panelOpen ? 440 : 0;
+  const railOn = size.width >= 900 && !workshop && keyStage === null && !(docked && size.width < 1280);
+  // Panel (400 px + margen) y, a su izquierda, la regla de estratos (84 px): la pieza no debe caer debajo.
+  // En móvil la regla (84 px) queda abajo a la derecha, sobre la escena, salvo con hoja o taller.
+  const mobileRuler = size.width < 900 && !docked && !workshop && keyStage === null;
+  const insetRight = panelOpen ? 540 : mobileRuler ? 96 : 0;
   const insetLeft = railOn ? 220 : 0;
   const box = useMemo(() => new Box3(), []);
   const sphere = useMemo(() => new Sphere(), []);
@@ -387,12 +454,21 @@ export function Explorer() {
     const hHalf = Math.atan(Math.tan(fov / 2) * aspect * usable);
     const radius = Math.max(sphere.radius, 0.12);
     const vHalf = Math.atan(Math.tan(fov / 2) * (sheetOpen ? 0.5 : 1));
-    const distance = Math.min(MAX_DISTANCE, (radius / Math.sin(Math.min(vHalf, hHalf))) * (f.kind === "part" ? (aspect < 0.8 ? 1.45 : 1.25) : aspect < 0.8 ? 1.16 : 1.06) * f.tight);
+    let fit = (radius / Math.sin(Math.min(vHalf, hHalf))) * (f.kind === "part" ? (aspect < 0.8 ? 1.45 : 1.25) : aspect < 0.8 ? 1.16 : 1.06);
+    // Equipo cerrado y montado: la esfera sobra mucho con un objeto tan plano (quedaba diminuto).
+    // Se ajusta a las esquinas de la caja vistas desde este ángulo, dejando libres cabecera y barra.
+    // Los demás planos generales siguen con la esfera, que coincide con la vista de inicio.
+    if (f.kind === "overview" && lidState.open < 10 * DEG && explodeRuntime.target === 0) {
+      const vFree = Math.atan(Math.tan(fov / 2) * Math.max(0.5, (size.height - 190) / size.height));
+      fit = Math.min(fit, boxFit(box, center, f.azimuth * DEG, f.polar * DEG, Math.tan(hHalf), Math.tan(vFree)) * 1.08);
+    }
+    const distance = Math.min(MAX_DISTANCE, fit * f.tight);
     c.minDistance = Math.min(2.2, distance * 0.6);
     applyPose(c, { azimuth: f.azimuth, polar: f.polar, distance, target: [center.x, center.y, center.z] }, !reduced);
     const upp = (2 * distance * Math.tan(fov / 2)) / Math.max(1, size.height);
     void c.setFocalOffset(((insetRight - insetLeft) / 2) * upp, sheetOpen ? 0.25 * size.height * upp : 0, 0, !reduced);
-    if (explodeRuntime.t === explodeRuntime.target) f.settled++;
+    // Asentado cuando el despiece y la tapa han terminado (la caja cambia mientras giran).
+    if (explodeRuntime.t === explodeRuntime.target && !gsap.isTweening(lidState)) f.settled++;
     if (f.settled > 3) follow.current = null;
     invalidate();
   });
@@ -448,6 +524,7 @@ export function Explorer() {
         stepInstant={stepInstant || reduced}
         onFrame={onFrame}
         onState={onState}
+        onCue={sound ? playCue : undefined}
       />
       <Constellation
         root={root}
@@ -462,6 +539,7 @@ export function Explorer() {
         reduced={reduced}
         onCover={setCovered}
       />
+      <MicroDetail root={root} unit={MM} version={needInterior} />
       <SectionHandle
         active={mode === "corte"}
         x={cutX}

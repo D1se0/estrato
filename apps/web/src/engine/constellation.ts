@@ -77,8 +77,14 @@ export function buildCloud(
 
   const sources: Source[] = [];
   const tmp = new Matrix4();
+  // Lo que no es el dispositivo (atrezo del taller, bandeja) se marca con userData.noCloud y no entra.
+  const excluded = (o: Object3D) => {
+    for (let a: Object3D | null = o; a && a !== root; a = a.parent) if (a.userData.noCloud) return true;
+    return false;
+  };
   root.traverse((o) => {
     const mesh = o as Mesh;
+    if (excluded(mesh)) return;
     if (!mesh.isMesh || !mesh.geometry?.getAttribute("position") || mesh.geometry.getAttribute("position").count < 3) return;
     const carrier = carrierOf(mesh);
     const system = opts.systemOf(mesh);

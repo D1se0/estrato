@@ -19,6 +19,8 @@ export type Motion = {
   turn?: { axis: Vec3; deg: number; pivot: Vec3 };
   /** Al terminar, la pieza se retira de la escena (se ha apartado de la mesa). */
   park?: boolean;
+  /** Sonido que acompaña al final del movimiento (lo elige el dispositivo; el motor solo avisa). */
+  cue?: string;
 };
 
 export const ROOT = "@root";

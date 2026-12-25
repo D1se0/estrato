@@ -59,7 +59,7 @@ function screwMotions(): Motion[] {
     const t0 = 0.02 + i * 0.1;
     const targets = [`chassis.screws.heads#${i}`, `chassis.screws.recess#${i}`];
     const [tx, ty, tz] = flipped(...slot(i));
-    out.push({ step: 3, at: [t0, t0 + 0.1], targets, turn: { axis: [0, 1, 0], deg: -1440, pivot: [sx, 0, sz] }, move: up(3) });
+    out.push({ step: 3, at: [t0, t0 + 0.1], targets, turn: { axis: [0, 1, 0], deg: -1440, pivot: [sx, 0, sz] }, move: up(3), cue: "tornillo" });
     out.push({ step: 3, at: [t0 + 0.08, t0 + 0.13], targets, move: up(22) });
     out.push({ step: 3, at: [t0 + 0.12, t0 + 0.22], targets, move: [tx - sx, ty + 25, tz - sz] });
   });
@@ -72,7 +72,7 @@ function m2Screw(step: number, name: string, x: number, z: number, slotIndex: nu
   const [tx, ty, tz] = flipped(...slot(slotIndex));
   const mid = at[0] + (at[1] - at[0]) * 0.55;
   return [
-    { step, at: [at[0], mid], targets: [name], turn: { axis: [0, 1, 0], deg: -1080, pivot: [x, y, z] }, move: up(3) },
+    { step, at: [at[0], mid], targets: [name], turn: { axis: [0, 1, 0], deg: -1080, pivot: [x, y, z] }, move: up(3), cue: "tornillo" },
     { step, at: [mid, at[1]], targets: [name], move: [tx - x, ty - y + 3, tz - z] },
   ];
 }
@@ -146,11 +146,11 @@ export const MOTIONS: Motion[] = [
   // 3 · Tornillos a la bandeja.
   ...screwMotions(),
   // 4 · Tapa inferior: se levanta por el borde delantero, sube y se aparta.
-  { step: 4, at: [0.04, 0.32], targets: ["chassis.bottomcover"], turn: { axis: [1, 0, 0], deg: 7, pivot: [0, 0, -LAPTOP.base.depth / 2] } },
+  { step: 4, at: [0.04, 0.32], targets: ["chassis.bottomcover"], turn: { axis: [1, 0, 0], deg: 7, pivot: [0, 0, -LAPTOP.base.depth / 2] }, cue: "clip" },
   { step: 4, at: [0.3, 0.62], targets: ["chassis.bottomcover"], move: up(70) },
   { step: 4, at: [0.62, 1], targets: ["chassis.bottomcover"], move: AWAY, park: true },
   // 5 · Batería desconectada: el conector sale de la placa en línea recta.
-  { step: 5, at: [0.2, 0.75], targets: ["cable.battery"], move: up(2.6) },
+  { step: 5, at: [0.2, 0.75], targets: ["cable.battery"], move: up(2.6), cue: "conector" },
   // 6 · RAM.
   ...ramMotions(),
   // 7 · SSD.
@@ -160,16 +160,16 @@ export const MOTIONS: Motion[] = [
   ...m2Screw(8, "io.wifi.screw", S.wifi.x + S.wifi.w / 2 - 2.2, S.wifi.z, 9, [0.12, 0.46]),
   ...m2Card(8, "io.wifi.module", S.wifi.x, S.wifi.z, S.wifi.w, [0.44, 0.6, 0.8, 1]),
   // 9 · Refrigeración: se despega de la pasta, sube y se aparta.
-  { step: 9, at: [0.44, 0.58], targets: ["cooling"], move: up(3) },
+  { step: 9, at: [0.44, 0.58], targets: ["cooling"], move: up(3), cue: "clip" },
   { step: 9, at: [0.58, 0.8], targets: ["cooling"], move: up(55) },
   { step: 9, at: [0.8, 1], targets: ["cooling"], move: AWAY, park: true },
   // 10 · Batería, con su cable.
   { step: 10, at: [0.12, 0.55], targets: ["power.battery", "cable.battery"], move: up(55) },
   { step: 10, at: [0.55, 1], targets: ["power.battery", "cable.battery"], move: AWAY, park: true },
   // 11 · Cables fuera de sus guías, puertos despegados y placa fuera.
-  { step: 11, at: [0, 0.16], targets: ["cable.antenna.main", "cable.antenna.aux"], move: up(40) },
+  { step: 11, at: [0, 0.16], targets: ["cable.antenna.main", "cable.antenna.aux"], move: up(40), cue: "conector" },
   { step: 11, at: [0.16, 0.28], targets: ["cable.antenna.main", "cable.antenna.aux"], move: AWAY, park: true },
-  { step: 11, at: [0.12, 0.26], targets: ["cable.fan.left", "cable.fan.right"], move: up(40) },
+  { step: 11, at: [0.12, 0.26], targets: ["cable.fan.left", "cable.fan.right"], move: up(40), cue: "conector" },
   { step: 11, at: [0.26, 0.36], targets: ["cable.fan.left", "cable.fan.right"], move: AWAY, park: true },
   // Lo justo para que la boca del puerto salga de la pared (1,2 mm) sin tocar las torretas que hay detrás.
   { step: 11, at: [0.34, 0.48], targets: leftPorts, move: [1.25, 0, 0] },
@@ -177,7 +177,7 @@ export const MOTIONS: Motion[] = [
   { step: 11, at: [0.48, 0.58], targets: BOARD_SET, move: up(3) },
   { step: 11, at: [0.58, 0.76], targets: BOARD_SET, move: up(55) },
   { step: 11, at: [0.76, 0.92], targets: BOARD_SET, move: AWAY, park: true },
-  { step: 11, at: [0.78, 0.9], targets: ["cable.display.base"], move: up(40) },
+  { step: 11, at: [0.78, 0.9], targets: ["cable.display.base"], move: up(40), cue: "conector" },
   { step: 11, at: [0.9, 1], targets: ["cable.display.base"], move: AWAY, park: true },
   // 12 · Altavoces, panel táctil y teclado (el cable del panel pasa bajo el teclado: va antes).
   { step: 12, at: [0, 0.22], targets: ["audio.speaker.left", "audio.speaker.right", "cable.speaker.left", "cable.speaker.right"], move: up(45) },
@@ -212,8 +212,8 @@ export function actorOfRegistryPart(id: string): string | null {
   if (id === "io.wifi") return "io.wifi.module";
   if (id === "storage.ssd.socket") return "storage.ssd.socket";
   if (id === "io.wifi.socket") return "io.wifi.socket";
-  if (/^power\.battery/.test(id)) return "power.battery";
-  if (/^cooling\./.test(id)) return "cooling";
+  if (id.startsWith("power.battery")) return "power.battery";
+  if (id.startsWith("cooling.")) return "cooling";
   if (/^(cable\.|io\.(hdmi|usbc|usba|audio)|audio\.speaker|input\.(keyboard|trackpad)$)/.test(id) && !/^cable\.(display\.lid|camera|antenna\..*\.lid)$/.test(id)) return id;
   if (/^(board\.|power\.vrm)/.test(id)) return "board.main";
   // Tapa: el primer objeto de su capa de despiece (todos los de una capa se mueven igual).

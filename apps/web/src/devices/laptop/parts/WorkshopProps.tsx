@@ -41,7 +41,7 @@ export function Charger({ active }: { active: boolean }) {
     parts.mat.dispose();
   }, [parts]);
   return (
-    <group name="workshop" scale={MM} visible={active}>
+    <group name="workshop" scale={MM} visible={active} userData={{ noCloud: true }}>
       <group name="workshop.charger">
         <mesh name="workshop.charger.plug" geometry={parts.body} material={parts.mat} castShadow />
         <mesh name="workshop.charger.boot" geometry={parts.boot} material={parts.mat} castShadow />
@@ -79,7 +79,7 @@ export function ScrewTray({ active }: { active: boolean }) {
   });
   const { t, h } = parts;
   return (
-    <group ref={ref} name="workshop.tray" position={[cx * MM, 0, cz * MM]} scale={MM} visible={false}>
+    <group ref={ref} name="workshop.tray" position={[cx * MM, 0, cz * MM]} scale={MM} visible={false} userData={{ noCloud: true }}>
       <mesh geometry={parts.floor} material={parts.mat} receiveShadow />
       <mesh geometry={parts.wallX} material={parts.mat} position={[0, h / 2, -d / 2 + t / 2]} castShadow />
       <mesh geometry={parts.wallX} material={parts.mat} position={[0, h / 2, d / 2 - t / 2]} castShadow />
@@ -112,7 +112,7 @@ export function StepMarkers({ active }: { active: boolean }) {
   });
   if (!active) return null;
   return (
-    <group name="engine.markers" scale={MM}>
+    <group name="engine.markers" scale={MM} userData={{ noCloud: true }}>
       {MARKERS.map((m, i) =>
         m.points.map((p, j) => (
           <Html key={`${i}.${j}`} position={[p.pos[0], p.pos[1] - 1.4, p.pos[2]]} center zIndexRange={[20, 0]} pointerEvents="none">
