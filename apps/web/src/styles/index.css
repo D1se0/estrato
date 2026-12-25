@@ -274,7 +274,6 @@ body {
 .popover--down { bottom: auto; top: calc(100% + 0.6rem); left: auto; right: 0; transform: none; z-index: 50; }
 .popover--menu { display: grid; gap: 2px; width: 240px; padding: 0.4rem; }
 .popover--menu .seg { justify-content: flex-start; width: 100%; }
-.popover--side { bottom: auto; top: 0; left: calc(100% + 0.6rem); transform: none; width: 300px; z-index: 50; }
 .toast { position: fixed; left: 50%; top: 5.5rem; transform: translateX(-50%); z-index: 70; max-width: min(420px, calc(100vw - 2rem)); padding: 0.6rem 0.9rem; border-radius: 10px; background: var(--ink); color: var(--bg-top); font-size: 14px; }
 
 /* Columna izquierda: dispositivo, sistemas y cajón de piezas */
@@ -283,11 +282,6 @@ body {
 .device-btn { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.35rem 0.4rem; border-radius: var(--radius-control); text-align: left; }
 .device-btn:hover { background: rgb(from var(--ink) r g b / 0.06); }
 .device-btn svg { flex: none; width: 36px; height: 24px; }
-.devices { display: grid; gap: 2px; }
-.device { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.4rem 0.5rem; border-radius: 10px; }
-.device:not([aria-disabled="true"]):hover { background: rgb(from var(--ink) r g b / 0.06); }
-.device[aria-disabled="true"] { cursor: default; }
-.device[aria-current="page"] { box-shadow: inset 2px 0 0 var(--ember); }
 .rail__systems { display: grid; gap: 1px; padding: 0.35rem 0; border-block: 1px solid rgb(from var(--ink) r g b / 0.1); overflow-y: auto; min-height: 0; }
 .rail__sys, .rail__parts { display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 2.1rem; padding: 0 0.5rem; border-radius: 8px; font-size: 13px; text-align: left; color: var(--ink-soft); }
 .rail__sys:hover, .rail__parts:hover { color: var(--ink); background: rgb(from var(--ink) r g b / 0.06); }
@@ -373,3 +367,45 @@ fieldset { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 @keyframes ui-fade { from { opacity: 0; } }
 main > header, .rail, .ruler-dock, main > .pointer-events-none { animation: ui-fade 280ms both ease-out; }
 @media (prefers-reduced-motion: reduce) { .boot-skip, main > header, .rail, .ruler-dock, main > .pointer-events-none { animation: none; } }
+
+/* Colección del atlas */
+.brand__collection { align-items: center; gap: 0.35rem; margin-left: -0.35rem; padding: 0.3rem 0.35rem; border-radius: 6px; font-size: 12px; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; transition: color var(--dur-ui) linear, background var(--dur-ui) linear; }
+.brand__collection:hover { color: var(--ink); background: rgb(from var(--ink) r g b / 0.06); }
+.brand__collection svg { opacity: 0.7; }
+.dialog--wide { width: min(1120px, calc(100vw - 2rem)); overflow: auto; overscroll-behavior: contain; }
+.collection { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 0.75rem; }
+.device-card { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid rgb(from var(--ink) r g b / 0.12); background: rgb(from var(--ink) r g b / 0.03); }
+.device-card:not([data-soon]) { box-shadow: inset 0 0 0 1px rgb(from var(--ember) r g b / 0.55); }
+/* Escenario: el ya construido, bajo la luz del estudio; los que vienen, con la luz apagada. */
+.device-card__stage { position: relative; aspect-ratio: 200 / 150; display: grid; place-items: center; padding: 2.1rem 0.8rem 0.3rem; background: radial-gradient(120% 90% at 50% 20%, #FAFAF9 0%, #DCDDDC 70%, #CFD0D0 100%); }
+.device-card[data-soon] .device-card__stage { background: radial-gradient(110% 85% at 50% 15%, #2A2C2F 0%, #17181A 60%, #0E0F10 100%); isolation: isolate; overflow: hidden; }
+/* Un barrido de luz cruza de vez en cuando la penumbra, una ficha tras otra. */
+.device-card[data-soon] .device-card__stage::after { content: ""; position: absolute; inset: -20% -60%; z-index: 1; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.07) 50%, transparent 60%); transform: translateX(-60%); animation: device-sweep 7s ease-in-out infinite; animation-delay: calc(var(--i) * 0.45s); }
+@keyframes device-sweep { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .device-card[data-soon] .device-card__stage::after { animation: none; display: none; } }
+.device-art { width: 100%; height: 100%; }
+.device-card[data-soon] .device-art { filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5)); }
+.device-card:not([data-soon]) .device-art { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.18)); }
+.device-card__tag { position: absolute; z-index: 2; top: 0.6rem; left: 0.6rem; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; }
+.device-card[data-soon] .device-card__tag { color: #D3D5D6; border: 1px solid rgb(255 255 255 / 0.22); background: rgb(0 0 0 / 0.3); }
+.device-card:not([data-soon]) .device-card__tag { color: #1b1c1e; background: var(--ember); }
+.device-card__text { display: flex; flex-direction: column; flex: 1; padding: 0.75rem 0.85rem 0.9rem; }
+.device-card__no { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-soft); }
+.device-card__name { margin-top: 0.15rem; font-size: 17px; font-weight: 620; line-height: 1.25; }
+.device-card__teaser { margin-top: 0.35rem; font-size: 14px; line-height: 1.45; }
+.device-card[data-soon] .device-card__teaser { color: var(--ink-soft); }
+.device-card__chips { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.device-card__chips li { font-size: 12px; line-height: 1.2; padding: 3px 7px; border-radius: 999px; border: 1px solid rgb(from var(--ink) r g b / 0.16); }
+.device-card[data-soon] .device-card__chips li { border-style: dashed; color: var(--ink-soft); }
+.device-card__text .seg { margin-top: auto; align-self: flex-start; }
+.device-card__chips + .seg { margin-top: 0.85rem; }
+
+@media (max-width: 560px) {
+  .collection { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .device-card__stage { padding: 1.9rem 0.4rem 0.2rem; }
+  .device-card__tag { top: 0.45rem; left: 0.45rem; font-size: 9px; letter-spacing: 0.1em; padding: 2px 6px; }
+  .device-card__text { padding: 0.6rem 0.6rem 0.7rem; }
+  .device-card__name { font-size: 15px; }
+  .device-card__teaser { font-size: 13px; }
+  .device-card__chips li { font-size: 11px; padding: 2px 6px; }
+}

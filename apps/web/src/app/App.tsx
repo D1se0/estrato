@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Announcer } from "../ui/Announcer";
 import { ChallengePanel } from "../ui/ChallengePanel";
 import { Header } from "../ui/Header";
+import { CollectionDialog } from "../ui/CollectionDialog";
 import { HelpDialog } from "../ui/HelpDialog";
 import { KeystrokePanel } from "../ui/KeystrokePanel";
 import { ModeBar } from "../ui/ModeBar";
@@ -156,6 +157,7 @@ export function App() {
           ) : null}
           <Announcer />
           <HelpDialog />
+          <CollectionDialog />
         </>
       ) : null}
     </main>

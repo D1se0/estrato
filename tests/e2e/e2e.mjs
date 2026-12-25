@@ -138,10 +138,32 @@ async function axe(p, label) {
   await page.waitForTimeout(500);
   await axe(page, "ayuda");
   await page.keyboard.press("Escape");
+  // Colección: el portátil disponible y los que vendrán, que informan pero no son botones.
+  await page.getByRole("button", { name: /Atlas de hardware/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  {
+    const c = await page.evaluate(() => {
+      const d = document.querySelector("dialog[open]");
+      const soon = [...d.querySelectorAll(".device-card[data-soon]")];
+      return { cards: d.querySelectorAll(".device-card").length, soon: soon.length, soonButtons: soon.reduce((n, e) => n + e.querySelectorAll("button, a[href]").length, 0) };
+    });
+    check("colección: 10 fichas, 9 próximamente y ninguna con botón", c.cards === 10 && c.soon === 9 && c.soonButtons === 0, JSON.stringify(c));
+  }
+  await axe(page, "colección");
+  await page.getByRole("button", { name: "Seguir explorando" }).click();
+  await page.waitForTimeout(400);
+  check("colección: «Seguir explorando» la cierra", await page.evaluate(() => !document.querySelector("dialog[open]")));
   await page.evaluate(() => window.__lab.setAmbient("profunda"));
   await page.evaluate(() => window.__lab.select("cooling"));
   await page.waitForTimeout(1500);
   await axe(page, "panel en ambiente profunda");
+  await page.evaluate(() => window.__lab.select(null));
+  await page.getByRole("button", { name: /Atlas de hardware/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  await axe(page, "colección en ambiente profunda");
+  await page.keyboard.press("Escape");
   await page.evaluate(() => window.__lab.setAmbient("clara"));
   await page.keyboard.press("Escape");
 }
@@ -164,6 +186,15 @@ await page.close();
       .map(({ e }) => e.getAttribute("aria-label") || e.textContent?.trim().slice(0, 30)),
   );
   check("móvil: ningún objetivo por debajo de 24 px", small.length === 0, small.join(", "));
+  await m.evaluate(() => window.__lab.select(null));
+  await m.waitForTimeout(800);
+  await m.getByRole("button", { name: "Más opciones" }).click();
+  await m.getByRole("button", { name: "Colección" }).click();
+  await m.waitForTimeout(600);
+  await axe(m, "móvil: colección");
+  const cols = await m.evaluate(() => getComputedStyle(document.querySelector(".collection")).gridTemplateColumns.split(" ").length);
+  check("móvil: la colección va a dos columnas", cols === 2, String(cols));
+  await m.keyboard.press("Escape");
   await m.close();
 }
 

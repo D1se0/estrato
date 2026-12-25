@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const deviceKind = z.enum(["portatil", "sobremesa", "grafica", "placa-base", "movil", "consola"]);
+export const deviceKind = z.enum(["portatil", "movil", "sobremesa", "grafica", "placa-base", "tableta", "consola", "reloj", "auriculares", "router"]);
 export const deviceStatus = z.enum(["disponible", "en-preparacion"]);
 export const locale = z.enum(["es", "en"]);
 
@@ -12,6 +12,8 @@ export const deviceSummary = z.object({
   status: deviceStatus,
   name: localized,
   tagline: localized,
+  /** Lo que esconde por dentro: lo que se aprenderá al desmontarlo (de 2 a 4 rasgos). */
+  highlights: z.array(localized).min(2).max(4),
   partCount: z.number().int().nonnegative(),
 });
 

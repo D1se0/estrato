@@ -107,3 +107,12 @@ export function SoundIcon({ on }: { on: boolean }) {
     </svg>
   );
 }
+/** Colección: tres fichas apiladas, la primera encendida. */
+export function CollectionIcon() {
+  return (
+    <svg {...base} width="16" height="16" viewBox="0 0 16 16" strokeWidth="1.4">
+      <rect x="2" y="5" width="8" height="9" rx="1.5" />
+      <path d="M5 3h7.5A1.5 1.5 0 0 1 14 4.5V12" />
+    </svg>
+  );
+}

@@ -1,92 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "@estrato/content/catalog";
-import type { DeviceKind } from "@estrato/content";
 import { difficultyOf, matchParts, PARTS, SYSTEMS, type Difficulty, type Part } from "../devices/laptop/catalog";
 import type { System } from "../devices/laptop/registry";
 import { useContent, useLocale } from "../i18n/locale";
 import { useUI } from "../i18n/ui";
 import { filterActive, NO_FILTER, useExplore } from "../store/explore";
+import { collectionControl } from "./CollectionDialog";
 import { CloseIcon, PartsIcon, SystemIcon } from "./icons";
 
 /** Abre o cierra el cajón de piezas desde fuera (botón móvil, ayuda). */
 export const drawerControl = { toggle: () => {}, open: () => {} };
 
-/** Siluetas de los dispositivos del catálogo. Las que no están disponibles se dibujan como constelación. */
-function Silhouette({ kind, dim }: { kind: DeviceKind; dim: boolean }) {
-  const paths: Record<DeviceKind, string> = {
-    portatil: "M6 22h36l-3 4H9zM10 21V9a1 1 0 0 1 1-1h26a1 1 0 0 1 1 1v12",
-    sobremesa: "M14 6h20v20H14zM18 10h12M18 14h12M24 26v2M17 28h14",
-    grafica: "M4 10h40v12H4zM4 22v4M12 22v3h20v-3M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0M27 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
-    "placa-base": "M10 5h28v24H10zM15 10h8v8h-8zM28 10h6M28 14h6M15 23h18",
-    movil: "M17 4h14a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 26h4",
-    consola: "M8 12h32a4 4 0 0 1 4 4v4a6 6 0 0 1-10 2l-2-2H16l-2 2a6 6 0 0 1-10-2v-4a4 4 0 0 1 4-4zM12 16v4M10 18h4M34 17h.1M37 19h.1",
-  };
-  return (
-    <svg width="48" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" strokeWidth={dim ? 1 : 1.4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={dim ? "0.1 3" : undefined} aria-hidden="true">
-      <path d={paths[kind]} />
-    </svg>
-  );
-}
-
-/** Catálogo de dispositivos: solo el portátil está construido; el resto se anuncia sin aparentar que funciona. */
+/** Dispositivo activo; abre la colección del atlas, con el resto de dispositivos «próximamente». */
 function DeviceSwitch() {
   const t = useUI();
   const locale = useLocale((s) => s.locale);
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: PointerEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("pointerdown", close);
-    window.addEventListener("keydown", esc, true);
-    return () => {
-      window.removeEventListener("pointerdown", close);
-      window.removeEventListener("keydown", esc, true);
-    };
-  }, [open]);
   const here = catalog[0]!;
   return (
-    <div ref={box} className="relative">
-      <button type="button" className="device-btn" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(!open)} aria-label={`${here.name[locale]}. ${t.catalog.open}`}>
-        <Silhouette kind={here.kind} dim={false} />
-        <span className="text-[13px] font-[560] leading-tight">{here.name[locale]}</span>
-      </button>
-      {open ? (
-        <div className="popover popover--side" role="group" aria-label={t.catalog.title}>
-          <p className="section-title">{t.catalog.title}</p>
-          <ul className="devices">
-            {catalog.map((d) => {
-              const ready = d.status === "disponible";
-              return (
-                <li key={d.slug}>
-                  <button
-                    type="button"
-                    className="device"
-                    aria-disabled={!ready}
-                    aria-current={d.slug === here.slug ? "page" : undefined}
-                    onClick={() => ready && setOpen(false)}
-                  >
-                    <span className={ready ? "" : "opacity-55"}>
-                      <Silhouette kind={d.kind} dim={!ready} />
-                    </span>
-                    <span className="flex-1 text-left">
-                      <span className={`block text-[14px] font-[560] ${ready ? "" : "text-[color:var(--ink-soft)]"}`}>{d.name[locale]}</span>
-                      <span className="mono block text-[11px] text-[color:var(--ink-soft)]">{d.slug === here.slug ? t.catalog.current : ready ? t.catalog.available : t.catalog.soon}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
-    </div>
+    <button type="button" className="device-btn" aria-haspopup="dialog" onClick={() => collectionControl.open()} aria-label={`${here.name[locale]}. ${t.collection.open}`}>
+      <svg width="48" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 22h36l-3 4H9zM10 21V9a1 1 0 0 1 1-1h26a1 1 0 0 1 1 1v12" />
+      </svg>
+      <span className="text-[13px] font-[560] leading-tight">{here.name[locale]}</span>
+    </button>
   );
 }
 

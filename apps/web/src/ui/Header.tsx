@@ -6,8 +6,9 @@ import { useUI } from "../i18n/ui";
 import { useStudio } from "../store/studio";
 import { AmbientToggle } from "./AmbientToggle";
 import { Brand } from "./Brand";
+import { collectionControl } from "./CollectionDialog";
 import { helpControl } from "./HelpDialog";
-import { HelpIcon, LinkIcon, MoreIcon, SoundIcon } from "./icons";
+import { CollectionIcon, HelpIcon, LinkIcon, MoreIcon, SoundIcon } from "./icons";
 import { LearnMenu } from "./LearnMenu";
 import { LidToggle } from "./LidToggle";
 import { Search } from "./Search";
@@ -111,6 +112,17 @@ function MoreMenu() {
           <SoundToggle labelled />
           <LanguageRow />
           <ShareButton text />
+          <button
+            type="button"
+            className="seg seg--plain"
+            onClick={() => {
+              setOpen(false);
+              collectionControl.open();
+            }}
+          >
+            <CollectionIcon />
+            <span>{t.collection.title}</span>
+          </button>
           <button
             type="button"
             className="seg seg--plain"

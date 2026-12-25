@@ -16,7 +16,9 @@ describe("API", () => {
   });
   it("lista y filtra dispositivos", async () => {
     const all = (await app.inject("/api/devices")).json();
-    expect(all.total).toBe(6);
+    expect(all.total).toBe(10);
+    const soon = (await app.inject("/api/devices?status=en-preparacion")).json();
+    expect(soon.total).toBe(9);
     const ready = (await app.inject("/api/devices?status=disponible")).json();
     expect(ready.items.map((d: { slug: string }) => d.slug)).toEqual(["portatil-14"]);
     const q = (await app.inject("/api/devices?q=gráfica")).json();

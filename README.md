@@ -77,7 +77,11 @@ El motor (`apps/web/src/engine/`) no conoce el portátil: recibe capas, recorrid
 gráfica, se añade así:
 
 1. **Catálogo.** En `packages/content/src/catalog.ts`, pasa su entrada de `en-preparacion` a `disponible` y pon
-   `partCount`. La API (`/api/devices`) y el selector de dispositivo lo leen de ahí.
+   `partCount`. La API (`/api/devices`) y la colección del atlas lo leen de ahí. La colección se abre desde el subtítulo
+   de la cabecera, el dispositivo del carril o el menú «más» en móvil. Hoy anuncia 9 dispositivos «próximamente»:
+   móvil, torre de sobremesa, tarjeta gráfica, placa base, tableta, consola portátil, reloj, auriculares y router.
+   Cada uno tiene ya su nombre, su frase, lo que esconde (`highlights`) y su silueta (`ui/DeviceSilhouette.tsx`).
+   Para añadir otro a la lista, amplía `deviceKind` en el esquema y dibuja su silueta.
 2. **Medidas.** Crea `apps/web/src/devices/<slug>/dimensions.ts`: todas las medidas en mm, en un solo sitio.
 3. **Geometría.** Crea `parts/` con un archivo por pieza o subconjunto, construido con los generadores de
    `engine/geometry` (barrido de perfiles, placas). Pon los materiales en `materials/`. Cada objeto seleccionable

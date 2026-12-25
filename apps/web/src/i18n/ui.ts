@@ -162,13 +162,6 @@ const es = {
     none: "Ninguna pieza cumple todos los filtros. Quita alguno para ver más.",
     tree: "Árbol de piezas",
   },
-  catalog: {
-    title: "Dispositivos",
-    open: "Cambiar de dispositivo",
-    available: "Disponible",
-    soon: "En preparación",
-    current: "Estás aquí",
-  },
   learn: {
     title: "Aprender",
     open: "Aprender: nivel de lectura y retos",
@@ -199,6 +192,17 @@ const es = {
     handle: "Altura de la hoja",
     states: { peek: "recogida", half: "a media altura", full: "desplegada" },
     hint: "Pulsa para cambiar de altura, o usa las flechas arriba y abajo",
+  },
+  collection: {
+    open: "Abrir la colección de dispositivos",
+    title: "Colección",
+    intro: "Cada dispositivo del atlas se construye pieza a pieza, como el portátil: modelo propio, despiece, taller guiado y textos en tres niveles. Estos son los siguientes.",
+    available: "Disponible",
+    soon: "Próximamente",
+    here: "Estás aquí",
+    explore: "Seguir explorando",
+    inside: "Lo que esconde",
+    count: (n: number, total: number) => `${n} de ${total} disponibles`,
   },
   help: {
     title: "Ayuda",
@@ -379,13 +383,6 @@ const en: UIStrings = {
     none: "No part meets every filter. Remove one to see more.",
     tree: "Part tree",
   },
-  catalog: {
-    title: "Devices",
-    open: "Change device",
-    available: "Available",
-    soon: "In preparation",
-    current: "You are here",
-  },
   learn: {
     title: "Learn",
     open: "Learn: reading level and challenges",
@@ -416,6 +413,17 @@ const en: UIStrings = {
     handle: "Sheet height",
     states: { peek: "collapsed", half: "half height", full: "expanded" },
     hint: "Tap to change height, or use the up and down arrows",
+  },
+  collection: {
+    open: "Open the device collection",
+    title: "Collection",
+    intro: "Every device in the atlas is built part by part, like the laptop: its own model, exploded view, guided workshop and texts at three levels. These come next.",
+    available: "Available",
+    soon: "Coming soon",
+    here: "You are here",
+    explore: "Keep exploring",
+    inside: "What it hides",
+    count: (n: number, total: number) => `${n} of ${total} available`,
   },
   help: {
     title: "Help",

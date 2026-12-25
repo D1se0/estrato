@@ -166,3 +166,16 @@ Hoja: `movil-hoja.png`. Revisado a ojo: no se pierde ninguna pieza reconocible; 
 
 - **El presupuesto del posprocesado es fijo (26 llamadas).** Si cambian los efectos habrá que volver a medirlo.
 
+
+## Colección · `docs/captures/coleccion`
+
+Diálogo con los 10 dispositivos del catálogo: el portátil iluminado y 9 «próximamente» en penumbra. Capturas en español y en inglés, en ambiente oscuro (`coleccion-1440-profunda.png`, tomada antes de ensanchar el diálogo, con 4 columnas) y en móvil, a dos columnas.
+
+Revisado a ojo:
+- Las siluetas se reconocen sin texto. El filo de luz las despega del fondo; el resplandor brasa del suelo las ata al estudio.
+- La etiqueta «Próximamente» no pisa ninguna silueta.
+- En escritorio son dos filas de cinco.
+
+### Lo que queda débil
+
+- **Siluetas de la tarjeta gráfica y la placa base.** Están en perspectiva isométrica y las demás casi de frente. Se leen bien, pero el ángulo cambia.

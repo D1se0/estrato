@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { deviceContent, type DeviceContent } from "../../packages/content/src/schema";
+import { deviceContent, deviceSummary, type DeviceContent } from "../../packages/content/src/schema";
 import { PARTS, PART_BY_ID } from "../../apps/web/src/devices/laptop/catalog";
 import { LAYERS } from "../../apps/web/src/devices/laptop/explode";
 import { catalog } from "../../packages/content/src/catalog";
@@ -84,6 +84,13 @@ describe("contenido", () => {
     expect(ES.parts.battery!.specs.map((s) => s.value).join(" ")).toMatch(/70 Wh.*15,4 V.*4545 mAh/);
   });
 
+  it("cada ficha del catálogo de dispositivos cumple el esquema y no se repite", () => {
+    for (const d of catalog) expect(() => deviceSummary.parse(d), d.slug).not.toThrow();
+    expect(new Set(catalog.map((d) => d.slug)).size).toBe(catalog.length);
+    expect(new Set(catalog.map((d) => d.kind)).size).toBe(catalog.length);
+    // Lo que aún no existe no aparenta tener piezas.
+    for (const d of catalog.filter((x) => x.status === "en-preparacion")) expect(d.partCount, d.slug).toBe(0);
+  });
   it("el catálogo anuncia tantas piezas como tiene el portátil", () => {
     const laptop = catalog.find((d) => d.status === "disponible");
     expect(laptop?.partCount).toBe(PARTS.filter((p) => p.id !== "laptop").length);
