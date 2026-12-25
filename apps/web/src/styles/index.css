@@ -372,7 +372,7 @@ main > header, .rail, .ruler-dock, main > .pointer-events-none { animation: ui-f
 .brand__collection { align-items: center; gap: 0.35rem; margin-left: -0.35rem; padding: 0.3rem 0.35rem; border-radius: 6px; font-size: 12px; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; transition: color var(--dur-ui) linear, background var(--dur-ui) linear; }
 .brand__collection:hover { color: var(--ink); background: rgb(from var(--ink) r g b / 0.06); }
 .brand__collection svg { opacity: 0.7; }
-.dialog--wide { width: min(1120px, calc(100vw - 2rem)); overflow: auto; overscroll-behavior: contain; }
+.dialog--wide { width: min(940px, calc(100vw - 2rem)); overflow: auto; overscroll-behavior: contain; }
 .collection { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 0.75rem; }
 .device-card { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid rgb(from var(--ink) r g b / 0.12); background: rgb(from var(--ink) r g b / 0.03); }
 .device-card:not([data-soon]) { box-shadow: inset 0 0 0 1px rgb(from var(--ember) r g b / 0.55); }

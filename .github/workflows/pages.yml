@@ -1,0 +1,52 @@
+# Publica la web estática en GitHub Pages (Settings → Pages → Source: GitHub Actions).
+# La web no necesita el servidor: el contenido va empaquetado y no hay llamadas a /api.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Los tipos del paquete de contenido salen de su dist/ (no está en git): se construye primero.
+      - name: Paquete de contenido
+        run: npm run build -w @estrato/content
+      - name: Tipos, lint y pruebas
+        run: npm run check
+      - name: Construir la web
+        env:
+          # El sitio vive en https://<usuario>.github.io/<repo>/
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build -w @estrato/web
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

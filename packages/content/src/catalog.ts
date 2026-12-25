@@ -95,6 +95,26 @@ export const catalog: DeviceSummary[] = [
     ],
   ),
   soon(
+    "consola-sobremesa",
+    { es: "Consola de sobremesa", en: "Home console" },
+    { es: "Un chip que une procesador y gráfica, un SSD que carga en segundos y un gran ventilador.", en: "One chip for CPU and graphics, an SSD that loads in seconds and one big fan." },
+    [
+      { es: "Procesador y gráfica en un chip", en: "CPU and GPU on one chip" },
+      { es: "Metal líquido", en: "Liquid metal" },
+      { es: "Ventilador de gran diámetro", en: "Large-diameter fan" },
+    ],
+  ),
+  soon(
+    "monitor",
+    { es: "Monitor", en: "Monitor" },
+    { es: "Capas de luz y cristal líquido, y una placa que traduce la señal en píxeles.", en: "Layers of light and liquid crystal, and a board that turns the signal into pixels." },
+    [
+      { es: "Retroiluminación", en: "Backlight" },
+      { es: "Panel de cristal líquido", en: "Liquid-crystal panel" },
+      { es: "Placa controladora", en: "Controller board" },
+    ],
+  ),
+  soon(
     "reloj",
     { es: "Reloj inteligente", en: "Smartwatch" },
     { es: "Sensores contra la piel, carga sin contactos y estanco al agua.", en: "Sensors against the skin, contactless charging and water sealing." },

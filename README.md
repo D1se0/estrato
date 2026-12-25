@@ -70,6 +70,19 @@ tests/        unit/ (Vitest), e2e/ (playwright-core, tres navegadores) y visual/
 docs/captures/  capturas de cada ronda de revisión
 ```
 
+## Publicar en GitHub Pages
+
+La web es estática: el contenido va empaquetado y no llama a `/api`. El flujo `.github/workflows/pages.yml`
+construye y publica con cada envío a `main`, tras pasar tipos, lint y pruebas. En el repositorio, activa
+*Settings → Pages → Source: GitHub Actions*.
+
+- El sitio vive en `https://<usuario>.github.io/<repo>/`. El flujo pasa `BASE_PATH=/<repo>/` a Vite. En local, sin
+  esa variable, la base es `/`.
+- Para probarlo como en Pages: `BASE_PATH=/estrato/ npm run build -w @estrato/web`, y sirve `apps/web/dist` bajo
+  `/estrato/`.
+- En Pages no están las cabeceras de seguridad del servidor propio (CSP y demás); para eso,
+  `npm run build && npm start`.
+
 ## Añadir un dispositivo
 
 El motor (`apps/web/src/engine/`) no conoce el portátil: recibe capas, recorridos, piezas y matrices. Lo comprueba
@@ -78,8 +91,9 @@ gráfica, se añade así:
 
 1. **Catálogo.** En `packages/content/src/catalog.ts`, pasa su entrada de `en-preparacion` a `disponible` y pon
    `partCount`. La API (`/api/devices`) y la colección del atlas lo leen de ahí. La colección se abre desde el subtítulo
-   de la cabecera, el dispositivo del carril o el menú «más» en móvil. Hoy anuncia 9 dispositivos «próximamente»:
-   móvil, torre de sobremesa, tarjeta gráfica, placa base, tableta, consola portátil, reloj, auriculares y router.
+   de la cabecera, el dispositivo del carril o el menú «más» en móvil. Hoy anuncia 11 dispositivos «próximamente»:
+   móvil, torre de sobremesa, tarjeta gráfica, placa base, tableta, consola portátil, consola de sobremesa, monitor,
+   reloj, auriculares y router.
    Cada uno tiene ya su nombre, su frase, lo que esconde (`highlights`) y su silueta (`ui/DeviceSilhouette.tsx`).
    Para añadir otro a la lista, amplía `deviceKind` en el esquema y dibuja su silueta.
 2. **Medidas.** Crea `apps/web/src/devices/<slug>/dimensions.ts`: todas las medidas en mm, en un solo sitio.

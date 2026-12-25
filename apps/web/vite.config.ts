@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // GitHub Pages sirve el sitio bajo /<repo>/: el flujo de publicación pasa BASE_PATH=/<repo>/.
+  // En local y con el servidor propio, la raíz.
+  base: process.env.BASE_PATH || "/",
   plugins: [react(), tailwindcss()],
   resolve: { conditions: ["source"] },
   server: { port: 5173, proxy: { "/api": "http://127.0.0.1:4173" } },

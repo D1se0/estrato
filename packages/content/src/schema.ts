@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const deviceKind = z.enum(["portatil", "movil", "sobremesa", "grafica", "placa-base", "tableta", "consola", "reloj", "auriculares", "router"]);
+export const deviceKind = z.enum(["portatil", "movil", "sobremesa", "grafica", "placa-base", "tableta", "consola", "consola-sobremesa", "monitor", "reloj", "auriculares", "router"]);
 export const deviceStatus = z.enum(["disponible", "en-preparacion"]);
 export const locale = z.enum(["es", "en"]);
 

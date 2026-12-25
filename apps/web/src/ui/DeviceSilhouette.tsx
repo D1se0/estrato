@@ -198,6 +198,32 @@ function Shape({ kind, body, face, glass, detail, ember, lit }: ShapeProps) {
           <circle cx="129" cy="62" r="1.2" fill={ember} />
         </g>
       );
+    case "consola-sobremesa":
+      return (
+        <g>
+          <path d="M70 108 H130 L124 114 H76 Z" {...face} />
+          <path d="M118 12 L132 7 V103 L118 108 Z" {...face} />
+          <rect x="80" y="12" width="38" height="96" rx="4" {...body} />
+          <path d="M86 12 Q99 60 86 108" {...detail} />
+          <path d="M112 12 Q99 60 112 108" {...detail} />
+          <rect x="95" y="20" width="8" height="2" rx="1" {...detail} />
+          <path d="M92 98 H106" {...detail} strokeWidth="1.4" />
+          <circle cx="99" cy="92" r="1.3" fill={ember} />
+          <path d="M122 30 L129 27.5 M122 36 L129 33.5 M122 42 L129 39.5" {...detail} />
+        </g>
+      );
+    case "monitor":
+      return (
+        <g>
+          <path d="M82 112 H118 L124 118 H76 Z" {...face} />
+          <rect x="95" y="80" width="10" height="33" rx="2" {...face} />
+          <rect x="24" y="14" width="152" height="86" rx="4" {...face} transform="translate(2 2)" />
+          <rect x="24" y="14" width="152" height="86" rx="4" {...body} />
+          <rect x="28" y="18" width="144" height="74" rx="1.5" {...glass} />
+          {lit ? null : <path d="M58 18 L36 60" stroke="rgb(255 255 255 / 0.04)" strokeWidth="14" />}
+          <circle cx="100" cy="96" r="1.1" fill={ember} />
+        </g>
+      );
     case "router":
       return (
         <g>

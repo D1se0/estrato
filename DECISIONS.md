@@ -418,3 +418,8 @@ Detalles menores decididos durante el desarrollo. Cada entrada: qué, por qué y
   - **Cómo se ve.** El portátil aparece bajo la luz del estudio. Los demás aparecen en penumbra: cuerpo casi negro, un filo de luz en el canto y un resplandor brasa en el suelo. Un barrido de luz cruza las fichas de vez en cuando; con movimiento reducido no aparece.
   - **Las siluetas** se dibujan a mano en SVG, sin marcas ni recursos de terceros.
   - **Sin botones muertos.** Antes, el selector del carril listaba los futuros como botones con `aria-disabled`, que el brief prohíbe. Ahora las fichas «próximamente» informan y no son pulsables; la E2E comprueba que no tienen ningún botón ni enlace. La única acción es «Seguir explorando», en la ficha del portátil.
+- **Sin marcas en la colección.**
+  - **Consola de sobremesa.** Se pidió añadir una PlayStation 5. El brief prohíbe marcas, y su nombre, logotipo y diseño son de Sony, así que entra como «Consola de sobremesa». Su silueta es una consola vertical genérica con peana, sin las alas blancas. Su texto describe lo que comparte esa generación: procesador y gráfica en un chip, SSD rápido, metal líquido y un ventilador grande.
+  - **Monitor.** Entra también, en genérico.
+  - **Total.** La colección queda en 12 fichas.
+- **Publicación en GitHub Pages con Actions.** La web no necesita el servidor, así que va a Pages tal cual. La ruta base se configura con `BASE_PATH`. Probado sirviendo la construcción bajo `/estrato/` con un servidor estático: carga y entra en la escena sin errores de consola ni peticiones fallidas.

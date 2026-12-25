@@ -148,7 +148,7 @@ async function axe(p, label) {
       const soon = [...d.querySelectorAll(".device-card[data-soon]")];
       return { cards: d.querySelectorAll(".device-card").length, soon: soon.length, soonButtons: soon.reduce((n, e) => n + e.querySelectorAll("button, a[href]").length, 0) };
     });
-    check("colección: 10 fichas, 9 próximamente y ninguna con botón", c.cards === 10 && c.soon === 9 && c.soonButtons === 0, JSON.stringify(c));
+    check("colección: 12 fichas, 11 próximamente y ninguna con botón", c.cards === 12 && c.soon === 11 && c.soonButtons === 0, JSON.stringify(c));
   }
   await axe(page, "colección");
   await page.getByRole("button", { name: "Seguir explorando" }).click();
